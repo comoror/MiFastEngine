@@ -17,21 +17,27 @@ Environment:
 #include <fltKernel.h>
 #include <dontuse.h>
 
+#include "reg.h"
+
 #pragma prefast(disable:__WARNING_ENCODE_MEMBER_FUNCTION_POINTER, "Not valid for kernel mode drivers")
 
 
 PFLT_FILTER gFilterHandle;
 ULONG_PTR OperationStatusCtx = 1;
 
-#define PTDBG_TRACE_ROUTINES            0x00000001
-#define PTDBG_TRACE_OPERATION_STATUS    0x00000002
-
 ULONG gTraceFlags = 0;
 
+#define MAX_FLTPATH			512	//NT路径最大字符数
 
-#define PT_DBG_PRINT( _dbgLevel, _string )          \
+#define LOG_ERROR       0x00000001
+#define LOG_INFO		0x00000002
+#define LOG_TRACE		0x00000004
+#define LOG_DEBUG		0x00000008
+
+#define MyDbg(format,...)	DbgPrint("[MiFastEngineDrv]%s(%d)!"##format,__FUNCTION__,__LINE__, __VA_ARGS__)
+#define DBG_PRINT( _dbgLevel, _string )          \
     (FlagOn(gTraceFlags,(_dbgLevel)) ?              \
-        DbgPrint _string :                          \
+        MyDbg _string :                          \
         ((int)0))
 
 /*************************************************************************
@@ -113,6 +119,14 @@ MiFastEngineDrvDoRequestOperationStatus(
     _In_ PFLT_CALLBACK_DATA Data
     );
 
+FLT_POSTOP_CALLBACK_STATUS
+MiFastEngineDrvPostCreate(
+    _Inout_ PFLT_CALLBACK_DATA Data,
+    _In_ PCFLT_RELATED_OBJECTS FltObjects,
+    _In_opt_ PVOID CompletionContext,
+    _In_ FLT_POST_OPERATION_FLAGS Flags
+);
+
 EXTERN_C_END
 
 //
@@ -134,12 +148,12 @@ EXTERN_C_END
 
 CONST FLT_OPERATION_REGISTRATION Callbacks[] = {
 
-#if 0 // TODO - List all of the requests to filter.
     { IRP_MJ_CREATE,
       0,
-      MiFastEngineDrvPreOperation,
-      MiFastEngineDrvPostOperation },
+      NULL,
+      MiFastEngineDrvPostCreate },
 
+#if 0 // TODO - List all of the requests to filter.
     { IRP_MJ_CREATE_NAMED_PIPE,
       0,
       MiFastEngineDrvPreOperation,
@@ -401,7 +415,7 @@ Return Value:
 
     PAGED_CODE();
 
-    PT_DBG_PRINT( PTDBG_TRACE_ROUTINES,
+    DBG_PRINT(LOG_TRACE,
                   ("MiFastEngineDrv!MiFastEngineDrvInstanceSetup: Entered\n") );
 
     return STATUS_SUCCESS;
@@ -443,7 +457,7 @@ Return Value:
 
     PAGED_CODE();
 
-    PT_DBG_PRINT( PTDBG_TRACE_ROUTINES,
+    DBG_PRINT(LOG_TRACE,
                   ("MiFastEngineDrv!MiFastEngineDrvInstanceQueryTeardown: Entered\n") );
 
     return STATUS_SUCCESS;
@@ -479,7 +493,7 @@ Return Value:
 
     PAGED_CODE();
 
-    PT_DBG_PRINT( PTDBG_TRACE_ROUTINES,
+    DBG_PRINT(LOG_TRACE,
                   ("MiFastEngineDrv!MiFastEngineDrvInstanceTeardownStart: Entered\n") );
 }
 
@@ -513,7 +527,7 @@ Return Value:
 
     PAGED_CODE();
 
-    PT_DBG_PRINT( PTDBG_TRACE_ROUTINES,
+    DBG_PRINT(LOG_TRACE,
                   ("MiFastEngineDrv!MiFastEngineDrvInstanceTeardownComplete: Entered\n") );
 }
 
@@ -551,8 +565,21 @@ Return Value:
     NTSTATUS status;
 
     UNREFERENCED_PARAMETER( RegistryPath );
+    DbgPrint("MiFastEngineDrv!DriverEntry: Entered\n");
 
-    PT_DBG_PRINT( PTDBG_TRACE_ROUTINES,
+    //get trace flags from registry
+    status = xGetValueKey(RegistryPath->Buffer, L"DebugFlags", REG_DWORD, &gTraceFlags, sizeof(ULONG), NULL);
+    if (!NT_SUCCESS(status))
+    {
+        DbgPrint("MiFastEngineDrv!DriverEntry: xGetValueKey failed:%08x\n", status);
+        gTraceFlags = 0;
+    }
+    else
+    {
+        DbgPrint("MiFastEngineDrv!DriverEntry: gTraceFlags:%08x\n", gTraceFlags);
+    }
+
+    DBG_PRINT(LOG_TRACE,
                   ("MiFastEngineDrv!DriverEntry: Entered\n") );
 
     //
@@ -575,8 +602,13 @@ Return Value:
 
         if (!NT_SUCCESS( status )) {
 
+            DbgPrint("MiFastEngineDrv!DriverEntry: FltStartFiltering failed:%08x\n", status);
             FltUnregisterFilter( gFilterHandle );
         }
+    }
+    else
+    {
+        DbgPrint("MiFastEngineDrv!DriverEntry: FltRegisterFilter failed:%08x\n", status);
     }
 
     return status;
@@ -609,10 +641,12 @@ Return Value:
 
     PAGED_CODE();
 
-    PT_DBG_PRINT( PTDBG_TRACE_ROUTINES,
+    DBG_PRINT(LOG_TRACE,
                   ("MiFastEngineDrv!MiFastEngineDrvUnload: Entered\n") );
 
     FltUnregisterFilter( gFilterHandle );
+
+    DbgPrint("MiFastEngineDrv!MiFastEngineDrvUnload: Unloaded\n");
 
     return STATUS_SUCCESS;
 }
@@ -657,7 +691,7 @@ Return Value:
     UNREFERENCED_PARAMETER( FltObjects );
     UNREFERENCED_PARAMETER( CompletionContext );
 
-    PT_DBG_PRINT( PTDBG_TRACE_ROUTINES,
+    DBG_PRINT(LOG_TRACE,
                   ("MiFastEngineDrv!MiFastEngineDrvPreOperation: Entered\n") );
 
     //
@@ -676,7 +710,7 @@ Return Value:
                                                     (PVOID)(++OperationStatusCtx) );
         if (!NT_SUCCESS(status)) {
 
-            PT_DBG_PRINT( PTDBG_TRACE_OPERATION_STATUS,
+            DBG_PRINT(LOG_ERROR,
                           ("MiFastEngineDrv!MiFastEngineDrvPreOperation: FltRequestOperationStatusCallback Failed, status=%08x\n",
                            status) );
         }
@@ -733,10 +767,10 @@ Return Value:
 {
     UNREFERENCED_PARAMETER( FltObjects );
 
-    PT_DBG_PRINT( PTDBG_TRACE_ROUTINES,
+    DBG_PRINT(LOG_TRACE,
                   ("MiFastEngineDrv!MiFastEngineDrvOperationStatusCallback: Entered\n") );
 
-    PT_DBG_PRINT( PTDBG_TRACE_OPERATION_STATUS,
+    DBG_PRINT(LOG_ERROR,
                   ("MiFastEngineDrv!MiFastEngineDrvOperationStatusCallback: Status=%08x ctx=%p IrpMj=%02x.%02x \"%s\"\n",
                    OperationStatus,
                    RequesterContext,
@@ -785,7 +819,7 @@ Return Value:
     UNREFERENCED_PARAMETER( CompletionContext );
     UNREFERENCED_PARAMETER( Flags );
 
-    PT_DBG_PRINT( PTDBG_TRACE_ROUTINES,
+    DBG_PRINT(LOG_TRACE,
                   ("MiFastEngineDrv!MiFastEngineDrvPostOperation: Entered\n") );
 
     return FLT_POSTOP_FINISHED_PROCESSING;
@@ -827,7 +861,7 @@ Return Value:
     UNREFERENCED_PARAMETER( FltObjects );
     UNREFERENCED_PARAMETER( CompletionContext );
 
-    PT_DBG_PRINT( PTDBG_TRACE_ROUTINES,
+    DBG_PRINT(LOG_TRACE,
                   ("MiFastEngineDrv!MiFastEngineDrvPreOperationNoPostOperation: Entered\n") );
 
     // This template code does not do anything with the callbackData, but
@@ -887,3 +921,132 @@ Return Value:
                (iopb->MinorFunction == IRP_MN_NOTIFY_CHANGE_DIRECTORY))
              );
 }
+
+
+/////////////////////////////////////////////////////////////////////////////
+
+FLT_POSTOP_CALLBACK_STATUS
+MiFastEngineDrvPostCreate(
+    _Inout_ PFLT_CALLBACK_DATA Data,
+    _In_ PCFLT_RELATED_OBJECTS FltObjects,
+    _In_opt_ PVOID CompletionContext,
+    _In_ FLT_POST_OPERATION_FLAGS Flags
+)
+/*++
+
+Routine Description:
+
+    This routine is the post-operation completion routine for this
+    miniFilter.
+
+    This is non-pageable because it may be called at DPC level.
+
+Arguments:
+
+    Data - Pointer to the filter callbackData that is passed to us.
+
+    FltObjects - Pointer to the FLT_RELATED_OBJECTS data structure containing
+        opaque handles to this filter, instance, its associated volume and
+        file object.
+
+    CompletionContext - The completion context set in the pre-operation routine.
+
+    Flags - Denotes whether the completion is successful or is being drained.
+
+Return Value:
+
+    The return value is the status of the operation.
+
+--*/
+{
+    UNREFERENCED_PARAMETER(Data);
+    UNREFERENCED_PARAMETER(FltObjects);
+    UNREFERENCED_PARAMETER(CompletionContext);
+    UNREFERENCED_PARAMETER(Flags);
+
+    DBG_PRINT(LOG_DEBUG, ("MiFastEngineDrv!MiFastEngineDrvPostCreate: Entered\n"));
+
+    if (KeGetCurrentIrql() > PASSIVE_LEVEL)
+    {
+        return FLT_POSTOP_FINISHED_PROCESSING;
+    }
+
+    if (FlagOn(Flags, FLTFL_POST_OPERATION_DRAINING))	//卷正在卸载
+    {
+        return FLT_POSTOP_FINISHED_PROCESSING;
+    }
+
+    if (FlagOn(FltObjects->FileObject->Flags, FO_VOLUME_OPEN) ||   //卷打开
+        FlagOn(Data->Flags, SL_OPEN_PAGING_FILE) ||                //分页文件
+        FlagOn(Data->Iopb->Parameters.Create.Options, FILE_DIRECTORY_FILE)) //目录
+    {
+        return FLT_POSTOP_FINISHED_PROCESSING;
+    }
+
+    if (!NT_SUCCESS(Data->IoStatus.Status) ||
+        (STATUS_REPARSE == Data->IoStatus.Status))
+    {
+        return FLT_POSTOP_FINISHED_PROCESSING;
+    }
+
+    NTSTATUS ntStatus;
+    BOOLEAN bIsDir = FALSE;
+    __try
+    {
+        //skip directory
+        ntStatus = FltIsDirectory(FltObjects->FileObject, FltObjects->Instance, &bIsDir);
+        if (!NT_SUCCESS(ntStatus))
+        {
+            DBG_PRINT(LOG_ERROR, ("FltIsDirectory fail:%08x\n", ntStatus));
+            __leave;
+        }
+        
+        if (bIsDir)
+        {
+            __leave;
+        }
+
+        //get file size
+        FILE_STANDARD_INFORMATION standardInfo;
+        ntStatus = FltQueryInformationFile(FltObjects->Instance,
+            FltObjects->FileObject,
+            &standardInfo,
+            sizeof(FILE_STANDARD_INFORMATION),
+            FileStandardInformation,
+            NULL);
+        if (!NT_SUCCESS(ntStatus))
+        {
+            DBG_PRINT(LOG_ERROR, ("FltQueryInformationFile fail:%08x\n", ntStatus));
+            __leave;
+        }
+
+        //report file size more than 50M
+        if (standardInfo.EndOfFile.QuadPart > 50 * 1024 * 1024)
+        {
+            //get file full path name
+            PFLT_FILE_NAME_INFORMATION fileNameInfo = NULL;
+            ntStatus = FltGetFileNameInformation(Data, 
+                                                 FLT_FILE_NAME_NORMALIZED | FLT_FILE_NAME_QUERY_DEFAULT, 
+                                                 &fileNameInfo);
+            if (NT_SUCCESS(ntStatus)) {
+                FltParseFileNameInformation(fileNameInfo);
+                DBG_PRINT(LOG_INFO, ("File path: %wZ\n", &fileNameInfo->Name));
+                FltReleaseFileNameInformation(fileNameInfo);
+
+                DBG_PRINT(LOG_INFO, ("File size: %I64d\n", standardInfo.EndOfFile.QuadPart));
+            } 
+            else 
+            {
+                DBG_PRINT(LOG_ERROR, ("FltGetFileNameInformation fail:%08x\n", ntStatus));
+                __leave;
+            }
+        }
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER)
+    {
+        DBG_PRINT(LOG_INFO, ("EXCEPTION_EXECUTE_HANDLER：0x%08X\n", GetExceptionCode()));
+    }
+
+    return FLT_POSTOP_FINISHED_PROCESSING;
+}
+
