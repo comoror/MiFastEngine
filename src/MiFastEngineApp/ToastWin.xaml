@@ -1,0 +1,34 @@
+﻿<Window x:Class="MiFastEngineApp.ToastWin"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:MiFastEngineApp"
+        mc:Ignorable="d"
+        Title="ToastWin" Height="500" Width="500" WindowStyle="ToolWindow" ResizeMode="NoResize" 
+        Topmost="True" Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="3" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+            <!--<Image Source="icon.png" Width="50" Height="50" Margin="0,10,0,0"/>-->
+            <TextBlock Text="这是一个Toast弹窗" Foreground="DarkGray" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,10,0,0"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,20">
+            <Button x:Name="BtnOk" Click="BtnOk_Click" Content="确定" Width="80" Height="30" Margin="10,0" Background="#FF007ACC" Foreground="White"/>
+            <Button x:Name="BtnCancel" Click="BtnCancel_Click" Content="取消" Width="80" Height="30" Margin="10,0" Background="#FF007ACC" Foreground="White"/>
+        </StackPanel>
+    </Grid>
+</Window>

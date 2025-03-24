@@ -1,0 +1,23 @@
+#pragma once
+
+#include <windows.h>
+
+//进程间通信数据定义
+#define IPC_PIPE_NAME TEXT("\\\\.\\pipe\\MiFastEngine")
+
+#define MAX_PIPE_BUFFER_SIZE 4096
+
+typedef struct _IPC_DATA {
+    struct  {
+        int     dataType;
+        int     dataLen;
+    } header;
+    char        Data[MAX_PIPE_BUFFER_SIZE - 8];
+} IPC_DATA, * PIPC_DATA;
+
+enum IPC_DATA_TYPE {
+    UNKNOWN = 0,
+    COMMON = 1,
+    UI_DELAY = 2,
+    IPF_DATA = 3,
+};

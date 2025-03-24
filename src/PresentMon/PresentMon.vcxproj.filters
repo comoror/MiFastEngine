@@ -1,0 +1,58 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="CommandLine.cpp" />
+    <ClCompile Include="Console.cpp" />
+    <ClCompile Include="ConsumerThread.cpp" />
+    <ClCompile Include="CsvOutput.cpp" />
+    <ClCompile Include="LateStageReprojectionData.cpp" />
+    <ClCompile Include="MainThread.cpp" />
+    <ClCompile Include="OutputThread.cpp" />
+    <ClCompile Include="Privilege.cpp" />
+    <ClCompile Include="TraceSession.cpp" />
+    <ClCompile Include="dllmain.cpp" />
+    <ClCompile Include="PresentMon.cpp" />
+    <ClCompile Include="Util_String.cpp">
+      <Filter>Utils</Filter>
+    </ClCompile>
+    <ClCompile Include="CCsvLogger.cpp">
+      <Filter>Helper</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="LateStageReprojectionData.hpp" />
+    <ClInclude Include="PresentMon.hpp" />
+    <ClInclude Include="PresentMon.h" />
+    <ClInclude Include="generated\version.h">
+      <Filter>generated</Filter>
+    </ClInclude>
+    <ClInclude Include="Util_String.h">
+      <Filter>Utils</Filter>
+    </ClInclude>
+    <ClInclude Include="CCsvLogger.h">
+      <Filter>Helper</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="generated">
+      <UniqueIdentifier>{f09f81fa-1336-4ff5-8273-d1c8f9c8871e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="docs">
+      <UniqueIdentifier>{25a6786b-03ca-4b25-8448-0eed359238bd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Utils">
+      <UniqueIdentifier>{46c1bcf0-a409-46b3-9ee9-3c70d1542755}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Helper">
+      <UniqueIdentifier>{ead5d92e-51f0-44a3-bcb5-4fdde733ec45}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="README-ConsoleApplication.md">
+      <Filter>docs</Filter>
+    </None>
+    <None Include="generated\command_line_options.inl">
+      <Filter>generated</Filter>
+    </None>
+  </ItemGroup>
+</Project>
