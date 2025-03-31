@@ -1,6 +1,6 @@
 #include "Worker_IPC.h"
-#include "Log.h"
-#include "../MiFastEngineService/Common.h"
+#include <Log.h>
+#include <Common.h>
 #include <xsdk.h>
 
 static 	CNamedPipeClient* pPipeClient = NULL;

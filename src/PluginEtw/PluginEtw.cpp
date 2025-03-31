@@ -109,7 +109,7 @@ MI_DLL_API int Etw_Start(CallbackFunc callbackFunc)
 {
     if (!bLogInitialized)
     {
-        log_init("C:\\ProgramData\\MiFastEngine\\etw.log");
+        log_init("MiFastEndineETW", "C:\\ProgramData\\MiFastEngine\\Log\\etw.log", LEVEL_TRACE);
         bLogInitialized = true;
     }
     gNotifyEtwFunc = callbackFunc;

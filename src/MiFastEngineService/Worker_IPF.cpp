@@ -1,22 +1,41 @@
 #include "Worker_IPF.h"
+#include "Worker_Toast.h"
 #include <thread>
 #include <string>
 #include <Windows.h>
-#include "Log.h"
-#include "Common.h"
+#include <Log.h>
+#include <Common.h>
+#include <nlohmann/json.hpp>
 #include "Worker_IPC.h"
 #include "../PluginIPF/PluginIPF.h"
 
 HANDLE g_hExitEvent = NULL;
 std::thread ipf_thread;
 
+static const int count_temp = 5;
+static unsigned int cpu_temp[count_temp] = { 0 };
+unsigned int get_average(unsigned int value)
+{
+    static int n = 0;
+    cpu_temp[n % count_temp] = value;
+    n++;
+
+    unsigned int sum = 0;
+    for (int i = 0; i < count_temp; i++) {
+        sum += cpu_temp[i];
+    }
+    return sum / count_temp;
+}
+
 static int thread_func()
 {
     //Initialize IPF
     if (!Ipf_Connect("MiFastEngine", "Xiaomi Fast Engine Service"))
     {
+        LOG_ERROR("Ipf_Connect failed");
         return -1;
     }
+
 
     //Wait for exit event
     while (WaitForSingleObject(g_hExitEvent, 1000) == WAIT_TIMEOUT)
@@ -24,46 +43,79 @@ static int thread_func()
         //get IPF data
         unsigned int cpu_power = 0;
         unsigned int cpu_tdp = 0;
+        unsigned int cpu_pl1_0 = 0;
+        unsigned int cpu_pl2_0 = 0;
         unsigned int cpu_pl1 = 0;
         unsigned int cpu_pl2 = 0;
         unsigned int cpu_temp = 0;
+        bool bHasError = false;
 
-        if (Ipf_GetCpuPower(&cpu_power))
+        do
         {
-            printf("cpu_power: %d\n", cpu_power);
-        }
+            if (!(Ipf_GetCpuPower(&cpu_power)
+                && Ipf_GetCpuTDP(&cpu_tdp)
+                && Ipf_GetCpuPL1_Platform(&cpu_pl1_0)
+                && Ipf_GetCpuPL1_Dynamic(&cpu_pl1)
+                && Ipf_GetCpuPL2_Platform(&cpu_pl2_0)
+                && Ipf_GetCpuPL2_Dynamic(&cpu_pl2)
+                && Ipf_GetCpuTemperature(&cpu_temp)))
+            {
+                LOG_ERROR("Ipf error happens!");
+                bHasError = true;
+                break;
+            }
 
-        if (Ipf_GetCpuTDP(&cpu_tdp))
-        {
-            printf("cpu_tdp: %d\n", cpu_tdp);
-        }
-
-        if (Ipf_GetCpuPowerLimit1(&cpu_pl1))
-        {
-            printf("cpu_pl1: %d\n", cpu_pl1);
-        }
-
-        if (Ipf_GetCpuPowerLimit2(&cpu_pl2))
-        {
-            printf("cpu_pl2: %d\n", cpu_pl2);
-        }
-
-        if (Ipf_GetCpuTemperature(&cpu_temp))
-        {
-            printf("cpu_temp: %d\n", cpu_temp);
-        }
-
-        LOG_INFO("IPF data: cpu_power=%d, cpu_tdp=%d, cpu_pl1=%d, cpu_pl2=%d, cpu_temp=%d", cpu_power, cpu_tdp, cpu_pl1, cpu_pl2, cpu_temp);
+            LOG_TRACE("IPF data: cpu_power=%d, cpu_tdp=%d, cpu_pl1=%d, cpu_pl2=%d, cpu_temp=%d", cpu_power, cpu_tdp, cpu_pl1, cpu_pl2, cpu_temp);
     
-        char buf[256] = { 0 };
-        sprintf_s(buf, "IPF data: cpu_power=%d, cpu_tdp=%d, cpu_pl1=%d, cpu_pl2=%d, cpu_temp=%d", cpu_power, cpu_tdp, cpu_pl1, cpu_pl2, cpu_temp);
+            // Convert temperature from deciKelvin to Celsius (divide by 10 to get Kelvin, then subtract 273.15)
+            float cpu_temp_celsius = (cpu_temp / 10.0f) - 273.15f;
 
-        IPC_DATA ipcData = { 0 };
-        ipcData.header.dataType = IPC_DATA_TYPE::IPF_DATA;
-        ipcData.header.dataLen = sizeof(buf);
-        memcpy(ipcData.Data, buf, sizeof(buf));
+            nlohmann::json root;
 
-        Worker_IPC::BroadcastMsg(&ipcData, sizeof(IPC_DATA));
+            root["cpu_power"] = cpu_power;
+            root["cpu_tdp"] = cpu_tdp;
+            root["cpu_pl1_0"] = cpu_pl1_0;
+            root["cpu_pl1"] = cpu_pl1;
+            root["cpu_pl2_0"] = cpu_pl2_0;
+            root["cpu_pl2"] = cpu_pl2;
+            root["cpu_temp"] = cpu_temp_celsius;
+
+            std::string strJson = root.dump();
+
+            IPC_DATA ipcData = { 0 };
+            ipcData.header.dataType = IPC_DATA_TYPE::IPF_DATA;
+            ipcData.header.dataLen = strJson.length();
+            memcpy(ipcData.Data, strJson.c_str(), strJson.length());
+
+            Worker_IPC::BroadcastMsg(&ipcData, sizeof(IPC_DATA));
+
+            unsigned int average = get_average(cpu_temp);
+            float average_celsius = (average / 10.0f) - 273.15f;
+            if (average_celsius > 100.0)
+            {
+                Worker_Toast::ShowToast((int)MFE_warning::cpu_high_temprature);
+            }
+
+            if (cpu_pl1 < 13000)
+            {
+                Worker_Toast::ShowToast((int)MFE_warning::cpu_low_pl1);
+            }
+
+        } while (false);
+
+        if (bHasError)
+        {
+            Ipf_DisConnect();
+
+            if (!Ipf_Connect("MiFastEngine", "Xiaomi Fast Engine Service"))
+            {
+                LOG_ERROR("Ipf_Connect failed again");
+            }
+            else
+            {
+                bHasError = false;
+            }
+        }
     }
 
     //Cleanup IPF

@@ -1,6 +1,5 @@
 #include "pch.h"
 #include "Util_IPF.h"
-#include <ipf_core_api.h>
 
 #ifdef _WIN64
     #ifdef _DEBUG
@@ -34,7 +33,7 @@ bool Util_IPF::Connect(const char* app_name, const char* app_desp)
     esif_error_t rc = IpfCore_Init();
     if (ESIF_OK != rc) 
     {
-        LOG_INFO("=================IpfCore_Init failed err:%ld\n=================", rc);
+        LOG_ERROR("IpfCore_Init failed err:%ld", rc);
         return false;
     }
 
@@ -49,32 +48,21 @@ bool Util_IPF::Connect(const char* app_name, const char* app_desp)
     //
     IpfSessionInfo* info = (session_info.v1.appName[0] ? &session_info : NULL);
     session = IpfCore_SessionCreate(info);
-    LOG_INFO("Connecting to %s (SDK %s)...\n", (info
+    LOG_INFO("Connecting to %s (SDK %s)...", (info
         && info->v1.serverAddr[0] ? info->v1.serverAddr : DEFAULT_SERVERADDR), (info
             && info->v1.sdkVersion[0] ? info->v1.sdkVersion : "NA"));
 
-    if (session != IPF_INVALID_SESSION) 
+    if (session != IPF_INVALID_SESSION)
     {
-        //
-        // Establish a connection with the server using the specified session object
-        //
-        // We try multiple times in case the server is not running initially
-        // Note:  Default is to try only once!
-        //
-
-        do 
+        rc = IpfCore_SessionConnect(session);
+        if (rc != ESIF_OK)
         {
-            static int i = 0;
-            rc = IpfCore_SessionConnect(session);
-            if (rc != ESIF_OK) 
-            {
-                LOG_INFO("=================IpfCore_SessionConnect[%d] failed err:%ld\n=================", ++i, rc);
-                Sleep(100);
-            }
-        } while (rc != ESIF_OK && (++startRetries < IPF_SESSION_START_RETRIES) && rc != ESIF_E_SESSION_ALREADY_STARTED);
+            LOG_ERROR("IpfCore_SessionConnect failed err:%ld", rc);
+        }
     }
     if (rc == ESIF_E_SESSION_ALREADY_STARTED || rc == ESIF_OK) 
     {
+        LOG_INFO("Connect IPF ok");
         return true;
     }
 
@@ -106,7 +94,7 @@ bool Util_IPF::IsConnected()
     return (session != IPF_INVALID_SESSION);
 }
 
-bool GetData(const char* cmd, esif_data_type_t dataType, unsigned int* data)
+bool Util_IPF::GetData(const char* cmd, esif_data_type_t dataType, unsigned int* data)
 {
 	if (session == IPF_INVALID_SESSION)
 	{
@@ -124,14 +112,14 @@ bool GetData(const char* cmd, esif_data_type_t dataType, unsigned int* data)
     rc = IpfCore_SessionExecute(session, &command, NULL, &response);
     if (ESIF_OK != rc)
     {
-        LOG_INFO("cmd(%s) failed: %s(%d)\n", cmd, esif_rc_str(rc), rc);
+        LOG_INFO("cmd(%s) failed: %s(%d)", cmd, esif_rc_str(rc), rc);
         Util_IPF::Disconnect();
         if (Util_IPF::Connect(session_info.v1.appName, session_info.v1.appDescription))
         {
             rc = IpfCore_SessionExecute(session, &command, NULL, &response);
             if (ESIF_OK != rc)
             {
-                LOG_INFO("cmd(%s) failed again: %s(%d)", cmd, esif_rc_str(rc), rc);
+                LOG_ERROR("cmd(%s) failed again: %s(%d)", cmd, esif_rc_str(rc), rc);
             }
         }
         else
@@ -142,29 +130,3 @@ bool GetData(const char* cmd, esif_data_type_t dataType, unsigned int* data)
 
     return rc == ESIF_OK;
 }
-
-bool Util_IPF::GetCpuPower(unsigned int* cpu_power)
-{
-	return GetData("execute-primitive TCPU GET_RAPL_POWER", ESIF_DATA_POWER, cpu_power);
-}
-
-bool Util_IPF::GetCpuTDP(unsigned int* cpu_tdp)
-{
-	return GetData("execute-primitive TCPU GET_PROC_THERMAL_DESIGN_POWER", ESIF_DATA_POWER, cpu_tdp);
-}
-
-bool Util_IPF::GetCpuPowerLimit1(unsigned int* cpu_pl1)
-{
-	return GetData("execute-primitive TCPU GET_RAPL_POWER_LIMIT_1", ESIF_DATA_POWER, cpu_pl1);
-}
-
-bool Util_IPF::GetCpuPowerLimit2(unsigned int* cpu_pl2)
-{
-	return GetData("execute-primitive TCPU GET_RAPL_POWER_LIMIT_2", ESIF_DATA_POWER, cpu_pl2);
-}
-
-bool Util_IPF::GetCpuTemperature(unsigned int* cpu_temp)
-{
-	return GetData("execute-primitive TCPU GET_TEMPERATURE", ESIF_DATA_TEMPERATURE, cpu_temp);
-}
-

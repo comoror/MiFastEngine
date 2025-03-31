@@ -10,10 +10,14 @@ extern "C" MI_DLL_API bool Ipf_Connect(const char* app_name, const char* app_des
 extern "C" MI_DLL_API void Ipf_DisConnect();
 
 extern "C" MI_DLL_API bool Ipf_IsConnected();
+extern "C" MI_DLL_API bool Ipf_GetData(const char* cmd, int dataType, unsigned int* data);
 
 extern "C" MI_DLL_API bool Ipf_GetCpuPower(unsigned int* cpu_power);
 extern "C" MI_DLL_API bool Ipf_GetCpuTDP(unsigned int* cpu_tdp);
-extern "C" MI_DLL_API bool Ipf_GetCpuPowerLimit1(unsigned int* cpu_pl1);
-extern "C" MI_DLL_API bool Ipf_GetCpuPowerLimit2(unsigned int* cpu_pl2);
+extern "C" MI_DLL_API bool Ipf_GetCpuPL1_Platform(unsigned int* cpu_pl1_0);
+extern "C" MI_DLL_API bool Ipf_GetCpuPL2_Platform(unsigned int* cpu_pl2_0);
+extern "C" MI_DLL_API bool Ipf_GetCpuPL1_Dynamic(unsigned int* cpu_pl1);
+extern "C" MI_DLL_API bool Ipf_GetCpuPL2_Dynamic(unsigned int* cpu_pl2);
 extern "C" MI_DLL_API bool Ipf_GetCpuTemperature(unsigned int* cpu_temp);
+
 

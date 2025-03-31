@@ -21,3 +21,10 @@ enum IPC_DATA_TYPE {
     UI_DELAY = 2,
     IPF_DATA = 3,
 };
+
+enum class MFE_warning
+{
+    cpu_high_temprature = 0,
+    cpu_low_pl1,
+    cpu_low_freqence,
+};

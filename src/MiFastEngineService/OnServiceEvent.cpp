@@ -25,7 +25,7 @@ void OnPowerEvent(IN DWORD dwEventType,
         }
         else
         {
-            LOG_INFO("GetSystemPowerStatus failed with %d\n", GetLastError());
+            LOG_ERROR("GetSystemPowerStatus failed with %d", GetLastError());
         }
 
         break;
@@ -226,31 +226,31 @@ void OnPowerEvent(IN DWORD dwEventType,
                 }
             }
 
-            LOG_INFO("%hs\n", strPowerSetting.c_str());
+            LOG_INFO("%hs", strPowerSetting.c_str());
         }
         break;
     }
     case PBT_APMSUSPEND: {
-        LOG_INFO("[PBT_APMSUSPEND]The system is suspending\n");
+        LOG_INFO("[PBT_APMSUSPEND]The system is suspending");
         break;
     }
     case PBT_APMRESUMEAUTOMATIC: {
-        LOG_INFO("[PBT_APMRESUMEAUTOMATIC]The system is resuming automatically\n");
+        LOG_INFO("[PBT_APMRESUMEAUTOMATIC]The system is resuming automatically");
         break;
     }
     case PBT_APMRESUMESUSPEND:
     {
-        LOG_INFO("[PBT_APMRESUMESUSPEND]The system is resuming from a low-power state by user input\n");
+        LOG_INFO("[PBT_APMRESUMESUSPEND]The system is resuming from a low-power state by user input");
         break;
     }
     case PBT_APMBATTERYLOW:
     {
-        LOG_INFO("[PBT_APMBATTERYLOW]The battery power is low\n");
+        LOG_INFO("[PBT_APMBATTERYLOW]The battery power is low");
         break;
     }
     case PBT_APMOEMEVENT:
     {
-        LOG_INFO("[PBT_APMOEMEVENT]An OEM-defined event has occurred\n");
+        LOG_INFO("[PBT_APMOEMEVENT]An OEM-defined event has occurred");
         break;
     }
     default:

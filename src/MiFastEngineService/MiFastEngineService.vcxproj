@@ -24,6 +24,7 @@
     <ProjectGuid>{23bc1cc3-c09e-4362-9625-ea42810a307a}</ProjectGuid>
     <RootNamespace>MiFastEngineService</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>MiFastEngineService</ProjectName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
@@ -104,7 +105,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>../xsdk/;../../3rd/</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>../xsdk/;../../3rd/;../Common/;../../3rd/json/include/</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -119,7 +120,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>../xsdk/;../../3rd/</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>../xsdk/;../../3rd/;../Common/;../../3rd/json/include/</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -129,22 +130,26 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="Log.cpp" />
+    <ClCompile Include="..\Common\Log.cpp" />
     <ClCompile Include="MiFastEngineService.cpp" />
     <ClCompile Include="OnServiceEvent.cpp" />
+    <ClCompile Include="RunAsHelper.cpp" />
     <ClCompile Include="Worker_IPC.cpp" />
     <ClCompile Include="Worker_IPF.cpp" />
     <ClCompile Include="worker.cpp" />
     <ClCompile Include="Worker_ETW.cpp" />
+    <ClCompile Include="Worker_Toast.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Common.h" />
-    <ClInclude Include="Log.h" />
+    <ClInclude Include="..\Common\Common.h" />
+    <ClInclude Include="..\Common\Log.h" />
     <ClInclude Include="OnServiceEvent.h" />
+    <ClInclude Include="RunAsHelper.h" />
     <ClInclude Include="Worker_IPC.h" />
     <ClInclude Include="Worker_IPF.h" />
     <ClInclude Include="worker.h" />
     <ClInclude Include="Worker_ETW.h" />
+    <ClInclude Include="Worker_Toast.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\PluginEtw\PluginEtw.vcxproj">

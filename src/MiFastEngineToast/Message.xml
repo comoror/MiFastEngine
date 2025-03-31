@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Warning>
+  <Message ID="0">
+    <Title>警告：CPU温度过高</Title>
+    <Content>
+      CPU温度过高(大于100℃)，请检查散热
+    </Content>
+  </Message>
+  <Message ID="1">
+    <Title>警告：CPU PL1值过低</Title>
+    <Content>
+      CPU PL1设置过低（小于12W），将影响系统正常工作
+    </Content>
+  </Message>
+  <Message ID="2">
+    <Title>警告：CPU主频过低</Title>
+    <Content>
+      CPU主频过低(小于0.5GHz)，将影响系统正常工作
+    </Content>
+  </Message>
+</Warning>

@@ -2,8 +2,8 @@
 #include <strsafe.h>
 #include <string>
 #include <xsdk.h>
+#include <Log.h>
 #include "worker.h"
-#include "Log.h"
 #include "Worker_ETW.h"
 #include "Worker_IPC.h"
 #include "Worker_IPF.h"
@@ -20,8 +20,8 @@ void worker_start()
     //if log path not exist, create it
     CreateDirectory(TEXT("C:\\ProgramData\\MiFastEngine"), NULL);
 
-    log_init("C:\\ProgramData\\MiFastEngine\\service.log");
-    LOG_INFO("worker_start");
+    log_init("MiFastEngineSvc", "C:\\ProgramData\\MiFastEngine\\Log\\service.log", LEVEL_TRACE);
+    LOG_INFO("-------------------worker_start-------------------");
     
     //lid switch state change notification
     hPowerNotify = RegisterPowerSettingNotification(gSvcStatusHandle, &GUID_LIDSWITCH_STATE_CHANGE, DEVICE_NOTIFY_SERVICE_HANDLE);
@@ -49,5 +49,5 @@ void worker_stop()
         UnregisterPowerSettingNotification(hPowerNotify);
     }
 
-    LOG_INFO("worker_stop");
+    LOG_INFO("===============worker_stop=============\n\n");
 }

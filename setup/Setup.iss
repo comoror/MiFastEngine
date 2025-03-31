@@ -42,6 +42,8 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [Files]
 Source: "..\x64\Release\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\x64\Release\MiFastEngineService.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\x64\Release\MiFastEngineToast.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\x64\Release\Message.xml"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\x64\Release\PluginEtw.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\x64\Release\PluginIPF.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "App.ico"; DestDir: "{app}"; Flags: ignoreversion

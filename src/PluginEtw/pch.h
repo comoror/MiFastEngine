@@ -19,7 +19,7 @@
 
 #include <nlohmann/json.hpp>
 
-#include "Log.h"
+#include <Log.h>
 
 extern void LogEtw(nlohmann::json jsonEvent);
 

@@ -16,6 +16,9 @@
     <Filter Include="Workers">
       <UniqueIdentifier>{46d73a32-393c-48bc-970a-ca195ad60723}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Helper">
+      <UniqueIdentifier>{0600b7f1-090f-4033-bd80-cb530be502dd}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="MiFastEngineService.cpp">
@@ -23,9 +26,6 @@
     </ClCompile>
     <ClCompile Include="worker.cpp">
       <Filter>源文件</Filter>
-    </ClCompile>
-    <ClCompile Include="Log.cpp">
-      <Filter>头文件</Filter>
     </ClCompile>
     <ClCompile Include="Worker_IPF.cpp">
       <Filter>Workers</Filter>
@@ -39,12 +39,18 @@
     <ClCompile Include="OnServiceEvent.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
+    <ClCompile Include="..\Common\Log.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="Worker_Toast.cpp">
+      <Filter>Workers</Filter>
+    </ClCompile>
+    <ClCompile Include="RunAsHelper.cpp">
+      <Filter>Helper</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="worker.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
-    <ClInclude Include="Log.h">
       <Filter>头文件</Filter>
     </ClInclude>
     <ClInclude Include="Worker_IPF.h">
@@ -56,11 +62,20 @@
     <ClInclude Include="Worker_ETW.h">
       <Filter>Workers</Filter>
     </ClInclude>
-    <ClInclude Include="Common.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
     <ClInclude Include="OnServiceEvent.h">
       <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Common\Common.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Common\Log.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="Worker_Toast.h">
+      <Filter>Workers</Filter>
+    </ClInclude>
+    <ClInclude Include="RunAsHelper.h">
+      <Filter>Helper</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -45,10 +45,10 @@ VOID WINAPI EventRecordCallback1(PEVENT_RECORD pEventRecord) {
 }
 
 static DWORD WINAPI Win32TracingThread(LPVOID Parameter) {
-    LOG_INFO("processing trace...\n");
+    LOG_INFO("processing trace...");
     auto ptStatus = ProcessTrace(&traceHandle, 1, NULL, NULL);
     if (ptStatus != ERROR_SUCCESS && ptStatus != ERROR_CANCELLED) {
-        LOG_INFO("ProcessTrace ´íÎó´úÂë: %d\n", ptStatus);
+        LOG_INFO("ProcessTrace ´íÎó´úÂë: %d", ptStatus);
     }
     return (0);
 }
@@ -90,7 +90,7 @@ static void EventConsume(CONST WCHAR* wszSessionName, HANDLE hReadyEvent) {
     //5. If you want the original raw timestamp data instead of the processed timestamp,
     // add PROCESS_TRACE_MODE_RAW_TIMESTAMP to ProcessTraceMode.
 
-    LOG_INFO("opening trace...\n");
+    LOG_INFO("opening trace...");
     //6. Call OpenTrace.Note that if successful, OpenTrace function will fill in members
     // of this structure with information from the trace data source.
     traceHandle = OpenTrace(&loggerInfo);
@@ -111,26 +111,26 @@ static void EventConsume(CONST WCHAR* wszSessionName, HANDLE hReadyEvent) {
 
     //8. After trace processing completes, call CloseTrace to close the handle that was returned by OpenTrace.
     if ((TRACEHANDLE)INVALID_HANDLE_VALUE != traceHandle) {
-        LOG_INFO("in cleanup...\n");
+        LOG_INFO("in cleanup...");
         ULONG ctStatus = CloseTrace(traceHandle);
-        LOG_INFO("trace closing... 0x%08X\n", ctStatus);
+        LOG_INFO("trace closing... 0x%08X", ctStatus);
     }
     if (ThreadHandle != NULL) {
         WaitForSingleObject(ThreadHandle, INFINITE);
         CloseHandle(ThreadHandle);
     }
-    LOG_INFO("exit EventConsume\n");
+    LOG_INFO("exit EventConsume");
 }
 
 int threadEtwMonitor(HANDLE hReadyEvent) {
     setlocale(LC_ALL, "chs");
 
-    LOG_INFO("entering main program...\n");
+    LOG_INFO("entering main program...");
 
     int bufferSize = sizeof(EVENT_TRACE_PROPERTIES) + sizeof(LOGSESSION_NAME) + sizeof(WCHAR);
     auto pSessionProperties = static_cast<PEVENT_TRACE_PROPERTIES>(malloc(bufferSize));
     if (NULL == pSessionProperties) {
-        LOG_ERROR("malloc failed\n");
+        LOG_ERROR("malloc failed");
         return -1;
     }
 
@@ -152,7 +152,7 @@ int threadEtwMonitor(HANDLE hReadyEvent) {
     // stop any previous session
     ControlTrace(0, LOGSESSION_NAME, pSessionProperties, EVENT_TRACE_CONTROL_STOP);
 
-    LOG_INFO("starting trace...\n");
+    LOG_INFO("starting trace...");
 
     ULONG ulStatus = 0;
     TRACEHANDLE sessionHandle = NULL;
@@ -161,7 +161,7 @@ int threadEtwMonitor(HANDLE hReadyEvent) {
     _ASSERT(ulStatus == ERROR_SUCCESS);
     _ASSERT(sessionHandle != NULL);
 
-    LOG_INFO("enabling trace...\n");
+    LOG_INFO("enabling trace...");
 
     // Enable the provider with Custom flags and level
     ENABLE_TRACE_PARAMETERS params = { 0 };
@@ -181,7 +181,7 @@ int threadEtwMonitor(HANDLE hReadyEvent) {
     if (g_hExitEvent != NULL) {
         EventConsume(LOGSESSION_NAME, hReadyEvent);
     } else {
-        LOG_ERROR("CreateEvent failed\n");
+        LOG_ERROR("CreateEvent failed");
     }
 
     ulStatus = EnableTraceEx2(sessionHandle, &ETW_PROVIDER_GUID, EVENT_CONTROL_CODE_DISABLE_PROVIDER, 0, 0, 0, 0, nullptr);
@@ -192,7 +192,7 @@ int threadEtwMonitor(HANDLE hReadyEvent) {
 
     free(pSessionProperties);
 
-    LOG_INFO("exiting main program...\n");
+    LOG_INFO("exiting main program...");
 
     return 0;
 }
@@ -218,10 +218,10 @@ int StartMonitorEtw() {
 
     DWORD dwRet = WaitForSingleObject(g_hReadyEvent, 10000);
     if (dwRet == WAIT_OBJECT_0) {
-        LOG_INFO("EtwMonitor start success\n");
+        LOG_INFO("EtwMonitor start success");
         return 0;
     } else {
-        LOG_ERROR("EtwMonitor start fail: %d\n", dwRet);
+        LOG_ERROR("EtwMonitor start fail: %d", dwRet);
         return -1;
     }
 }

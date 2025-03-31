@@ -66,7 +66,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 
     // TODO: 在此处放置代码。
     SetProcessDPIAware();
-    log_init("C:\\ProgramData\\MiFastEngine\\MiFastEngineTray.log");
+    log_init("MiFastEngineTray", "C:\\ProgramData\\MiFastEngine\\Log\\tray.log", LEVEL_TRACE);
 
     LOG_INFO("-------------[MiFastEngineTray]-------------");
 
@@ -392,6 +392,9 @@ VOID ListInfoAdd(const char* event, const char* desc, const char* type)
     item.iSubItem = 4;
     item.pszText = (LPSTR)type;
     SendMessage(listview1, LVM_SETITEMA, 0, (LPARAM)&item);
+
+    // Auto-scroll to the last item
+    SendMessage(listview1, LVM_ENSUREVISIBLE, g_listIndex - 1, FALSE);
 }
 
 VOID OnCreate(HWND hWnd)
