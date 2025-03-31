@@ -22,7 +22,7 @@ static VOID SaveToastTimestamp()
 	// Write to registry
 	HKEY hKey;
 	if (RegCreateKeyEx(HKEY_LOCAL_MACHINE,
-		_T("SOFTWARE\\Xiaomi\\MiFastEngine\\Toast"),
+		_T("SOFTWARE\\MI\\MiFastEngine\\Toast"),
 		0, NULL, 0, KEY_WRITE, NULL, &hKey, NULL) == ERROR_SUCCESS) {
 
 		RegSetValueEx(hKey, _T("LastToastTime"), 0, REG_SZ,
@@ -41,7 +41,7 @@ static BOOL CheckToastTime()
 
 	// Open registry key
 	if (RegOpenKeyEx(HKEY_LOCAL_MACHINE,
-		_T("SOFTWARE\\Xiaomi\\MiFastEngine\\Toast"),
+		_T("SOFTWARE\\MI\\MiFastEngine\\Toast"),
 		0, KEY_READ, &hKey) == ERROR_SUCCESS) {
 
 		TCHAR lastToastTimeStr[64] = { 0 };
@@ -84,7 +84,7 @@ static BOOL CheckToastTime()
 		RegCloseKey(hKey);
 	}
 
-	return FALSE;
+	return TRUE;
 }
 
 void Worker_Toast::ShowToast(int eventType)

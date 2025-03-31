@@ -12,21 +12,6 @@
 HANDLE g_hExitEvent = NULL;
 std::thread ipf_thread;
 
-static const int count_temp = 5;
-static unsigned int cpu_temp[count_temp] = { 0 };
-unsigned int get_average(unsigned int value)
-{
-    static int n = 0;
-    cpu_temp[n % count_temp] = value;
-    n++;
-
-    unsigned int sum = 0;
-    for (int i = 0; i < count_temp; i++) {
-        sum += cpu_temp[i];
-    }
-    return sum / count_temp;
-}
-
 static int thread_func()
 {
     //Initialize IPF
@@ -36,6 +21,8 @@ static int thread_func()
         return -1;
     }
 
+    static int count_temp = 0;
+    static int count_pl1 = 0;
 
     //Wait for exit event
     while (WaitForSingleObject(g_hExitEvent, 1000) == WAIT_TIMEOUT)
@@ -89,16 +76,32 @@ static int thread_func()
 
             Worker_IPC::BroadcastMsg(&ipcData, sizeof(IPC_DATA));
 
-            unsigned int average = get_average(cpu_temp);
-            float average_celsius = (average / 10.0f) - 273.15f;
-            if (average_celsius > 100.0)
+            if (cpu_temp_celsius > 100.0)
+            {
+                count_temp++;
+            }
+            else
+            {
+                count_temp = 0;
+            }
+            if (count_temp > 5)
             {
                 Worker_Toast::ShowToast((int)MFE_warning::cpu_high_temprature);
+                count_temp = 0;
             }
 
-            if (cpu_pl1 < 13000)
+            if (cpu_pl1 < 12000)
+            {
+                count_pl1++;
+            }
+            else
+            {
+                count_pl1 = 0;
+            }
+            if(count_pl1 > 5)
             {
                 Worker_Toast::ShowToast((int)MFE_warning::cpu_low_pl1);
+                count_pl1 = 0;
             }
 
         } while (false);
