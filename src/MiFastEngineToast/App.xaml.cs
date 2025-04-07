@@ -20,7 +20,7 @@ namespace MiFastEngineToast
             //base.OnStartup(e);
 
             // Process command line arguments
-            if (e.Args != null && e.Args.Length >= 0)
+            if (e.Args != null && e.Args.Length > 0)
             {
                 int eventID = 0;
                 string title = string.Empty;
@@ -40,7 +40,16 @@ namespace MiFastEngineToast
                     }
                     else
                     {
-                        Environment.Exit(0);
+                        if(e.Args.Length > 2)
+                        {
+                            title = e.Args[1];
+                            message = e.Args[2];
+                        }
+                        else
+                        {
+                            //MessageBox.Show("未找到对应的事件ID，请检查Message.XML文件", "错误", MessageBoxButton.OK, MessageBoxImage.Error);
+                            Environment.Exit(0);
+                        }
                     }
 
                     var mainWindow = new MainWindow();

@@ -48,6 +48,9 @@
     <ClCompile Include="RunAsHelper.cpp">
       <Filter>Helper</Filter>
     </ClCompile>
+    <ClCompile Include="Worker_Zombie.cpp">
+      <Filter>Workers</Filter>
+    </ClCompile>
     <ClCompile Include="Worker_Update.cpp">
       <Filter>Workers</Filter>
     </ClCompile>
@@ -79,6 +82,9 @@
     </ClInclude>
     <ClInclude Include="RunAsHelper.h">
       <Filter>Helper</Filter>
+    </ClInclude>
+    <ClInclude Include="Worker_Zombie.h">
+      <Filter>Workers</Filter>
     </ClInclude>
     <ClInclude Include="Worker_Update.h">
       <Filter>Workers</Filter>

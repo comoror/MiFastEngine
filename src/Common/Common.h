@@ -27,4 +27,5 @@ enum class MFE_warning
     cpu_high_temprature = 0,
     cpu_low_pl1,
     cpu_low_freqence,
+    zombie_handle,
 };

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -105,7 +105,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>../xsdk/;../../3rd/;../Common/;../../3rd/json/include/</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>../xsdk/;../../3rd/;../Common/;../../3rd/json/include/;../../3rd/phnt/include/</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -120,7 +120,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>../xsdk/;../../3rd/;../Common/;../../3rd/json/include/</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>../xsdk/;../../3rd/;../Common/;../../3rd/json/include/;../../3rd/phnt/include/</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -140,6 +140,7 @@
     <ClCompile Include="Worker_ETW.cpp" />
     <ClCompile Include="Worker_Toast.cpp" />
     <ClCompile Include="Worker_Update.cpp" />
+    <ClCompile Include="Worker_Zombie.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Common\Common.h" />
@@ -152,6 +153,7 @@
     <ClInclude Include="Worker_ETW.h" />
     <ClInclude Include="Worker_Toast.h" />
     <ClInclude Include="Worker_Update.h" />
+    <ClInclude Include="Worker_Zombie.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\PluginEtw\PluginEtw.vcxproj">

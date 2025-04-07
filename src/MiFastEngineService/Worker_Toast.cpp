@@ -5,8 +5,12 @@
 #include <Common.h>
 #include "RunAsHelper.h"
 #include <Shlwapi.h>
+#include <thread>
+#include <mutex>
 
 #pragma comment(lib, "Shlwapi.lib")
+
+static std::mutex threadMtx;
 
 static VOID SaveToastTimestamp()
 {
@@ -87,16 +91,17 @@ static BOOL CheckToastTime()
 	return TRUE;
 }
 
-void Worker_Toast::ShowToast(int eventType)
+int threadShow(int eventType, std::wstring strTile = L"", std::wstring strContent = L"")
 {
+	std::lock_guard<std::mutex> lock(threadMtx);
+
 	if (!CheckToastTime())
 	{
-		return;
+		return -1;
 	}
 
 	HANDLE hProcess = NULL;
 	HANDLE hToken = NULL;
-	DWORD dwCurrentSessionId = 0;
 
 	TCHAR cmdLine[1024] = { 0 };
 
@@ -110,17 +115,39 @@ void Worker_Toast::ShowToast(int eventType)
 
 	_tcscat_s(cmdLine, _T(" "));
 	_tcscat_s(cmdLine, szType);
+	_tcscat_s(cmdLine, _T(" "));
+	_tcscat_s(cmdLine, strTile.c_str());
+	_tcscat_s(cmdLine, _T(" "));
+	_tcscat_s(cmdLine, strContent.c_str());
 
-	dwCurrentSessionId = WTSGetActiveConsoleSessionId();
-	if ((hToken = RunAsHelper::GetAdminTokenFromSystem(dwCurrentSessionId)) == NULL)
-	{
-		LOG_ERROR("helper_GetAdminTokenFromSystem fail: session(%d)", dwCurrentSessionId);
-	}
-	else
+	if ((hToken = RunAsHelper::GetNormalTokenFromSystem()) != NULL)
 	{
 		hProcess = RunAsHelper::RunExeAsToken(hToken, NULL, cmdLine);
+
+		int iExitCode = 0;
+		WaitForSingleObject(hProcess, INFINITE);
+		GetExitCodeProcess(hProcess, (LPDWORD)&iExitCode);
+
+		LOG_INFO("Toast Exit: %d", iExitCode);
+
 		CloseHandle(hToken);
 
 		SaveToastTimestamp();
 	}
+
+	return 0;
 }
+
+void Worker_Toast::ShowToast(int eventType)
+{
+	std::thread t(threadShow, eventType, L"", L"");
+	t.detach();
+}
+
+void Worker_Toast::ShowToastEx(int eventType, const std::wstring& title, const std::wstring& content)
+{
+    std::thread t(threadShow, eventType, title, content);
+	t.detach();
+}
+
+

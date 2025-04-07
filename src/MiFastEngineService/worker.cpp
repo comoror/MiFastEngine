@@ -8,6 +8,9 @@
 #include "Worker_IPC.h"
 #include "Worker_IPF.h"
 #include "Worker_Update.h"
+#include "Worker_Zombie.h"
+#include "RunAsHelper.h"
+#include <Shlwapi.h>
 
 using namespace xsdk;
 
@@ -36,6 +39,31 @@ void worker_start()
     Worker_IPC::StartServer();
     Worker_IPF::start();
     Worker_Update::start();
+    Worker_Zombie::start();
+
+    //HANDLE hToken = NULL;
+
+    //if ((hToken = RunAsHelper::GetElevatedTokenFromSystem()) != NULL)
+    //{
+    //    TCHAR cmdLine[1024] = { 0 };
+    //    HANDLE hProcess = NULL;
+
+    //    TCHAR szPath[MAX_PATH] = { 0 };
+    //    GetModuleFileName(NULL, szPath, MAX_PATH);
+    //    PathRemoveFileSpec(szPath);
+    //    PathCombine(cmdLine, szPath, _T("MiFastEngineTray.exe"));
+
+    //    hProcess = RunAsHelper::RunExeAsToken(hToken, NULL, cmdLine);
+
+    //    //int iExitCode = 0;
+    //    //WaitForSingleObject(hProcess, INFINITE);
+    //    //GetExitCodeProcess(hProcess, (LPDWORD)&iExitCode);
+
+    //    //LOG_INFO("Toast Exit: %d", iExitCode);
+
+    //    CloseHandle(hToken);
+    //}
+
 }
 
 void worker_stop()
@@ -45,6 +73,7 @@ void worker_stop()
     Worker_IPC::StopServer();
     Worker_IPF::stop();
     Worker_Update::stop();
+    Worker_Zombie::stop();
 
     //stop_audio_capture();
     if (hPowerNotify)
