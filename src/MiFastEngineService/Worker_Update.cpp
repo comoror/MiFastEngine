@@ -47,7 +47,7 @@ static BOOL CheckLastCheckTime()
             RegCloseKey(hKey);
             // Parse last check time
             SYSTEMTIME lastCheckTime = { 0 };
-            _stscanf_s(lastCheckTimeStr, _T("%04d-%02d-%02d %02d:%02d:%02d"),
+            _stscanf_s(lastCheckTimeStr, _T("%04hd-%02hd-%02hd %02hd:%02hd:%02hd"),
                 &lastCheckTime.wYear, &lastCheckTime.wMonth, &lastCheckTime.wDay,
                 &lastCheckTime.wHour, &lastCheckTime.wMinute, &lastCheckTime.wSecond);
             // Convert to FILETIME for comparison
@@ -76,24 +76,22 @@ static BOOL CheckLastCheckTime()
     return TRUE;
 }
 
-static BOOL CheckMorningTime10()
+static BOOL CheckDayTime()
 {
     SYSTEMTIME ct;
     GetLocalTime(&ct);
 
-    if (ct.wHour > 10)
+    if (ct.wHour > 10 && ct.wHour < 21)
         return TRUE;
     else
         return FALSE;
 }
 
-static DWORD GetCurrentVersion(TCHAR* pszVersion)
+static DWORD GetCurrentVersion(TCHAR* pszVersion, DWORD dwLen)
 {
     //HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{7224D1A6-0FB9-42B0-8646-44AC22C2A48A}_is1, DisplayVersion
 
     HKEY hKey = NULL;
-    DWORD dwType = REG_SZ;
-    DWORD dwSize = 0;
     DWORD dwRet = RegOpenKeyEx(HKEY_LOCAL_MACHINE,
         _T("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\{7224D1A6-0FB9-42B0-8646-44AC22C2A48A}_is1"),
         0, KEY_READ, &hKey);
@@ -103,7 +101,9 @@ static DWORD GetCurrentVersion(TCHAR* pszVersion)
         return -1;
     }
 
-    dwRet = RegQueryValueEx(hKey, _T("DisplayVersion"), NULL, &dwType, NULL, &dwSize);
+    DWORD dwType = REG_SZ;
+    DWORD dwSize = dwLen * sizeof(TCHAR);
+    dwRet = RegQueryValueEx(hKey, _T("DisplayVersion"), NULL, &dwType, (LPBYTE)pszVersion, &dwSize);
     if (dwRet != ERROR_SUCCESS)
     {
         LOG_ERROR("RegQueryValueEx failed: %d", dwRet);
@@ -117,12 +117,26 @@ static DWORD GetCurrentVersion(TCHAR* pszVersion)
 //convert 0.0.2 to 0.02
 static double StrVersion2Float(TCHAR* pStr)
 {
+    TCHAR szVersion[16] = { 0 };
+    _stprintf_s(szVersion, _T("%s"), pStr);
+
     //split pStr to three part by .
-    TCHAR* pRevison = _tcsrchr(pStr, _T('.'));
-    *pRevison++ = 0;
-    TCHAR* pMinor = _tcsrchr(pStr, _T('.'));
-    *pMinor++ = 0;
-    TCHAR* pMajor = pStr;
+    TCHAR* pRevison = _tcsrchr(szVersion, _T('.'));
+    if (!pRevison)
+        return 0.0;
+
+    *pRevison = 0;
+    pRevison++;
+
+    TCHAR* pMinor = _tcsrchr(szVersion, _T('.'));
+    if (!pMinor)
+        return 0.0;
+    *pMinor = 0;
+    pMinor++;
+
+    TCHAR* pMajor = szVersion;
+    if (!pMajor)
+        return 0.0;
 
     double fRet = _ttoi(pMajor) * 1.0 + _ttoi(pMinor) * 0.1 + _ttoi(pRevison) * 0.01;
 
@@ -140,47 +154,69 @@ static int thread_func()
             break;
         // Perform update tasks here
 
-        if (CheckLastCheckTime() && CheckMorningTime10())
+        if (CheckLastCheckTime() && CheckDayTime())
         {
             // Example: Check for updates or perform other tasks
             LOG_INFO("Performing update tasks...");
 
             TCHAR szVersion[16] = { 0 };
-            if (GetCurrentVersion(szVersion))
+            DWORD dwLen = 16;
+            if (GetCurrentVersion(szVersion, dwLen) || _tcslen(szVersion) == 0)
             {
                 LOG_ERROR("GetCurrentVersion failed");
                 continue;
             }
 
-            SaveLastCheckTime();
-
             double fVersion = StrVersion2Float(szVersion);
-            LOG_INFO("Current Version: %ws, %lf", szVersion, fVersion);
+            LOG_INFO("Current Version: %ws %lf", szVersion, fVersion);
 
             // Simulate update task
             HANDLE hProcess = NULL;
             HANDLE hToken = NULL;
-            TCHAR cmdLine[1024] = { 0 };
 
-            TCHAR szPath[MAX_PATH] = { 0 };
-            GetModuleFileName(NULL, szPath, MAX_PATH);
-            PathRemoveFileSpec(szPath);
-            PathCombine(cmdLine, szPath, _T("updater\\GUP.exe"));
-
-            _tcscat_s(cmdLine, _T(" -v"));
-            _tcscat_s(cmdLine, szVersion);
-
-            if ((hToken = RunAsHelper::GetElevatedTokenFromSystem()) != NULL)
+            if ((hToken = RunAsHelper::GetNormalTokenFromSystem()) != NULL)
             {
-                hProcess = RunAsHelper::RunExeAsToken(hToken, NULL, cmdLine);
+                TCHAR szPath[MAX_PATH] = { 0 };
+                GetModuleFileName(NULL, szPath, MAX_PATH);
+                PathRemoveFileSpec(szPath);
+                _tcscat_s(szPath, _T("\\updater"));
+
+                //store old current directory
+                TCHAR szTmpPath[MAX_PATH] = { 0 };
+                GetCurrentDirectory(MAX_PATH, szTmpPath);
+
+                //set current directory
+                SetCurrentDirectory(szPath);
+                _tcscat_s(szPath, _T("\\GUP.exe"));
+
+                //TCHAR cmdExe[1024] = { _T("GUP.exe") };
+                TCHAR cmdParam[1024] = { _T("-v")};
+                _tcscat_s(cmdParam, szVersion);
+
+                LOG_INFO("Updater Command: %ws %ws", szPath, cmdParam);
+
+                hProcess = RunAsHelper::RunExeAsToken(hToken, szPath, cmdParam);
+                if (hProcess == NULL)
+                {
+                    LOG_ERROR("RunAsHelper::RunExeAsToken failed");
+                    CloseHandle(hToken);
+                    continue;
+                }
 
                 int iExitCode = 0;
                 WaitForSingleObject(hProcess, INFINITE);
                 GetExitCodeProcess(hProcess, (LPDWORD)&iExitCode);
 
-                LOG_INFO("Updater Exit: %d", iExitCode);
+                LOG_INFO("Updater Exit: 0x%08X(%d)", iExitCode, iExitCode);
 
                 CloseHandle(hToken);
+                SetCurrentDirectory(szTmpPath);
+
+                SaveLastCheckTime();
+            }
+            else
+            {
+                LOG_ERROR("GetElevatedTokenFromSystem failed");
             }
         }
     }
