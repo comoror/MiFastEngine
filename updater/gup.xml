@@ -4,5 +4,5 @@
 	<SoftwareName>MiFastEngine</SoftwareName>
 	<SoftwareIcon>updater.ico</SoftwareIcon>
 	<MessageBoxTitle isModal="no">MiFastEngine update</MessageBoxTitle>
-	<SilentMode>no</SilentMode>
+	<SilentMode>yes</SilentMode>
 </GUPInput>

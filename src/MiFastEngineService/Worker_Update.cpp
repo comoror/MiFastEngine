@@ -167,7 +167,7 @@ static int thread_func()
             PathRemoveFileSpec(szPath);
             PathCombine(cmdLine, szPath, _T("updater\\GUP.exe"));
 
-            _tcscat_s(cmdLine, _T(" "));
+            _tcscat_s(cmdLine, _T(" -v"));
             _tcscat_s(cmdLine, szVersion);
 
             if ((hToken = RunAsHelper::GetElevatedTokenFromSystem()) != NULL)
