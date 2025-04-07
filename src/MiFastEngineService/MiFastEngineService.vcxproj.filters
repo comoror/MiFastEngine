@@ -48,6 +48,9 @@
     <ClCompile Include="RunAsHelper.cpp">
       <Filter>Helper</Filter>
     </ClCompile>
+    <ClCompile Include="Worker_Update.cpp">
+      <Filter>Workers</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="worker.h">
@@ -76,6 +79,9 @@
     </ClInclude>
     <ClInclude Include="RunAsHelper.h">
       <Filter>Helper</Filter>
+    </ClInclude>
+    <ClInclude Include="Worker_Update.h">
+      <Filter>Workers</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

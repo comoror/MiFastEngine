@@ -139,6 +139,7 @@
     <ClCompile Include="worker.cpp" />
     <ClCompile Include="Worker_ETW.cpp" />
     <ClCompile Include="Worker_Toast.cpp" />
+    <ClCompile Include="Worker_Update.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Common\Common.h" />
@@ -150,6 +151,7 @@
     <ClInclude Include="worker.h" />
     <ClInclude Include="Worker_ETW.h" />
     <ClInclude Include="Worker_Toast.h" />
+    <ClInclude Include="Worker_Update.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\PluginEtw\PluginEtw.vcxproj">

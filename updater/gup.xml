@@ -1,0 +1,8 @@
+<?xml version="1.0" ?>
+<GUPInput>
+	<InfoUrl>http://49.235.112.45/update/getDownLoadUrl.php</InfoUrl>
+	<SoftwareName>MiFastEngine</SoftwareName>
+	<SoftwareIcon>updater.ico</SoftwareIcon>
+	<MessageBoxTitle isModal="no">MiFastEngine update</MessageBoxTitle>
+	<SilentMode>no</SilentMode>
+</GUPInput>

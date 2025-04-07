@@ -7,6 +7,7 @@
 #include "Worker_ETW.h"
 #include "Worker_IPC.h"
 #include "Worker_IPF.h"
+#include "Worker_Update.h"
 
 using namespace xsdk;
 
@@ -34,6 +35,7 @@ void worker_start()
     Worker_ETW::start();
     Worker_IPC::StartServer();
     Worker_IPF::start();
+    Worker_Update::start();
 }
 
 void worker_stop()
@@ -42,6 +44,7 @@ void worker_stop()
     Worker_ETW::stop();
     Worker_IPC::StopServer();
     Worker_IPF::stop();
+    Worker_Update::stop();
 
     //stop_audio_capture();
     if (hPowerNotify)
