@@ -7,13 +7,13 @@
 #include <Userenv.h>
 #pragma comment(lib, "Userenv.lib")
 
-HANDLE RunAsHelper::GetAdminTokenFromSystem(DWORD dwSessionId)
+HANDLE RunAsHelper::GetNormalTokenFromSystem(BOOL bUIAccess)
 {
 	HANDLE hToken = NULL;
 	HANDLE hTokenDup = NULL;
 
-	//DWORD dwSessionId = WTSGetActiveConsoleSessionId();
-	//LOG_INFO("WTSGetActiveConsoleSessionId(): %x", dwSessionId);
+	DWORD dwSessionId = WTSGetActiveConsoleSessionId();
+	LOG_INFO("WTSGetActiveConsoleSessionId(): %x", dwSessionId);
 
 	if (!WTSQueryUserToken(dwSessionId, &hToken))
 	{
@@ -32,46 +32,85 @@ HANDLE RunAsHelper::GetAdminTokenFromSystem(DWORD dwSessionId)
 		CloseHandle(hToken);
 		hToken = hTokenDup;
 
-		//ONLY if requiring UIAccess!
-		DWORD dwUIAccess = 1;
-		::SetTokenInformation(hToken, TokenUIAccess, &dwUIAccess, sizeof(dwUIAccess));
+		if (bUIAccess)
+		{
+			//ONLY if requiring UIAccess!
+			DWORD dwUIAccess = 1;
+			::SetTokenInformation(hToken, TokenUIAccess, &dwUIAccess, sizeof(dwUIAccess));
+		}
+	}
+
+	return hToken;
+}
+
+HANDLE RunAsHelper::GetElevatedTokenFromSystem(BOOL bUIAccess)
+{
+	HANDLE hToken = NULL;
+	HANDLE hTokenDup = NULL;
+
+	DWORD dwSessionId = WTSGetActiveConsoleSessionId();
+	LOG_INFO("WTSGetActiveConsoleSessionId(): %x", dwSessionId);
+
+	if (!WTSQueryUserToken(dwSessionId, &hToken))
+	{
+		LOG_ERROR("WTSQueryUserToken fail: %d", GetLastError());
+		return NULL;
+	}
+
+	if (!DuplicateTokenEx(hToken, TOKEN_ALL_ACCESS, NULL, SecurityAnonymous, TokenPrimary, &hTokenDup))
+	{
+		LOG_ERROR("DuplicateTokenEx fail: %d", GetLastError());
+		CloseHandle(hToken);
+		return NULL;
+	}
+	else
+	{
+		CloseHandle(hToken);
+		hToken = hTokenDup;
+
+		if (bUIAccess)
+		{
+			//ONLY if requiring UIAccess!
+			DWORD dwUIAccess = 1;
+			::SetTokenInformation(hToken, TokenUIAccess, &dwUIAccess, sizeof(dwUIAccess));
+		}
 	}
 
 
-	//TOKEN_ELEVATION_TYPE ElevationType = TokenElevationTypeDefault;
-	//DWORD dwSize = 0;
-	//if (!GetTokenInformation(hToken, TokenElevationType, &ElevationType,
-	//	sizeof(TOKEN_ELEVATION_TYPE), &dwSize))
-	//{
-	//	LOG_INFO("GetTokenInformation() fail: %d", GetLastError());
-	//	return NULL;
-	//}
+	TOKEN_ELEVATION_TYPE ElevationType = TokenElevationTypeDefault;
+	DWORD dwSize = 0;
+	if (!GetTokenInformation(hToken, TokenElevationType, &ElevationType,
+		sizeof(TOKEN_ELEVATION_TYPE), &dwSize))
+	{
+		LOG_INFO("GetTokenInformation() fail: %d", GetLastError());
+		return NULL;
+	}
 
-	////TokenElevationTypeDefault:1  
-	////TokenElevationTypeFull:	2  
-	////TokenElevationTypeLimited:3
-	//LOG_INFO("GetTokenInformation() ElevationType: %d", ElevationType);
+	//TokenElevationTypeDefault:1  
+	//TokenElevationTypeFull:	2  
+	//TokenElevationTypeLimited:3
+	LOG_INFO("GetTokenInformation() ElevationType: %d", ElevationType);
 
-	//if (ElevationType == TokenElevationTypeLimited)
-	//{
-	//	TOKEN_LINKED_TOKEN tlt = { 0 };
-	//	if (GetTokenInformation(hToken, TokenLinkedToken, &tlt, sizeof(tlt), &dwSize))
-	//	{
-	//		CloseHandle(hToken);
-	//		hToken = tlt.LinkedToken;
+	if (ElevationType == TokenElevationTypeLimited)
+	{
+		TOKEN_LINKED_TOKEN tlt = { 0 };
+		if (GetTokenInformation(hToken, TokenLinkedToken, &tlt, sizeof(tlt), &dwSize))
+		{
+			CloseHandle(hToken);
+			hToken = tlt.LinkedToken;
 
-	//		if (GetTokenInformation(hToken, TokenElevationType, &ElevationType,
-	//			sizeof(TOKEN_ELEVATION_TYPE), &dwSize))
-	//		{
-	//			LOG_INFO("GetTokenInformation() ElevationType: %d", ElevationType);
-	//		}
-	//	}
-	//	else
-	//	{
-	//		LOG_INFO("GetTokenInformation() fail: %d", GetLastError());
-	//		return  NULL;
-	//	}
-	//}
+			if (GetTokenInformation(hToken, TokenElevationType, &ElevationType,
+				sizeof(TOKEN_ELEVATION_TYPE), &dwSize))
+			{
+				LOG_INFO("GetTokenInformation() ElevationType: %d", ElevationType);
+			}
+		}
+		else
+		{
+			LOG_INFO("GetTokenInformation() fail: %d", GetLastError());
+			return  NULL;
+		}
+	}
 
 	return hToken;
 }

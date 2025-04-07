@@ -9,8 +9,8 @@
 #include "Worker_IPC.h"
 #include "../PluginIPF/PluginIPF.h"
 
-HANDLE g_hExitEvent = NULL;
-std::thread ipf_thread;
+static HANDLE g_hExitEvent = NULL;
+static std::thread ipf_thread;
 
 static int thread_func()
 {

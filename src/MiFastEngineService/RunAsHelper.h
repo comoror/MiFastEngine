@@ -4,7 +4,8 @@
 
 namespace RunAsHelper
 {
-    HANDLE GetAdminTokenFromSystem(DWORD dwSessionId);
+    HANDLE GetNormalTokenFromSystem(BOOL bUIAccess = FALSE);
+    HANDLE GetElevatedTokenFromSystem(BOOL bUIAccess = FALSE);
 
     HANDLE RunExeAsToken(HANDLE hToken, LPTSTR lpCmd, LPTSTR lpPara);
 };
