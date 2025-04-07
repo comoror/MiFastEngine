@@ -6,6 +6,7 @@
 #include "Util_UI.h"
 #include "Log.h"
 #include "Worker_IPC.h"
+#include "Worker_CheckHandle.h"
 #include <shellapi.h>
 #include <stdio.h>
 
@@ -198,6 +199,9 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
             // 分析菜单选择:
             switch (wmId)
             {
+            case ID_CHECK_HANDLE:
+                Worker_CheckHandle::Check();
+                break;
             case IDM_ABOUT:
                 DialogBox(hInst, MAKEINTRESOURCE(IDD_ABOUTBOX), hWnd, About);
                 break;

@@ -16,6 +16,9 @@
     <Filter Include="Utils">
       <UniqueIdentifier>{4c40b083-0046-4f97-8a29-46ff87c1264d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Worker">
+      <UniqueIdentifier>{bf2bed86-116d-4b23-b27d-9805e6edf3be}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="framework.h">
@@ -33,14 +36,17 @@
     <ClInclude Include="Util_UI.h">
       <Filter>Utils</Filter>
     </ClInclude>
-    <ClInclude Include="Worker_IPC.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
     <ClInclude Include="..\Common\Common.h">
       <Filter>头文件</Filter>
     </ClInclude>
     <ClInclude Include="..\Common\Log.h">
       <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="Worker_IPC.h">
+      <Filter>Worker</Filter>
+    </ClInclude>
+    <ClInclude Include="Worker_CheckHandle.h">
+      <Filter>Worker</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -50,11 +56,14 @@
     <ClCompile Include="Util_UI.cpp">
       <Filter>Utils</Filter>
     </ClCompile>
-    <ClCompile Include="Worker_IPC.cpp">
-      <Filter>源文件</Filter>
-    </ClCompile>
     <ClCompile Include="..\Common\Log.cpp">
       <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="Worker_IPC.cpp">
+      <Filter>Worker</Filter>
+    </ClCompile>
+    <ClCompile Include="Worker_CheckHandle.cpp">
+      <Filter>Worker</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

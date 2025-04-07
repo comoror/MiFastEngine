@@ -28,4 +28,5 @@ enum class MFE_warning
     cpu_low_pl1,
     cpu_low_freqence,
     zombie_handle,
+    memory_high_usage,
 };

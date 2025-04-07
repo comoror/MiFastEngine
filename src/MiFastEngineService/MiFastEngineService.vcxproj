@@ -138,6 +138,7 @@
     <ClCompile Include="Worker_IPF.cpp" />
     <ClCompile Include="worker.cpp" />
     <ClCompile Include="Worker_ETW.cpp" />
+    <ClCompile Include="Worker_Mem.cpp" />
     <ClCompile Include="Worker_Toast.cpp" />
     <ClCompile Include="Worker_Update.cpp" />
     <ClCompile Include="Worker_Zombie.cpp" />
@@ -151,6 +152,7 @@
     <ClInclude Include="Worker_IPF.h" />
     <ClInclude Include="worker.h" />
     <ClInclude Include="Worker_ETW.h" />
+    <ClInclude Include="Worker_Mem.h" />
     <ClInclude Include="Worker_Toast.h" />
     <ClInclude Include="Worker_Update.h" />
     <ClInclude Include="Worker_Zombie.h" />

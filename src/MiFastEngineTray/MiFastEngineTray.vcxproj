@@ -105,7 +105,7 @@
       <PreprocessorDefinitions>_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalOptions>/Zc:strictStrings- %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalIncludeDirectories>../xsdk/;../../3rd/;../Common/;../../3rd/json/include/</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>../xsdk/;../../3rd/;../Common/;../../3rd/json/include/;../../3rd/phnt/include/</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -122,7 +122,7 @@
       <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalOptions>/Zc:strictStrings- %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalIncludeDirectories>../xsdk/;../../3rd/;../Common/;../../3rd/json/include/</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>../xsdk/;../../3rd/;../Common/;../../3rd/json/include/;../../3rd/phnt/include/</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -140,12 +140,14 @@
     <ClInclude Include="Resource.h" />
     <ClInclude Include="targetver.h" />
     <ClInclude Include="Util_UI.h" />
+    <ClInclude Include="Worker_CheckHandle.h" />
     <ClInclude Include="Worker_IPC.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Common\Log.cpp" />
     <ClCompile Include="MiFastEngineTray.cpp" />
     <ClCompile Include="Util_UI.cpp" />
+    <ClCompile Include="Worker_CheckHandle.cpp" />
     <ClCompile Include="Worker_IPC.cpp" />
   </ItemGroup>
   <ItemGroup>

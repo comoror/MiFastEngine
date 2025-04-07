@@ -3,23 +3,32 @@
 #include <Common.h>
 #include <xsdk.h>
 
-static 	CNamedPipeClient* pPipeClient = NULL;
+static bool g_bConnected = false;
+static HANDLE g_hExitEvent = NULL;
+static CNamedPipeClient* pPipeClient = NULL;
+
+static std::thread t;
 
 extern VOID ListInfoAdd(const char* event, const char* desc, const char* type);
 
 VOID OnConnect()
 {
+    g_bConnected = true;
 	LOG_INFO("Connected to the pipe server");
     ListInfoAdd("COMMON", "Connect to service success.", "信息");
 }
 
 VOID OnDisconnect()
 {
+    g_bConnected = false;
 	LOG_INFO("Disconnected from the pipe server");
+    //ListInfoAdd("COMMON", "Disconnect from service.", "信息");
 }
 
 VOID OnMessage(MemBuffer* InBuf)
 {
+    g_bConnected = true;
+
     char* msg = (char*)InBuf->AccessMem();
 
     IPC_DATA* ipcData = (IPC_DATA*)msg;
@@ -41,33 +50,91 @@ VOID OnMessage(MemBuffer* InBuf)
     }
 }
 
+//restart pipe client
+static int threadConnect()
+{
+    DWORD dwRet = 0;
+    pPipeClient = new CNamedPipeClient();
+    DWORD dwErr = pPipeClient->Connect(IPC_PIPE_NAME, OnMessage, OnConnect, OnDisconnect);
+    if (dwErr != 0)
+    {
+        LOG_ERROR("Failed to connect to the pipe server, error code: %d", dwErr);
+        ListInfoAdd("COMMON", "Connect to service failed.", "错误");
+    }
+    else
+    {
+        g_bConnected = true;
+        LOG_INFO("Connected to the pipe server");
+    }
+
+    while (true)
+    {
+        dwRet = WaitForSingleObject(g_hExitEvent, 1000);
+        if (dwRet == WAIT_TIMEOUT)  
+        {
+            if (!g_bConnected)
+            {
+                if (pPipeClient)
+                {
+                    //disconnect from the pipe server
+                    pPipeClient->Disconnect();
+
+                    delete pPipeClient;
+                    pPipeClient = NULL;
+                }
+
+                pPipeClient = new CNamedPipeClient();
+
+                //reconnect to the pipe server
+                dwErr = pPipeClient->Connect(IPC_PIPE_NAME, OnMessage, OnConnect, OnDisconnect);
+                if (dwErr != 0)
+                {
+                    LOG_ERROR("Failed to connect to the pipe server, error code: %d", dwErr);
+                    ListInfoAdd("COMMON", "Connect to service failed.", "错误");
+                }
+                else
+                {
+                    g_bConnected = true;
+                    LOG_INFO("Connected to the pipe server");
+                }
+            }
+        }
+        else
+        {
+            break;
+        }
+    }
+
+    if (pPipeClient)
+    {
+        //disconnect from the pipe server
+        pPipeClient->Disconnect();
+
+        delete pPipeClient;
+        pPipeClient = NULL;
+    }
+
+    return 0;
+}
 
 int Worker_IPC::StartClient()
 {
-	pPipeClient = new CNamedPipeClient();
-
-	//connect to the pipe server
-	DWORD dwErr = pPipeClient->Connect(IPC_PIPE_NAME, OnMessage, OnConnect, OnDisconnect);
-	if (dwErr != 0)
-	{
-		LOG_ERROR("Failed to connect to the pipe server, error code: %d", dwErr);
-        ListInfoAdd("COMMON", "Connect to service failed.", "错误");
-		return -1;
-	}
-    else
-    {
-        LOG_INFO("Connected to the pipe server");
-    }
+    g_hExitEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+    t = std::thread(threadConnect);
 
     return 0;
 }
 
 void Worker_IPC::StopClient()
 {
-	//disconnect from the pipe server
-	pPipeClient->Disconnect();
-
-	delete pPipeClient;
+    if (g_hExitEvent)
+    {
+        SetEvent(g_hExitEvent);
+        if (t.joinable())
+        {
+            t.join();
+        }
+    }
 }
 
 void Worker_IPC::SendMsg(void* msg, size_t msg_size)
