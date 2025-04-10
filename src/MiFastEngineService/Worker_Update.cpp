@@ -179,23 +179,24 @@ static int thread_func()
                 TCHAR szPath[MAX_PATH] = { 0 };
                 GetModuleFileName(NULL, szPath, MAX_PATH);
                 PathRemoveFileSpec(szPath);
-                _tcscat_s(szPath, _T("\\updater"));
+                PathCombine(szPath, szPath, _T("updater"));
 
                 //store old current directory
                 TCHAR szTmpPath[MAX_PATH] = { 0 };
                 GetCurrentDirectory(MAX_PATH, szTmpPath);
 
-                //set current directory
+                //set current directory, must set or GUP.exe will fail
                 SetCurrentDirectory(szPath);
                 _tcscat_s(szPath, _T("\\GUP.exe"));
 
-                //TCHAR cmdExe[1024] = { _T("GUP.exe") };
-                TCHAR cmdParam[1024] = { _T("-v")};
-                _tcscat_s(cmdParam, szVersion);
+                TCHAR cmdLine[1024] = { 0 };
+                _tcscpy_s(cmdLine, szPath);
+                _tcscat_s(cmdLine, _T(" -v"));
+                _tcscat_s(cmdLine, szVersion);
 
-                LOG_INFO("Updater Command: %ws %ws", szPath, cmdParam);
+                LOG_INFO("Updater Command: %ws", cmdLine);
 
-                hProcess = RunAsHelper::RunExeAsToken(hToken, szPath, cmdParam);
+                hProcess = RunAsHelper::RunExeAsToken(hToken, NULL, cmdLine);
                 if (hProcess == NULL)
                 {
                     LOG_ERROR("RunAsHelper::RunExeAsToken failed");
