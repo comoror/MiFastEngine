@@ -2,7 +2,7 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "MiFastEngine"
-#define MyAppVersion "0.0.1"
+#define MyAppVersion "0.0.2"
 #define MyAppPublisher "XIAOMI"
 #define MyAppExeName "MiFastEngineTray.exe"
 
@@ -46,6 +46,7 @@ Source: "..\x64\Release\MiFastEngineToast.exe"; DestDir: "{app}"; Flags: ignorev
 Source: "..\x64\Release\Message.xml"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\x64\Release\PluginEtw.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\x64\Release\PluginIPF.dll"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\updater\*"; DestDir: "{app}\updater"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "App.ico"; DestDir: "{app}"; Flags: ignoreversion
 ; Source: "..\x64\Release\images\*"; DestDir: "{app}\images"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
@@ -59,5 +60,8 @@ Filename: {sys}\sc.exe; Parameters: "create MiFastEngineSvc start= auto binPath=
 Filename: {sys}\sc.exe; Parameters: "start MiFastEngineSvc" ; Flags: runhidden
 
 [UninstallRun]
+Filename: "{sys}\taskkill.exe"; Parameters: "/f /im MiFastEngineTray.exe"; Flags: runhidden
 Filename: {sys}\sc.exe; Parameters: "stop MiFastEngineSvc" ; Flags: runhidden
 Filename: {sys}\sc.exe; Parameters: "delete MiFastEngineSvc" ; Flags: runhidden
+Filename: "{sys}\reg.exe"; Parameters: "delete ""HKLM\SOFTWARE\MI\MiFastEngine"" /f"; Flags: runhidden
+Filename: "{sys}\cmd.exe"; Parameters: "/c if exist ""C:\ProgramData\MiFastEngine"" rmdir /s /q ""C:\ProgramData\MiFastEngine"""; Flags: runhidden
