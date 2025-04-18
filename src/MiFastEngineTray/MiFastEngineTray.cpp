@@ -4,9 +4,9 @@
 #include "framework.h"
 #include "MiFastEngineTray.h"
 #include "Util_UI.h"
-#include "Log.h"
 #include "Worker_IPC.h"
 #include "Worker_CheckHandle.h"
+#include "CmdLineParse.h"
 #include <shellapi.h>
 #include <stdio.h>
 
@@ -40,6 +40,16 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 {
     UNREFERENCED_PARAMETER(hPrevInstance);
     UNREFERENCED_PARAMETER(lpCmdLine);
+
+    //parse cmdline "fix eventID"
+    TCHAR szCmdLine[MAX_PATH] = { 0 };
+    _tcscpy_s(szCmdLine, lpCmdLine);
+    if (_tcslen(szCmdLine) > 0)
+    {
+        log_init("MiFastEngineTray", "C:\\ProgramData\\MiFastEngine\\Log\\tray.log", LEVEL_TRACE);
+
+        return CmdLine::Parse(szCmdLine);
+    }
 
     // 初始化全局字符串
     LoadStringW(hInstance, IDS_APP_TITLE, szTitle, MAX_LOADSTRING);

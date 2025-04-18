@@ -48,6 +48,12 @@
     <ClInclude Include="Worker_CheckHandle.h">
       <Filter>Worker</Filter>
     </ClInclude>
+    <ClInclude Include="CmdLineParse.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="Util_Fix.h">
+      <Filter>Utils</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="MiFastEngineTray.cpp">
@@ -64,6 +70,12 @@
     </ClCompile>
     <ClCompile Include="Worker_CheckHandle.cpp">
       <Filter>Worker</Filter>
+    </ClCompile>
+    <ClCompile Include="CmdLineParse.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="Util_Fix.cpp">
+      <Filter>Utils</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

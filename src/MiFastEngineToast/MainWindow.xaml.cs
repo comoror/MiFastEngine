@@ -49,9 +49,20 @@ namespace MiFastEngineToast
             this.Top = WorkAreaHeight - this.Height;
         }
 
-        public void ShowToast(string title, string message, int durationInSeconds)
+        public void ShowToast(string message, int durationInSeconds)
         {
-            ToastControl toastNotification = new ToastControl(durationInSeconds, title, message);
+            ToastControl toastNotification = new ToastControl(durationInSeconds, message);
+            ToastStackPanel.Children.Insert(0, toastNotification);
+            toastNotification.ShowToast();
+
+            if(!checkTimer.IsEnabled)
+            {
+                checkTimer.Start();
+            }
+        }
+        public void ShowToast2(string message, int durationInSeconds)
+        {
+            ToastControl2 toastNotification = new ToastControl2(durationInSeconds, message);
             ToastStackPanel.Children.Insert(0, toastNotification);
             toastNotification.ShowToast();
 

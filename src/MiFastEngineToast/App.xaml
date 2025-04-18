@@ -4,6 +4,6 @@
              xmlns:local="clr-namespace:MiFastEngineToast"
              Startup="Application_Startup">
     <Application.Resources>
-         
+        <ResourceDictionary Source="/Styles.xaml" />
     </Application.Resources>
 </Application>

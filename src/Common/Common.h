@@ -22,9 +22,10 @@ enum IPC_DATA_TYPE {
     IPF_DATA = 3,
 };
 
-enum class MFE_warning
+enum class MFE_warning : int
 {
-    cpu_high_temprature = 0,
+    common_warning = 0,
+    cpu_high_temprature,
     cpu_low_pl1,
     cpu_low_freqence,
     zombie_handle,

@@ -86,7 +86,9 @@ static int thread_func()
             }
             if (count_temp > 5)
             {
-                Worker_Toast::ShowToast((int)MFE_warning::cpu_high_temprature);
+                std::wstring strTitle = L"CPU温度报警";
+                std::wstring strContent = L"检测到CPU温度过高( 超过100℃ )，请检查散热。";
+                Worker_Toast::ShowToastEx((int)MFE_warning::cpu_high_temprature, strTitle, strContent);
                 count_temp = 0;
             }
 

@@ -7,6 +7,7 @@
 #include <Shlwapi.h>
 #include <thread>
 #include <mutex>
+#include "Worker_Fix.h"
 
 #pragma comment(lib, "Shlwapi.lib")
 
@@ -110,15 +111,23 @@ int threadShow(int eventType, std::wstring strTile = L"", std::wstring strConten
 	PathRemoveFileSpec(szPath);
 	PathCombine(cmdLine, szPath, _T("MiFastEngineToast.exe"));
 
+	DWORD msgID = 0;
+	//if ((eventType == (DWORD)MFE_warning::memory_high_usage)
+	//	|| (eventType == (DWORD)MFE_warning::zombie_handle))
+	{	
+		msgID = eventType;
+	}
+
 	TCHAR szType[16] = { 0 };
-	_itot_s(eventType, szType, 10);
+	_itot_s(msgID, szType, 10);
 
 	_tcscat_s(cmdLine, _T(" "));
 	_tcscat_s(cmdLine, szType);
-	_tcscat_s(cmdLine, _T(" "));
-	_tcscat_s(cmdLine, strTile.c_str());
-	_tcscat_s(cmdLine, _T(" "));
+	_tcscat_s(cmdLine, _T(" \""));
+	//_tcscat_s(cmdLine, strTile.c_str());
+	//_tcscat_s(cmdLine, _T(" "));
 	_tcscat_s(cmdLine, strContent.c_str());
+	_tcscat_s(cmdLine, _T("\""));
 
 	if ((hToken = RunAsHelper::GetNormalTokenFromSystem()) != NULL)
 	{
@@ -129,6 +138,11 @@ int threadShow(int eventType, std::wstring strTile = L"", std::wstring strConten
 		GetExitCodeProcess(hProcess, (LPDWORD)&iExitCode);
 
 		LOG_INFO("Toast Exit: %d", iExitCode);
+
+        if (iExitCode == 1)
+        {
+            Worker_Fix::Fix(eventType);
+        }
 
 		CloseHandle(hToken);
 

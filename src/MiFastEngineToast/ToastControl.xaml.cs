@@ -26,7 +26,7 @@ namespace MiFastEngineToast
         //string m_toastTitle = "";
         //string m_toastContent = "";
 
-        public ToastControl(int durationInSeconds, string toastTitle, string toastBody)
+        public ToastControl(int durationInSeconds, string toastBody)
         {
             InitializeComponent();
 
@@ -34,7 +34,7 @@ namespace MiFastEngineToast
             //m_toastTitle = toastTitle;
             //m_toastContent = toastBody;
 
-            txtToastTitle.Text = toastTitle;
+            //txtToastTitle.Text = toastTitle;
             txtToastBody.Text = toastBody;// + ": " + m_totalSeconds.ToString();
 
             timer = new DispatcherTimer();

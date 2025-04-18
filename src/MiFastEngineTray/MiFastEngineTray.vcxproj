@@ -135,19 +135,23 @@
   <ItemGroup>
     <ClInclude Include="..\Common\Common.h" />
     <ClInclude Include="..\Common\Log.h" />
+    <ClInclude Include="CmdLineParse.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="MiFastEngineTray.h" />
     <ClInclude Include="Resource.h" />
     <ClInclude Include="targetver.h" />
     <ClInclude Include="Util_UI.h" />
     <ClInclude Include="Worker_CheckHandle.h" />
+    <ClInclude Include="Util_Fix.h" />
     <ClInclude Include="Worker_IPC.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Common\Log.cpp" />
+    <ClCompile Include="CmdLineParse.cpp" />
     <ClCompile Include="MiFastEngineTray.cpp" />
     <ClCompile Include="Util_UI.cpp" />
     <ClCompile Include="Worker_CheckHandle.cpp" />
+    <ClCompile Include="Util_Fix.cpp" />
     <ClCompile Include="Worker_IPC.cpp" />
   </ItemGroup>
   <ItemGroup>
