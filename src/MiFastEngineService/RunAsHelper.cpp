@@ -115,7 +115,7 @@ HANDLE RunAsHelper::GetElevatedTokenFromSystem(BOOL bUIAccess)
 	return hToken;
 }
 
-HANDLE RunAsHelper::RunExeAsToken(HANDLE hToken, LPTSTR lpCmd, LPTSTR lpPara)
+HANDLE RunAsHelper::RunExeAsToken(HANDLE hToken, LPTSTR lpCmd, LPTSTR lpPara, BOOL bShow)
 {
 	if (!hToken || (!lpCmd && !lpPara))
 	{
@@ -131,7 +131,7 @@ HANDLE RunAsHelper::RunExeAsToken(HANDLE hToken, LPTSTR lpCmd, LPTSTR lpPara)
 	si.cb = sizeof(STARTUPINFO);
 	si.lpDesktop = (LPTSTR)TEXT("winsta0\\default");
 	si.dwFlags |= STARTF_USESHOWWINDOW;
-	si.wShowWindow = SW_SHOW;
+	si.wShowWindow = bShow? SW_SHOW : SW_HIDE;
 
 	//srvlog("isTokenAdminsGroup£º%d", isTokenAdminsGroup(hToken));
 	//srvlog("IsUserAnAdmin£º%d", IsUserAnAdmin());

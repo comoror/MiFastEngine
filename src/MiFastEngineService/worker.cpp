@@ -9,6 +9,7 @@
 #include "Worker_IPF.h"
 #include "Worker_Update.h"
 #include "Worker_Zombie.h"
+#include "Worker_Tray.h"
 #include "RunAsHelper.h"
 #include <Shlwapi.h>
 
@@ -40,6 +41,9 @@ void worker_start()
     Worker_IPF::start();
     Worker_Update::start();
     Worker_Zombie::start();
+
+    DWORD dwCurrentSessionID = WTSGetActiveConsoleSessionId();
+    Worker_Tray::start(dwCurrentSessionID);
 
     //HANDLE hToken = NULL;
 
@@ -74,6 +78,7 @@ void worker_stop()
     Worker_IPF::stop();
     Worker_Update::stop();
     Worker_Zombie::stop();
+    Worker_Tray::stop(0);
 
     //stop_audio_capture();
     if (hPowerNotify)

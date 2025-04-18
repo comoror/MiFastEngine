@@ -87,12 +87,12 @@ static int thread_func()
             if (count_temp > 5)
             {
                 std::wstring strTitle = L"CPU温度报警";
-                std::wstring strContent = L"检测到CPU温度过高( 超过100℃ )，请检查散热。";
+                std::wstring strContent = L"检测到CPU温度过高( > 100℃ )，请检查散热。";
                 Worker_Toast::ShowToastEx((int)MFE_warning::cpu_high_temprature, strTitle, strContent);
                 count_temp = 0;
             }
 
-            if (cpu_pl1 < 12000)
+            if (cpu_pl1 < 15000)
             {
                 count_pl1++;
             }
@@ -102,7 +102,9 @@ static int thread_func()
             }
             if(count_pl1 > 5)
             {
-                Worker_Toast::ShowToast((int)MFE_warning::cpu_low_pl1);
+                std::wstring strTitle = L"CPU PL1报警";
+                std::wstring strContent = L"检测到CPU动态PL1设置过低( < 15W )，是否重置设置？";
+                Worker_Toast::ShowToastEx((int)MFE_warning::cpu_low_pl1, strTitle, strContent);
                 count_pl1 = 0;
             }
 

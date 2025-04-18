@@ -59,7 +59,7 @@ static BOOL CheckToastTime()
 
 			// Parse last toast time
 			SYSTEMTIME lastToastTime = { 0 };
-			_stscanf_s(lastToastTimeStr, _T("%04d-%02d-%02d %02d:%02d:%02d"),
+			_stscanf_s(lastToastTimeStr, _T("%04hd-%02hd-%02hd %02hd:%02hd:%02hd"),
 				&lastToastTime.wYear, &lastToastTime.wMonth, &lastToastTime.wDay,
 				&lastToastTime.wHour, &lastToastTime.wMinute, &lastToastTime.wSecond);
 
@@ -112,8 +112,8 @@ int threadShow(int eventType, std::wstring strTile = L"", std::wstring strConten
 	PathCombine(cmdLine, szPath, _T("MiFastEngineToast.exe"));
 
 	DWORD msgID = 0;
-	//if ((eventType == (DWORD)MFE_warning::memory_high_usage)
-	//	|| (eventType == (DWORD)MFE_warning::zombie_handle))
+	if ((eventType == (DWORD)MFE_warning::memory_high_usage)
+		|| (eventType == (DWORD)MFE_warning::cpu_low_pl1))
 	{	
 		msgID = eventType;
 	}

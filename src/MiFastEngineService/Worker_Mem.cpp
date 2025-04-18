@@ -34,12 +34,12 @@ static int thread_func()
             LOG_INFO("Physical Memory Usage: %llu / %llu", physMemUsed, totalPhysMem);
 
             // Check if memory usage exceeds a certain threshold
-            if (physMemUsed > totalPhysMem * 0.98)
+            if (physMemUsed > totalPhysMem * 0.95)
             {
                 LOG_ERROR("Memory usage exceeds threshold!");
                 // Notify the user or take action
                 std::wstring strTitle = L"内存使用提示";
-                std::wstring strContent = L"当前物理内存使用超过98%，可能影响系统流畅运行。";
+                std::wstring strContent = L"当前物理内存使用超过95%，可能影响系统流畅运行。";
                 Worker_Toast::ShowToastEx((int)MFE_warning::memory_high_usage, strTitle, strContent);
             }
         }

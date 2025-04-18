@@ -1,7 +1,9 @@
 #include <Windows.h>
 #include <string>
+#include <thread>
 #include "Log.h"
 #include "OnServiceEvent.h"
+#include "Worker_Tray.h"
 
 void OnPowerEvent(IN DWORD dwEventType,
     IN LPVOID lpEventData,
@@ -271,9 +273,16 @@ void OnSessionChange(IN DWORD dwEventType,
     {
     case WTS_SESSION_LOGON:
         LOG_INFO("Session, %d, WTS_SESSION_LOGON", pSessionNotify->dwSessionId);
+        {
+            //Æô¶¯APP
+            Worker_Tray::start(pSessionNotify->dwSessionId);
+        }
         break;
     case WTS_SESSION_LOGOFF:
         LOG_INFO("Session, %d, WTS_SESSION_LOGOFF", pSessionNotify->dwSessionId);
+        {
+            Worker_Tray::stop(pSessionNotify->dwSessionId);
+        }
         break;
     case WTS_SESSION_LOCK:
         LOG_INFO("Session, %d, WTS_SESSION_LOCK", pSessionNotify->dwSessionId);
