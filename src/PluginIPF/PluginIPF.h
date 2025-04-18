@@ -20,4 +20,6 @@ extern "C" MI_DLL_API bool Ipf_GetCpuPL1_Dynamic(unsigned int* cpu_pl1);
 extern "C" MI_DLL_API bool Ipf_GetCpuPL2_Dynamic(unsigned int* cpu_pl2);
 extern "C" MI_DLL_API bool Ipf_GetCpuTemperature(unsigned int* cpu_temp);
 
+extern "C" MI_DLL_API bool Ipf_SetCpuPL1_Dynamic(unsigned int* cpu_pl1);
+
 

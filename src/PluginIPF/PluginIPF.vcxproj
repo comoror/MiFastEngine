@@ -151,7 +151,7 @@
     <ClInclude Include="framework.h" />
     <ClInclude Include="pch.h" />
     <ClInclude Include="PluginIPF.h" />
-    <ClInclude Include="Util_IPF.h" />
+    <ClInclude Include="IpfHelper.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Common\Log.cpp">
@@ -166,7 +166,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="PluginIPF.cpp" />
-    <ClCompile Include="Util_IPF.cpp" />
+    <ClCompile Include="IpfHelper.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

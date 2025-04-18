@@ -5,6 +5,7 @@
 #include "IPFTestApp.h"
 
 void OnCPUID();
+void OnMSR();
 void OnButtonExec();
 
 #define MAX_LOADSTRING 100
@@ -211,6 +212,8 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
             // 分析菜单选择:
             switch (wmId)
             {
+            case IDC_BUTTON_MSR:
+                OnMSR();
             case IDC_BUTTON_CPUID:
                 OnCPUID();
                 break;
@@ -316,6 +319,13 @@ void OnCPUID()
 
     LogOut(_T("PL1: %d"), pl1);
     LogOut(_T("PL2: %d"), pl2);
+}
+
+void OnMSR()
+{
+    __int64 pl = __readmsr(0x65c);
+
+    LogOut(_T("pl: 0x%X"), pl);
 }
 
 void OnButtonExec()

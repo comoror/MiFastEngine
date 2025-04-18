@@ -17,8 +17,9 @@
 #define IDC_BUTTON_EXEC                 1000
 #define IDC_EDIT1                       1001
 #define IDC_EDIT_PRIMITIVE              1001
-#define IDC_BUTTON2                     1002
 #define IDC_BUTTON_CPUID                1002
+#define IDC_BUTTON_CPUID2               1003
+#define IDC_BUTTON_MSR                  1003
 #define IDC_STATIC                      -1
 
 // Next default values for new objects

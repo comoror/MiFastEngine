@@ -27,7 +27,7 @@
     <ClInclude Include="PluginIPF.h">
       <Filter>头文件</Filter>
     </ClInclude>
-    <ClInclude Include="Util_IPF.h">
+    <ClInclude Include="IpfHelper.h">
       <Filter>Utils</Filter>
     </ClInclude>
     <ClInclude Include="..\Common\Log.h">
@@ -44,7 +44,7 @@
     <ClCompile Include="PluginIPF.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
-    <ClCompile Include="Util_IPF.cpp">
+    <ClCompile Include="IpfHelper.cpp">
       <Filter>Utils</Filter>
     </ClCompile>
     <ClCompile Include="..\Common\Log.cpp">

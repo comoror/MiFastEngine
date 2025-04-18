@@ -1,5 +1,5 @@
 #include "pch.h"
-#include "Util_IPF.h"
+#include "IpfHelper.h"
 
 #ifdef _WIN64
     #ifdef _DEBUG
@@ -19,14 +19,19 @@
 
 #define IPF_SESSION_START_RETRIES   10       // By default, we do not retry connection
 
-static IpfSession_t session = IPF_INVALID_SESSION;
-static IpfSessionInfo session_info = { 0 };
+bool IpfHelper::Connect(const char* app_name, const char* app_desp)
+{
+    strcpy_s(m_app_name, app_name);
+    strcpy_s(m_app_desc, app_desp);
 
-bool Util_IPF::Connect(const char* app_name, const char* app_desp)
+    return ReConnect();
+}
+
+bool IpfHelper::ReConnect()
 {
     session_info.v1.revision = IPF_SESSIONINFO_REVISION;
-    strcpy_s(session_info.v1.appName, app_name);
-    strcpy_s(session_info.v1.appDescription, app_desp);
+    strcpy_s(session_info.v1.appName, m_app_name);
+    strcpy_s(session_info.v1.appDescription, m_app_desc);
     strcpy_s(session_info.v1.serverAddr, ELEVATED_SERVERADDR);
     strcpy_s(session_info.v1.appVersion, PROGRAM_VERSION);
 
@@ -69,7 +74,7 @@ bool Util_IPF::Connect(const char* app_name, const char* app_desp)
     return false;
 }
 
-void Util_IPF::Disconnect()
+void IpfHelper::Disconnect()
 {
     //
     // Stop the session and close the connection associated with the session
@@ -89,12 +94,12 @@ void Util_IPF::Disconnect()
     IpfCore_Exit();
 }
 
-bool Util_IPF::IsConnected()
+bool IpfHelper::IsConnected()
 {
     return (session != IPF_INVALID_SESSION);
 }
 
-bool Util_IPF::GetData(const char* cmd, esif_data_type_t dataType, unsigned int* data)
+bool IpfHelper::GetData(const char* cmd, esif_data_type_t dataType, unsigned int* data)
 {
 	if (session == IPF_INVALID_SESSION)
 	{
@@ -113,8 +118,8 @@ bool Util_IPF::GetData(const char* cmd, esif_data_type_t dataType, unsigned int*
     if (ESIF_OK != rc)
     {
         LOG_INFO("cmd(%s) failed: %s(%d)", cmd, esif_rc_str(rc), rc);
-        Util_IPF::Disconnect();
-        if (Util_IPF::Connect(session_info.v1.appName, session_info.v1.appDescription))
+        Disconnect();
+        if (ReConnect())
         {
             rc = IpfCore_SessionExecute(session, &command, NULL, &response);
             if (ESIF_OK != rc)
@@ -129,4 +134,53 @@ bool Util_IPF::GetData(const char* cmd, esif_data_type_t dataType, unsigned int*
     }
 
     return rc == ESIF_OK;
+}
+
+bool IpfHelper::SetData(const char* cmd, esif_data_type_t dataType, unsigned int* data)
+{
+    if (session == IPF_INVALID_SESSION)
+    {
+        return false;
+    }
+
+    esif_error_t rc = ESIF_E_NO_MEMORY;
+
+    EsifData command = { ESIF_DATA_STRING, (void*)cmd, strlen(cmd) + 1, strlen(cmd) };
+    u32 request_value = 0;
+
+    /* Note use of ESIF_DATA_POWER as the type.  This is required for correct units for the power */
+    EsifData request = { dataType, NULL, sizeof(request_value), sizeof(request_value) };
+    //
+    // Initialize the request buffer to point to the limit settings
+    //
+    request.buf_ptr = data;
+
+    rc = IpfCore_SessionExecute(session, &command, &request, NULL);
+    if (ESIF_OK != rc)
+    {
+        LOG_INFO("cmd(%s) failed: %s(%d)", cmd, esif_rc_str(rc), rc);
+        Disconnect();
+        if (ReConnect())
+        {
+            rc = IpfCore_SessionExecute(session, &command, &request, NULL);
+            if (ESIF_OK != rc)
+            {
+                LOG_ERROR("cmd(%s) failed again: %s(%d)", cmd, esif_rc_str(rc), rc);
+            }
+        }
+        else
+        {
+            LOG_INFO("IpfConnect retry failed.");
+        }
+    }
+
+    return rc == ESIF_OK;
+}
+
+IpfHelper::IpfHelper()
+{
+}
+IpfHelper::~IpfHelper()
+{
+    Disconnect();
 }

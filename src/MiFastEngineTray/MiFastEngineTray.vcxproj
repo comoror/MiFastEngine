@@ -162,6 +162,9 @@
     <Image Include="small.ico" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\PluginIPF\PluginIPF.vcxproj">
+      <Project>{65f3f56b-c712-4958-8fa9-63b1f5031bc9}</Project>
+    </ProjectReference>
     <ProjectReference Include="..\xsdk\xsdk.vcxproj">
       <Project>{ac2d94e8-ea26-4c66-a6e6-8f77bbf08963}</Project>
     </ProjectReference>

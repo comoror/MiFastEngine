@@ -56,7 +56,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
     LoadStringW(hInstance, IDC_MIFASTENGINETRAY, szWindowClass, MAX_LOADSTRING);
 
     //单实例检测
-    HANDLE hMutex = CreateMutex(NULL, TRUE, L"MiFastEngineTray");
+    HANDLE hMutex = CreateMutex(NULL, TRUE, L"Global\\MiFastEngineTray");
     if (GetLastError() == ERROR_ALREADY_EXISTS)
     {
         //已经有一个实例在运行, 找到窗口并激活
