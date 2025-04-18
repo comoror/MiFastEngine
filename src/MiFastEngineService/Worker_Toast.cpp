@@ -8,6 +8,9 @@
 #include <thread>
 #include <mutex>
 #include "Worker_Fix.h"
+#include "Worker_IPC.h"
+#include <nlohmann/json.hpp>
+#include <Util_String.h>
 
 #pragma comment(lib, "Shlwapi.lib")
 
@@ -92,7 +95,7 @@ static BOOL CheckToastTime()
 	return TRUE;
 }
 
-int threadShow(int eventType, std::wstring strTile = L"", std::wstring strContent = L"")
+int threadShow(int eventType, std::wstring strTitle = L"", std::wstring strContent = L"")
 {
 	std::lock_guard<std::mutex> lock(threadMtx);
 
@@ -131,6 +134,29 @@ int threadShow(int eventType, std::wstring strTile = L"", std::wstring strConten
 
 	if ((hToken = RunAsHelper::GetNormalTokenFromSystem()) != NULL)
 	{
+		nlohmann::json root;
+
+		SYSTEMTIME ct;
+		GetLocalTime(&ct);
+		CHAR timeStr[64];
+		sprintf_s(timeStr, "%04d-%02d-%02d %02d:%02d:%02d",
+			ct.wYear, ct.wMonth, ct.wDay,
+			ct.wHour, ct.wMinute, ct.wSecond);
+
+		root["toast_time"] = timeStr;
+		root["toast_type"] = eventType;
+		root["toast_title"] = util_string::wstring2utf8string(strTitle);
+		root["toast_content"] = util_string::wstring2utf8string(strContent);;
+
+		std::string strJson = root.dump();
+
+		IPC_DATA ipcData = { 0 };
+		ipcData.header.dataType = IPC_DATA_TYPE::Toast;
+		ipcData.header.dataLen = strJson.length();
+		memcpy(ipcData.Data, strJson.c_str(), strJson.length());
+
+		Worker_IPC::BroadcastMsg(&ipcData, sizeof(IPC_DATA));
+
 		hProcess = RunAsHelper::RunExeAsToken(hToken, NULL, cmdLine);
 
 		int iExitCode = 0;

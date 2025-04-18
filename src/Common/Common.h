@@ -16,8 +16,8 @@ typedef struct _IPC_DATA {
 } IPC_DATA, * PIPC_DATA;
 
 enum IPC_DATA_TYPE {
-    UNKNOWN = 0,
-    COMMON = 1,
+    Common = 0,
+    Toast = 1,
     UI_DELAY = 2,
     IPF_DATA = 3,
 };

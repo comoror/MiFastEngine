@@ -32,21 +32,27 @@ VOID OnMessage(MemBuffer* InBuf)
     char* msg = (char*)InBuf->AccessMem();
 
     IPC_DATA* ipcData = (IPC_DATA*)msg;
+    std::string strData = util_string::wstring2string(util_string::utf8string2wstring(ipcData->Data));
 
-    if (ipcData->header.dataType == IPC_DATA_TYPE::COMMON)
+    if (ipcData->header.dataType == IPC_DATA_TYPE::Common)
     {
-        LOG_INFO("COMMON: %s", ipcData->Data);
-        ListInfoAdd("COMMON", ipcData->Data, "信息");
+        LOG_INFO("Common: %s", ipcData->Data);
+        ListInfoAdd("Common", strData.c_str(), "信息");
+    }
+    else if (ipcData->header.dataType == IPC_DATA_TYPE::Toast)
+    {
+        LOG_INFO("Toast: %s", ipcData->Data);
+        ListInfoAdd("Toast", strData.c_str(), "警告");
     }
     else if (ipcData->header.dataType == IPC_DATA_TYPE::UI_DELAY)
     {
         LOG_INFO("UI_DELAY: %s", ipcData->Data);
-        ListInfoAdd("UI_DELAY", ipcData->Data, "警告");
+        ListInfoAdd("UI_DELAY", strData.c_str(), "警告");
     }
     else if (ipcData->header.dataType == IPC_DATA_TYPE::IPF_DATA)
     {
         LOG_INFO("IPF_DATA: %s", ipcData->Data);
-        ListInfoAdd("IPF_DATA", ipcData->Data, "信息");
+        ListInfoAdd("IPF_DATA", strData.c_str(), "信息");
     }
 }
 
