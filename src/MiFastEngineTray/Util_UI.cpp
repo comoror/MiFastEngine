@@ -23,7 +23,7 @@ HWND createStatusBar(HWND hWnd, HINSTANCE hInst)
 
     int width[3];                       //状态栏分割数组，数组值代表每部分结束的坐标，-1表示剩下的部分
     width[0] = rcClient.right / 3;
-    width[1] = rcClient.right / 2;
+    width[1] = rcClient.right * 3 / 4;
     width[2] = -1;
 
     //根据width数组来设置状态栏

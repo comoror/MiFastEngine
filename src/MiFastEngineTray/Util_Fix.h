@@ -1,6 +1,7 @@
 #pragma once
 namespace Util_Fix
 {
-    VOID Fix(int dwEventID);
+    DWORD Fix(int dwEventID);
+    DWORD FixEx(int dwEventID);
 };
 

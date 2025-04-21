@@ -70,7 +70,6 @@ bool IpfHelper::ReConnect()
         LOG_INFO("Connect IPF ok");
         return true;
     }
-
     return false;
 }
 
@@ -117,7 +116,7 @@ bool IpfHelper::GetData(const char* cmd, esif_data_type_t dataType, unsigned int
     rc = IpfCore_SessionExecute(session, &command, NULL, &response);
     if (ESIF_OK != rc)
     {
-        LOG_INFO("cmd(%s) failed: %s(%d)", cmd, esif_rc_str(rc), rc);
+        LOG_ERROR("cmd(%s) failed: %s(%d)", cmd, esif_rc_str(rc), rc);
         Disconnect();
         if (ReConnect())
         {
@@ -126,11 +125,19 @@ bool IpfHelper::GetData(const char* cmd, esif_data_type_t dataType, unsigned int
             {
                 LOG_ERROR("cmd(%s) failed again: %s(%d)", cmd, esif_rc_str(rc), rc);
             }
+            else
+            {
+                //LOG_INFO("cmd(%s) success.", cmd);
+            }
         }
         else
         {
-            LOG_INFO("IpfConnect retry failed.");
+            LOG_ERROR("IpfConnect retry failed.");
         }
+    }
+    else
+    {
+        //LOG_INFO("cmd(%s) success.", cmd);
     }
 
     return rc == ESIF_OK;
@@ -158,7 +165,7 @@ bool IpfHelper::SetData(const char* cmd, esif_data_type_t dataType, unsigned int
     rc = IpfCore_SessionExecute(session, &command, &request, NULL);
     if (ESIF_OK != rc)
     {
-        LOG_INFO("cmd(%s) failed: %s(%d)", cmd, esif_rc_str(rc), rc);
+        LOG_ERROR("cmd(%s) failed: %s(%d)", cmd, esif_rc_str(rc), rc);
         Disconnect();
         if (ReConnect())
         {
@@ -167,11 +174,19 @@ bool IpfHelper::SetData(const char* cmd, esif_data_type_t dataType, unsigned int
             {
                 LOG_ERROR("cmd(%s) failed again: %s(%d)", cmd, esif_rc_str(rc), rc);
             }
+            else
+            {
+                LOG_INFO("cmd(%s) success.", cmd);
+            }
         }
         else
         {
-            LOG_INFO("IpfConnect retry failed.");
+            LOG_ERROR("IpfConnect retry failed.");
         }
+    }
+    else
+    {
+        LOG_INFO("cmd(%s) success.", cmd);
     }
 
     return rc == ESIF_OK;

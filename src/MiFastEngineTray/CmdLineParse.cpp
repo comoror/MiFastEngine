@@ -19,7 +19,7 @@ DWORD CmdLine::Parse(LPTSTR lpCmdLine)
             int iEventID = _tcstol(eventID, NULL, 10);
             LOG_INFO("Fixing event ID: %d", iEventID);
 
-            Util_Fix::Fix(iEventID);
+            return Util_Fix::Fix(iEventID);
         }
         else
         {

@@ -54,6 +54,21 @@
     <ClInclude Include="Util_Fix.h">
       <Filter>Utils</Filter>
     </ClInclude>
+    <ClInclude Include="CDlgIPF.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="MiInterfaceHelper.h">
+      <Filter>Utils</Filter>
+    </ClInclude>
+    <ClInclude Include="Util_WMI.h">
+      <Filter>Utils</Filter>
+    </ClInclude>
+    <ClInclude Include="Worker_PerfCounter.h">
+      <Filter>Worker</Filter>
+    </ClInclude>
+    <ClInclude Include="Util_Token.h">
+      <Filter>Utils</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="MiFastEngineTray.cpp">
@@ -75,6 +90,21 @@
       <Filter>源文件</Filter>
     </ClCompile>
     <ClCompile Include="Util_Fix.cpp">
+      <Filter>Utils</Filter>
+    </ClCompile>
+    <ClCompile Include="CDlgIPF.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="MiInterfaceHelper.cpp">
+      <Filter>Utils</Filter>
+    </ClCompile>
+    <ClCompile Include="Util_WMI.cpp">
+      <Filter>Utils</Filter>
+    </ClCompile>
+    <ClCompile Include="Worker_PerfCounter.cpp">
+      <Filter>Worker</Filter>
+    </ClCompile>
+    <ClCompile Include="Util_Token.cpp">
       <Filter>Utils</Filter>
     </ClCompile>
   </ItemGroup>

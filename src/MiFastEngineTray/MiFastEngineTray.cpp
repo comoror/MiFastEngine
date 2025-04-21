@@ -9,6 +9,14 @@
 #include "CmdLineParse.h"
 #include <shellapi.h>
 #include <stdio.h>
+#include "CDlgIPF.h"
+#include "MiInterfaceHelper.h"
+#include <string>
+#include "Worker_PerfCounter.h"
+#include "Util_Fix.h"
+#include <Common.h>
+#include <mutex>
+#include "Util_Token.h"
 
 #define MAX_LOADSTRING 100
 
@@ -16,12 +24,19 @@
 #define WM_EXIT			(WM_USER + 2)
 
 HMENU g_hMenu = NULL;
+HWND g_hWnd = NULL;
 HWND statusbar;
 HWND listview1;
 
+std::mutex g_lstMtx;
+
+//HWND    hEdit;
+HWND    g_hDlg;
+RECT    rcDlg;
+
 VOID OnCreate(HWND hWnd);
 VOID OnDestroy(HWND hWnd);
-
+VOID OnTimer(HWND hWnd);
 // 全局变量:
 HINSTANCE hInst;                                // 当前实例
 WCHAR szTitle[MAX_LOADSTRING];                  // 标题栏文本
@@ -48,6 +63,15 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
     {
         log_init("MiFastEngineTray", "C:\\ProgramData\\MiFastEngine\\Log\\tray.log", LEVEL_TRACE);
 
+        // 提升SE_PROF_SINGLE_PROCESS_NAME特权
+        if (Util_Token::EnablePrivilege(SE_PROF_SINGLE_PROCESS_NAME, TRUE))
+        {
+            LOG_INFO("EnablePrivilege success!");
+        }
+        else
+        {
+            LOG_ERROR("EnablePrivilege failed!");
+        }
         return CmdLine::Parse(szCmdLine);
     }
 
@@ -80,6 +104,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
     log_init("MiFastEngineTray", "C:\\ProgramData\\MiFastEngine\\Log\\tray.log", LEVEL_TRACE);
 
     LOG_INFO("-------------[MiFastEngineTray]-------------");
+    MiInterfaceHelper::Init();
 
     MyRegisterClass(hInstance);
 
@@ -102,6 +127,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
             DispatchMessage(&msg);
         }
     }
+
+    MiInterfaceHelper::UnInit();
 
     return (int) msg.wParam;
 }
@@ -156,6 +183,7 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
       return FALSE;
    }
 
+   g_hWnd = hWnd;
    ShowWindow(hWnd, nCmdShow);
    UpdateWindow(hWnd);
 
@@ -209,6 +237,17 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
             // 分析菜单选择:
             switch (wmId)
             {
+            case IDC_BUTTON_FIX_PL1:
+                ListInfoAdd("Common", "正在重置PL1...", "信息");
+                Util_Fix::FixEx((int)MFE_warning::cpu_low_pl1);
+                break;
+            case IDC_BUTTON_FIX_MEM:
+                ListInfoAdd("Common", "释放内存中...", "信息");
+                Util_Fix::FixEx((int)MFE_warning::memory_high_usage);
+                break;
+            case IDC_BUTTON_SHOW_IPF:
+                CDlgIPF::ShowDlg(SW_SHOW);
+                break;
             case ID_CHECK_HANDLE:
                 Worker_CheckHandle::Check();
                 break;
@@ -295,10 +334,23 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
     }
     break;
     case WM_SIZE:
-        MoveWindow(listview1, 0, 0, LOWORD(lParam), HIWORD(lParam) - 40, TRUE);  //不加没有滚动条。。。
+        //MoveWindow(listview1, 0, 0, LOWORD(lParam), HIWORD(lParam) - 40, TRUE);  //不加没有滚动条。。。
+        RECT rc;
+        GetClientRect(hWnd, &rc);
+
+        MoveWindow(g_hDlg, 0, 0, rc.right, rcDlg.bottom, TRUE);
+        MoveWindow(listview1, 0, rcDlg.bottom, rc.right, rc.bottom - rcDlg.bottom - 40, TRUE);
+        
         MoveWindow(statusbar, 0, 0, 0, 0, TRUE);    //不加，窗口大小改变，状态栏消失
         //SendMessage(statusbar, message, wParam, lParam);  //或者加上这一行
+
+        MoveWindow(GetDlgItem(g_hDlg, IDC_STATIC_GROUP), 10, 0, rc.right - 20, rcDlg.bottom - 11, TRUE);
         break;
+    case WM_TIMER:
+    {
+        OnTimer(hWnd);
+    }
+    break;
 
     case WM_CLOSE:
     {
@@ -370,6 +422,7 @@ VOID ListInfoInit()
 
 VOID ListInfoAdd(const char* event, const char* desc, const char* type)
 {
+    std::lock_guard<std::mutex> lock(g_lstMtx);
     if (g_listIndex >= 1000)
     {
         SendMessage(listview1, LVM_DELETEALLITEMS, 0, 0);
@@ -411,33 +464,164 @@ VOID ListInfoAdd(const char* event, const char* desc, const char* type)
     SendMessage(listview1, LVM_ENSUREVISIBLE, g_listIndex - 1, FALSE);
 }
 
+//////////////////////////////////////////////////////////////////////////
+
+//VOID LogToEdit(HWND hEdit, const TCHAR* szText)
+//{
+//    //获取当前文本长度
+//    int nLength = GetWindowTextLength(hEdit);
+//    //设置光标到文本末尾
+//    SendMessage(hEdit, EM_SETSEL, nLength, nLength);
+//    //插入文本
+//    SendMessage(hEdit, EM_REPLACESEL, 0, (LPARAM)szText);
+//}
+//
+//VOID LogOut(const TCHAR* fmt, ...)
+//{
+//    TCHAR szBuffer[1024] = { 0 };
+//    va_list args;
+//    va_start(args, fmt);
+//    _vstprintf_s(szBuffer, fmt, args);
+//    va_end(args);
+//
+//    SYSTEMTIME ct;
+//    GetLocalTime(&ct);
+//    TCHAR szTime[32] = { 0 };
+//    _stprintf_s(szTime, _T("[%02d:%02d:%02d.%03d]"), ct.wHour, ct.wMinute, ct.wSecond, ct.wMilliseconds);
+//
+//    TCHAR szLog[1024] = { 0 };
+//    _stprintf_s(szLog, _T("%s %s\r\n"), szTime, szBuffer);
+//
+//    LogToEdit(hEdit, szLog);
+//}
+
+static LONG_PTR OldEditWndProc = 0;
+
+LRESULT CALLBACK EditWindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    if (message == WM_KEYDOWN)
+    {
+        if (GetKeyState(VK_CONTROL) < 0 && wParam == 'A')
+        {
+            SendMessage(hWnd, EM_SETSEL, 0, -1);
+            return 0;
+        }
+
+        //Ctrl + X to clear content
+        if (GetKeyState(VK_CONTROL) < 0 && wParam == 'X')
+        {
+            SendMessage(hWnd, WM_SETTEXT, 0, (LPARAM)_T(""));
+            return 0;
+        }
+    }
+
+    return CallWindowProc((WNDPROC)OldEditWndProc, hWnd, message, wParam, lParam);
+}
+
+HANDLE g_hNotifyEvent20 = NULL;
+
+static void Event20Handler(std::vector<BYTE> vecData)
+{
+    std::string strData;
+    for (int i = 0; i < vecData.size(); i++) {
+        CHAR szTemp[4] = { 0 };
+        sprintf_s(szTemp, "%02X ", vecData[i]);
+        strData += szTemp;
+    }
+
+    BYTE funcType = vecData[0];
+    BYTE funcData = vecData[1];
+
+    if (funcType == 0x01 && funcData == 0x12)  //Fn+1
+    {
+        ShowWindow(g_hWnd, SW_SHOW);
+        //bring to front
+        SetForegroundWindow(g_hWnd);
+    }
+
+    LOG_INFO("%hs", strData.c_str());
+}
+
 VOID OnCreate(HWND hWnd)
 {
     LOG_INFO("OnCreate");
+    RECT rcClient;
+    GetClientRect(hWnd, &rcClient);     //获取父窗口矩形
+
+    //获取IDD_DIALOG1的句柄
+    g_hDlg = CreateDialog(hInst, MAKEINTRESOURCE(IDD_DIALOG1), hWnd, WndProc);
+    //获取对话框的矩形
+    GetClientRect(g_hDlg, &rcDlg);
+    //UINT dpi = GetDpiForWindow(hDlg);
+    //rcDlg.bottom = rcDlg.bottom / (dpi / 96.0);
+
+    //设置界面宽度和位置
+    RECT rcDesktop;
+    SystemParametersInfo(SPI_GETWORKAREA, 0, &rcDesktop, 0);
+    MoveWindow(hWnd, (rcDesktop.right - rcDlg.right + 25) / 2, (rcDesktop.bottom - rcClient.bottom) / 2, rcDlg.right + 25, rcClient.bottom, TRUE);
+
+    //设置对话框位置
+    MoveWindow(g_hDlg, 0, 0, rcClient.right, rcDlg.bottom, TRUE);
+    ShowWindow(g_hDlg, SW_SHOW);
+
+    ////创建Edit控件
+    //hEdit = CreateWindowEx(WS_EX_CLIENTEDGE, _T("EDIT"), _T(""),
+    //    WS_CHILD | WS_VISIBLE | WS_VSCROLL | ES_MULTILINE | ES_AUTOVSCROLL,
+    //    0, rcDlg.bottom, rcClient.right, rcClient.bottom - rcDlg.bottom, hWnd, NULL, hInst, NULL);
+
+    ////设置窗口函数
+    //OldEditWndProc = SetWindowLongPtr(hEdit, GWLP_WNDPROC, (LONG_PTR)EditWindowProc);
+
+    ////设置字体
+    //HFONT hFont = CreateFont(30, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
+    //    OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH | FF_SWISS, _T("Consolas"));
+    //SendMessage(hEdit, WM_SETFONT, (WPARAM)hFont, TRUE);
 
     statusbar = createStatusBar(hWnd, hInst);
-    listview1 = createListView(hWnd, hInst);
+    //listview1 = createListView(hWnd, hInst);
+
+    //创建listview
+    listview1 = CreateWindowEx(
+        WS_EX_STATICEDGE,
+        WC_LISTVIEW/*TEXT("SysListView32")*/,
+        NULL,
+        WS_CHILD | WS_VISIBLE | LVS_REPORT | LVS_SINGLESEL | LVS_AUTOARRANGE,
+        0,rcDlg.bottom, rcClient.right, rcClient.bottom - rcDlg.bottom,
+        hWnd,
+        (HMENU)ID_LIST_VIEW,
+        hInst/*(HINSTANCE)GetWindowLong(hWnd, GWL_HINSTANCE)*/,
+        NULL
+    );
+
+    ListView_SetExtendedListViewStyle(listview1, LVS_EX_FULLROWSELECT | LVS_EX_GRIDLINES);
+
+    CDlgIPF::Init(hInst, hWnd);
 
     ListInfoInit();
 
-    //add notify icon
-    NOTIFYICONDATA nid;
-    nid.cbSize = sizeof(NOTIFYICONDATA);
-    nid.hWnd = hWnd;
-    nid.uID = 1;
-    nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
-    nid.uCallbackMessage = WM_NOTIFYICON;
-    nid.hIcon = LoadIcon(hInst, MAKEINTRESOURCE(IDI_MIFASTENGINETRAY));
-    wcscpy_s(nid.szTip, L"双击显示主界面");
-    Shell_NotifyIcon(NIM_ADD, &nid);
+    ////add notify icon
+    //NOTIFYICONDATA nid;
+    //nid.cbSize = sizeof(NOTIFYICONDATA);
+    //nid.hWnd = hWnd;
+    //nid.uID = 1;
+    //nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
+    //nid.uCallbackMessage = WM_NOTIFYICON;
+    //nid.hIcon = LoadIcon(hInst, MAKEINTRESOURCE(IDI_MIFASTENGINETRAY));
+    //wcscpy_s(nid.szTip, L"双击显示主界面");
+    //Shell_NotifyIcon(NIM_ADD, &nid);
 
-    HMENU hMenu = LoadMenuA(GetModuleHandle(NULL), MAKEINTRESOURCEA(IDR_MENU1));
-    if (hMenu)
-    {
-        g_hMenu = GetSubMenu(hMenu, 0);
-    }
+    //HMENU hMenu = LoadMenuA(GetModuleHandle(NULL), MAKEINTRESOURCEA(IDR_MENU1));
+    //if (hMenu)
+    //{
+    //    g_hMenu = GetSubMenu(hMenu, 0);
+    //}
 
+    g_hNotifyEvent20 = MiInterfaceHelper::RegisterEVENT20(Event20Handler);
     Worker_IPC::StartClient();
+    Worker_PerfCounter::start();
+
+    // Set up 1 second timer
+    SetTimer(hWnd, 1, 1000, NULL);
 }
 
 
@@ -445,11 +629,72 @@ VOID OnDestroy(HWND hWnd)
 {
     LOG_INFO("OnDestroy");
 
-    NOTIFYICONDATA nid;
-    nid.cbSize = sizeof(NOTIFYICONDATA);
-    nid.hWnd = hWnd;
-    nid.uID = 1;
-    Shell_NotifyIcon(NIM_DELETE, &nid);
-
+    //NOTIFYICONDATA nid;
+    //nid.cbSize = sizeof(NOTIFYICONDATA);
+    //nid.hWnd = hWnd;
+    //nid.uID = 1;
+    //Shell_NotifyIcon(NIM_DELETE, &nid);
+    Worker_PerfCounter::stop();
     Worker_IPC::StopClient();
+    MiInterfaceHelper::UnRegisterEVENT20(g_hNotifyEvent20);
+}
+
+VOID ShowIPFData(int PL1, int PL2, int power, float temprature, int tdp)
+{
+    CHAR szText[64] = {0};
+    
+    // Update PL1 value
+    sprintf_s(szText, "%d W", PL1);
+    SetDlgItemTextA(g_hDlg, IDC_STATIC_PL1, szText);
+    
+    // Update PL2 value
+    sprintf_s(szText, "%d W", PL2);
+    SetDlgItemTextA(g_hDlg, IDC_STATIC_PL2, szText);
+    
+    // Update Power value
+    sprintf_s(szText, "%d W", power);
+    SetDlgItemTextA(g_hDlg, IDC_STATIC_PWR, szText);
+    
+    // Update Temperature value
+    sprintf_s(szText, "%.1f ℃", temprature);
+    SetDlgItemTextA(g_hDlg, IDC_STATIC_TEMP, szText);
+    
+    // Update TDP value
+    sprintf_s(szText, "%d W", tdp);
+    SetDlgItemTextA(g_hDlg, IDC_STATIC_TDP, szText);
+}
+
+VOID ShowCpuData(double cpuUtility, double cpuUsage)
+{
+    CHAR szText[64] = { 0 };
+    sprintf_s(szText, " CPU 利用率: %.2f%%, CPU 占用率: %.2f%%", cpuUtility, cpuUsage);
+    SendMessage(statusbar, SB_SETTEXTA, 0, (LPARAM)szText);
+}
+
+VOID OnTimer(HWND hWnd)
+{
+    MEMORYSTATUSEX memStatus;
+    memStatus.dwLength = sizeof(memStatus);
+    GlobalMemoryStatusEx(&memStatus);
+
+    // Calculate physical memory usage percentage
+    DWORDLONG physUsed = memStatus.ullTotalPhys - memStatus.ullAvailPhys;
+    float physPercent = (float)physUsed / (float)memStatus.ullTotalPhys * 100.0f;
+
+    // Calculate virtual memory usage percentage
+    DWORDLONG virtUsed = memStatus.ullTotalPageFile - memStatus.ullAvailPageFile;
+    float virtPercent = (float)virtUsed / (float)memStatus.ullTotalPageFile * 100.0f;
+
+    // Format the memory info string
+    CHAR szText[256] = {0};
+    sprintf_s(szText, " 物理内存: %.1f%% (%.1f/%.1f GB), 虚拟内存: %.1f%% (%.1f/%.1f GB)",
+        physPercent,
+        (float)physUsed / (1024 * 1024 * 1024),
+        (float)memStatus.ullTotalPhys / (1024 * 1024 * 1024),
+        virtPercent,
+        (float)virtUsed / (1024 * 1024 * 1024),
+        (float)memStatus.ullTotalPageFile / (1024 * 1024 * 1024));
+
+    // Update status bar text
+    SendMessage(statusbar, SB_SETTEXTA, 1, (LPARAM)szText);
 }

@@ -135,24 +135,34 @@
   <ItemGroup>
     <ClInclude Include="..\Common\Common.h" />
     <ClInclude Include="..\Common\Log.h" />
+    <ClInclude Include="CDlgIPF.h" />
     <ClInclude Include="CmdLineParse.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="MiFastEngineTray.h" />
+    <ClInclude Include="MiInterfaceHelper.h" />
     <ClInclude Include="Resource.h" />
     <ClInclude Include="targetver.h" />
+    <ClInclude Include="Util_Token.h" />
     <ClInclude Include="Util_UI.h" />
+    <ClInclude Include="Util_WMI.h" />
     <ClInclude Include="Worker_CheckHandle.h" />
     <ClInclude Include="Util_Fix.h" />
     <ClInclude Include="Worker_IPC.h" />
+    <ClInclude Include="Worker_PerfCounter.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Common\Log.cpp" />
+    <ClCompile Include="CDlgIPF.cpp" />
     <ClCompile Include="CmdLineParse.cpp" />
     <ClCompile Include="MiFastEngineTray.cpp" />
+    <ClCompile Include="MiInterfaceHelper.cpp" />
+    <ClCompile Include="Util_Token.cpp" />
     <ClCompile Include="Util_UI.cpp" />
+    <ClCompile Include="Util_WMI.cpp" />
     <ClCompile Include="Worker_CheckHandle.cpp" />
     <ClCompile Include="Util_Fix.cpp" />
     <ClCompile Include="Worker_IPC.cpp" />
+    <ClCompile Include="Worker_PerfCounter.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="MiFastEngineTray.rc" />

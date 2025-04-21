@@ -64,6 +64,16 @@ bool Ipf_GetCpuTemperature(unsigned int* cpu_temp)
 	return IpfHelper::getInstance().GetData("execute-primitive TCPU GET_TEMPERATURE", ESIF_DATA_TEMPERATURE, cpu_temp);
 }
 
+MI_DLL_API bool Ipf_GetCpuPL1_Enable(unsigned int* enable_pl1)
+{
+	return IpfHelper::getInstance().GetData("execute-primitive TCPU GET_PLATFORM_POWER_LIMIT_ENABLE_1", ESIF_DATA_UINT32, enable_pl1);
+}
+
+MI_DLL_API bool Ipf_SetCpuPL1_Enable(unsigned int* enable_pl1)
+{
+	return IpfHelper::getInstance().SetData("execute-primitive TCPU SET_PLATFORM_POWER_LIMIT_ENABLE_1", ESIF_DATA_UINT32, enable_pl1);
+}
+
 MI_DLL_API bool Ipf_SetCpuPL1_Dynamic(unsigned int* cpu_pl1)
 {
 	return IpfHelper::getInstance().SetData("execute-primitive TCPU SET_RAPL_POWER_LIMIT_1", ESIF_DATA_POWER, cpu_pl1);
