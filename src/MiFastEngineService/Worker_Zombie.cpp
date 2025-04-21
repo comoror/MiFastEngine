@@ -409,7 +409,8 @@ static int thread_func()
                 LOG_INFO("Zombie Process Handle Count: %d", ulZombieHandleCount);
                 std::wstring strTitle = L"僵尸进程句柄提示";
                 std::wstring strContent = L"发现进程(PID="
-					+ std::to_wstring(dwProcessID) + L")存在过多僵尸句柄，可能影响系统流畅运行。";
+					+ std::to_wstring(dwProcessID) + L")存在过多僵尸句柄(" 
+					+ std::to_wstring(ulZombieHandleCount) + L")，可能影响系统流畅运行。";
 
 				if (CheckLastToastTime())
 				{

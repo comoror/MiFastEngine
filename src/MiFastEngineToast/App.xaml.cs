@@ -32,11 +32,11 @@ namespace MiFastEngineToast
                     mainWindow.Show();
                     if (eventID == 0)
                     {
-                        mainWindow.ShowToast(message, 4);
+                        mainWindow.ShowToast(message, 5);
                     }
                     else
                     {
-                        mainWindow.ShowToast2(message, 4);
+                        mainWindow.ShowToast2(message, 5);
                     }
                 }
             }

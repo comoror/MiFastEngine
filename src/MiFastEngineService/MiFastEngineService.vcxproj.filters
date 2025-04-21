@@ -19,6 +19,9 @@
     <Filter Include="Helper">
       <UniqueIdentifier>{0600b7f1-090f-4033-bd80-cb530be502dd}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Checkers">
+      <UniqueIdentifier>{7a89ca0c-08c7-4fc2-955b-5c12607773b7}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="MiFastEngineService.cpp">
@@ -27,13 +30,7 @@
     <ClCompile Include="worker.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
-    <ClCompile Include="Worker_IPF.cpp">
-      <Filter>Workers</Filter>
-    </ClCompile>
     <ClCompile Include="Worker_IPC.cpp">
-      <Filter>Workers</Filter>
-    </ClCompile>
-    <ClCompile Include="Worker_ETW.cpp">
       <Filter>Workers</Filter>
     </ClCompile>
     <ClCompile Include="OnServiceEvent.cpp">
@@ -48,13 +45,7 @@
     <ClCompile Include="RunAsHelper.cpp">
       <Filter>Helper</Filter>
     </ClCompile>
-    <ClCompile Include="Worker_Zombie.cpp">
-      <Filter>Workers</Filter>
-    </ClCompile>
     <ClCompile Include="Worker_Update.cpp">
-      <Filter>Workers</Filter>
-    </ClCompile>
-    <ClCompile Include="Worker_Mem.cpp">
       <Filter>Workers</Filter>
     </ClCompile>
     <ClCompile Include="Worker_Fix.cpp">
@@ -66,18 +57,24 @@
     <ClCompile Include="ProcessHelper.cpp">
       <Filter>Helper</Filter>
     </ClCompile>
+    <ClCompile Include="Worker_ETW.cpp">
+      <Filter>Checkers</Filter>
+    </ClCompile>
+    <ClCompile Include="Worker_IPF.cpp">
+      <Filter>Checkers</Filter>
+    </ClCompile>
+    <ClCompile Include="Worker_Mem.cpp">
+      <Filter>Checkers</Filter>
+    </ClCompile>
+    <ClCompile Include="Worker_Zombie.cpp">
+      <Filter>Checkers</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="worker.h">
       <Filter>头文件</Filter>
     </ClInclude>
-    <ClInclude Include="Worker_IPF.h">
-      <Filter>Workers</Filter>
-    </ClInclude>
     <ClInclude Include="Worker_IPC.h">
-      <Filter>Workers</Filter>
-    </ClInclude>
-    <ClInclude Include="Worker_ETW.h">
       <Filter>Workers</Filter>
     </ClInclude>
     <ClInclude Include="OnServiceEvent.h">
@@ -95,13 +92,7 @@
     <ClInclude Include="RunAsHelper.h">
       <Filter>Helper</Filter>
     </ClInclude>
-    <ClInclude Include="Worker_Zombie.h">
-      <Filter>Workers</Filter>
-    </ClInclude>
     <ClInclude Include="Worker_Update.h">
-      <Filter>Workers</Filter>
-    </ClInclude>
-    <ClInclude Include="Worker_Mem.h">
       <Filter>Workers</Filter>
     </ClInclude>
     <ClInclude Include="Worker_Fix.h">
@@ -112,6 +103,18 @@
     </ClInclude>
     <ClInclude Include="ProcessHelper.h">
       <Filter>Helper</Filter>
+    </ClInclude>
+    <ClInclude Include="Worker_ETW.h">
+      <Filter>Checkers</Filter>
+    </ClInclude>
+    <ClInclude Include="Worker_IPF.h">
+      <Filter>Checkers</Filter>
+    </ClInclude>
+    <ClInclude Include="Worker_Mem.h">
+      <Filter>Checkers</Filter>
+    </ClInclude>
+    <ClInclude Include="Worker_Zombie.h">
+      <Filter>Checkers</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

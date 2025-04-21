@@ -36,49 +36,28 @@ void worker_start()
     }
 
     //start work threads
-    Worker_ETW::start();
     Worker_IPC::StartServer();
+
+    Worker_ETW::start();
     Worker_IPF::start();
     Worker_Update::start();
     Worker_Zombie::start();
 
     DWORD dwCurrentSessionID = WTSGetActiveConsoleSessionId();
     Worker_Tray::start(dwCurrentSessionID);
-
-    //HANDLE hToken = NULL;
-
-    //if ((hToken = RunAsHelper::GetElevatedTokenFromSystem()) != NULL)
-    //{
-    //    TCHAR cmdLine[1024] = { 0 };
-    //    HANDLE hProcess = NULL;
-
-    //    TCHAR szPath[MAX_PATH] = { 0 };
-    //    GetModuleFileName(NULL, szPath, MAX_PATH);
-    //    PathRemoveFileSpec(szPath);
-    //    PathCombine(cmdLine, szPath, _T("MiFastEngineTray.exe"));
-
-    //    hProcess = RunAsHelper::RunExeAsToken(hToken, NULL, cmdLine);
-
-    //    //int iExitCode = 0;
-    //    //WaitForSingleObject(hProcess, INFINITE);
-    //    //GetExitCodeProcess(hProcess, (LPDWORD)&iExitCode);
-
-    //    //LOG_INFO("Toast Exit: %d", iExitCode);
-
-    //    CloseHandle(hToken);
-    //}
-
 }
 
 void worker_stop()
 {
     //stop work threads
+    Worker_Tray::stop(0);
+
     Worker_ETW::stop();
-    Worker_IPC::StopServer();
     Worker_IPF::stop();
     Worker_Update::stop();
     Worker_Zombie::stop();
-    Worker_Tray::stop(0);
+
+    Worker_IPC::StopServer();
 
     //stop_audio_capture();
     if (hPowerNotify)
