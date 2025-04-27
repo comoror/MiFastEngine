@@ -31,4 +31,5 @@ enum class MFE_warning : int
     zombie_handle,
     memory_high_usage,
     explorer_hang,
+    power_scheme,
 };

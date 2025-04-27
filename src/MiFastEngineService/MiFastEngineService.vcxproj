@@ -141,6 +141,7 @@
     <ClCompile Include="worker.cpp" />
     <ClCompile Include="Worker_ETW.cpp" />
     <ClCompile Include="Worker_Mem.cpp" />
+    <ClCompile Include="Worker_PowerScheme.cpp" />
     <ClCompile Include="Worker_Toast.cpp" />
     <ClCompile Include="Worker_Tray.cpp" />
     <ClCompile Include="Worker_Update.cpp" />
@@ -158,6 +159,7 @@
     <ClInclude Include="worker.h" />
     <ClInclude Include="Worker_ETW.h" />
     <ClInclude Include="Worker_Mem.h" />
+    <ClInclude Include="Worker_PowerScheme.h" />
     <ClInclude Include="Worker_Toast.h" />
     <ClInclude Include="Worker_Tray.h" />
     <ClInclude Include="Worker_Update.h" />

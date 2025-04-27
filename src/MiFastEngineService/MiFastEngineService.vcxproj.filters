@@ -69,6 +69,9 @@
     <ClCompile Include="..\Common\RunAsHelper.cpp">
       <Filter>Helper</Filter>
     </ClCompile>
+    <ClCompile Include="Worker_PowerScheme.cpp">
+      <Filter>Checkers</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="worker.h">
@@ -115,6 +118,9 @@
     </ClInclude>
     <ClInclude Include="..\Common\RunAsHelper.h">
       <Filter>Helper</Filter>
+    </ClInclude>
+    <ClInclude Include="Worker_PowerScheme.h">
+      <Filter>Checkers</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
