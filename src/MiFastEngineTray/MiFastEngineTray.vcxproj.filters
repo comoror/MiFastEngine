@@ -81,6 +81,9 @@
     <ClInclude Include="Worker_CheckHang.h">
       <Filter>Worker</Filter>
     </ClInclude>
+    <ClInclude Include="CDlgUIDelay.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="MiFastEngineTray.cpp">
@@ -127,6 +130,9 @@
     </ClCompile>
     <ClCompile Include="Worker_CheckHang.cpp">
       <Filter>Worker</Filter>
+    </ClCompile>
+    <ClCompile Include="CDlgUIDelay.cpp">
+      <Filter>源文件</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

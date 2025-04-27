@@ -2,6 +2,8 @@
 #include <stdint.h>
 #include "util_string.h"
 
+using namespace xsdk;
+
 std::string util_string::wstring2utf8string(const std::wstring& wstr) {
     std::string strRet = "";
     CHAR* pszBuf = NULL;

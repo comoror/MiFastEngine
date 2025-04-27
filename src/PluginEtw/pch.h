@@ -23,4 +23,6 @@
 
 extern void LogEtw(nlohmann::json jsonEvent);
 
+using namespace xsdk;
+
 #endif //PCH_H

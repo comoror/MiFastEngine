@@ -145,8 +145,8 @@ int threadShow(int eventType, std::wstring strTitle = L"", std::wstring strConte
 
 		root["toast_time"] = timeStr;
 		root["toast_type"] = eventType;
-		root["toast_title"] = util_string::wstring2utf8string(strTitle);
-		root["toast_content"] = util_string::wstring2utf8string(strContent);
+		root["toast_title"] = xsdk::util_string::wstring2utf8string(strTitle);
+		root["toast_content"] = xsdk::util_string::wstring2utf8string(strContent);
 
 		std::string strJson = root.dump();
 

@@ -3,6 +3,7 @@
 #include <Common.h>
 #include <xsdk.h>
 #include "CDlgIPF.h"
+#include "CDlgUIDelay.h"
 
 static bool g_bConnected = false;
 static HANDLE g_hExitEvent = NULL;
@@ -38,7 +39,7 @@ VOID OnMessage(MemBuffer* InBuf)
     char* msg = (char*)InBuf->AccessMem();
 
     IPC_DATA* ipcData = (IPC_DATA*)msg;
-    std::string strData = util_string::wstring2string(util_string::utf8string2wstring(ipcData->Data));
+    std::string strData = xsdk::util_string::wstring2string(xsdk::util_string::utf8string2wstring(ipcData->Data));
 
     if (ipcData->header.dataType == IPC_DATA_TYPE::Common)
     {
@@ -56,7 +57,8 @@ VOID OnMessage(MemBuffer* InBuf)
     {
         LOG_INFO("UI_DELAY: %s", ipcData->Data);
         //LogOut(_T("UI_DELAY: %hs"), ipcData->Data);
-        ListInfoAdd("UI_DELAY", strData.c_str(), "少御");
+        //ListInfoAdd("UI_DELAY", strData.c_str(), "少御");
+        CDlgUIDelay::AddData(ipcData->Data);
     }
     else if (ipcData->header.dataType == IPC_DATA_TYPE::IPF_DATA)
     {

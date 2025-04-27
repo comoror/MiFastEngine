@@ -14,12 +14,12 @@ void LogEtw(nlohmann::json jsonEvent) {
 
     std::string strName = jsonEvent["TaskName"].get<std::string>();
     std::string strTime = jsonEvent["Time"].get<std::string>();
-    std::string strProcess = "Unknown";
-    std::string strPid = "0";
-    std::string strDelayMs = "0";
-    std::string strDelayMs1 = "0";
-    std::string strDelayMs2 = "0";
-    std::string strCursorType = "0";
+    std::string strProcess = " - ";
+    std::string strPid = " - ";
+    std::string strDelayMs = " - ";
+    std::string strDelayMs1 = " - ";
+    std::string strDelayMs2 = " - ";
+    std::string strCursorType = " - ";
 
     unsigned long ulPid = 0;
 
@@ -74,7 +74,7 @@ void LogEtw(nlohmann::json jsonEvent) {
 
     std::string strCsvLog;
     strCsvLog = szTime;
-    strCsvLog += "," + strPid + "," + strTime + "," + strName + "," + strDelayMs + "," + strCursorType + ","
+    strCsvLog += "," + strTime + "," + strPid + "," + strName + "," + strDelayMs + "," + strCursorType + ","
         + strDelayMs1 + "," + strDelayMs2 + "," + strProcess + "\n";
 
     std::string strUtf8 = util_string::wstring2utf8string(util_string::string2wstring(strCsvLog));
@@ -110,8 +110,8 @@ void LogEtw(nlohmann::json jsonEvent) {
             dataType = 5;
         }
 
-        gNotifyEtwFunc(dataType, strJson.c_str(), strJson.size());
-        //gNotifyEtwFunc(3, strCsvLog.c_str(), strCsvLog.size());
+        //gNotifyEtwFunc(dataType, strJson.c_str(), strJson.size());
+        gNotifyEtwFunc(0, strCsvLog.c_str(), strCsvLog.size());
     }
 
     std::string strData = jsonEvent["Data"].dump();

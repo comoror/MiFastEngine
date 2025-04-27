@@ -10,6 +10,7 @@
 #include <shellapi.h>
 #include <stdio.h>
 #include "CDlgIPF.h"
+#include "CDlgUIDelay.h"
 #include "MiInterfaceHelper.h"
 #include <string>
 #include "Worker_PerfCounter.h"
@@ -248,6 +249,9 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                 break;
             case IDC_BUTTON_SHOW_IPF:
                 CDlgIPF::ShowDlg(SW_SHOW);
+                break;
+            case IDC_BUTTON_SHOW_UIDELAY:
+                CDlgUIDelay::ShowDlg(SW_SHOW);
                 break;
             case ID_CHECK_HANDLE:
                 Worker_CheckHandle::Check();
@@ -597,6 +601,7 @@ VOID OnCreate(HWND hWnd)
     ListView_SetExtendedListViewStyle(listview1, LVS_EX_FULLROWSELECT | LVS_EX_GRIDLINES);
 
     CDlgIPF::Init(hInst, hWnd);
+    CDlgUIDelay::Init(hInst, hWnd);
 
     ListInfoInit();
 
@@ -665,6 +670,19 @@ VOID ShowIPFData(int PL1, int PL2, int power, float temprature, int tdp)
     // Update TDP value
     sprintf_s(szText, "%d W", tdp);
     SetDlgItemTextA(g_hDlg, IDC_STATIC_TDP, szText);
+}
+
+VOID ShowUIDelayData(std::string process, std::string type, std::string strData)
+{
+    std::string strInfo;
+    //get process name from full path
+    std::string procName = process.substr(process.find_last_of("\\") + 1);
+    strInfo += procName + "发生了严重的 " + type +" 事件, " + strData;
+
+    SetDlgItemTextA(g_hDlg, IDC_STATIC_PROC, procName.c_str());
+    SetDlgItemTextA(g_hDlg, IDC_STATIC_DELAY_TYPE, type.c_str());
+
+    ListInfoAdd("UI_DELAY", strInfo.c_str(), "警告");
 }
 
 VOID ShowCpuData(double cpuUtility, double cpuUsage)

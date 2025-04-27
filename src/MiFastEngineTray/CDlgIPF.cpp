@@ -42,7 +42,7 @@ static VOID ListInfoInit()
     SendMessage(listIPF, LVM_INSERTCOLUMN, col++, (LPARAM)&list1);
 }
 
-VOID ListInfoAdd(int PL1, int PL2, int power, float temprature, int tdp)
+static VOID ListInfoAdd(int PL1, int PL2, int power, float temprature, int tdp)
 {
     if (g_listIndex >= 1000)
     {
