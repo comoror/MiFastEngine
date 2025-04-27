@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.Win32;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -85,6 +86,32 @@ namespace MiFastEngineToast
 
             //return code change to 1
             Environment.Exit(1);
+        }
+
+        private void MenuButton_Click(object sender, RoutedEventArgs e)
+        {
+            //show menu
+            PopMenu.IsOpen = true;
+        }
+        private void DisableHourNotifications_Click(object sender, RoutedEventArgs e)
+        {
+            PopMenu.IsOpen = false;
+            DateTime expireTime = DateTime.Now.AddHours(1);
+            string registryPath = @"Software\MI\MiFastEngine\Toast";
+            using (RegistryKey key = Registry.CurrentUser.CreateSubKey(registryPath))
+            {
+                key.SetValue("DisabledUntil", expireTime.ToString("yyyy-MM-dd HH:mm:ss"), RegistryValueKind.String);
+            }
+        }
+        private void DisableTodayNotifications_Click(object sender, RoutedEventArgs e)
+        {
+            PopMenu.IsOpen = false;
+            DateTime endOfDay = DateTime.Today.AddDays(1).AddSeconds(-1);
+            string registryPath = @"Software\MI\MiFastEngine\Toast";
+            using (RegistryKey key = Registry.CurrentUser.CreateSubKey(registryPath))
+            {
+                key.SetValue("DisabledUntil", endOfDay.ToString("yyyy-MM-dd HH:mm:ss"), RegistryValueKind.String);
+            }
         }
     }
 }

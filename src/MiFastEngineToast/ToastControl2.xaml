@@ -26,12 +26,26 @@
                         <GradientStop Color="#e56361" Offset="0"/>
                         <GradientStop Color="White" Offset="0.8"/>
                     </LinearGradientBrush>
-                </Border.Background>-->
-                <DockPanel>
-                    <Label Content="系统修复提示" Foreground="Gray" VerticalAlignment="Center" FontSize="15" FontWeight="Medium"  Margin="10, 0" />
-                    <Button x:Name="CloseButton" Style="{StaticResource Button_Close}" VerticalAlignment="Top" HorizontalAlignment="Right" Width="35" Height="35" 
+                </Border.Background>-->                
+                <Grid>
+                    <Label Content="系统修复提示" Foreground="Gray" HorizontalAlignment="Left" VerticalAlignment="Center" FontSize="15" FontWeight="Medium"  Margin="10, 0" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                        <Control />
+                        <Button x:Name="MenuButton" Content="..." Style="{StaticResource Button_Menu}" HorizontalAlignment="Right" Width="35" Height="35" 
+                                Click="MenuButton_Click"/>
+                        <Button x:Name="CloseButton" Style="{StaticResource Button_Close}" HorizontalAlignment="Right" Width="35" Height="35" 
                                 Click="CloseButton_Click"/>
-                </DockPanel>
+                    </StackPanel>
+                    <Popup x:Name="PopMenu" Width="150" PlacementTarget="{Binding ElementName=MenuButton}" 
+                           Placement="Left" VerticalOffset="10" HorizontalOffset="10" AllowsTransparency="True" StaysOpen="False">
+                        <Border Background="White" CornerRadius="3" BorderBrush="LightGray" BorderThickness="1">
+                            <StackPanel Margin="3">
+                                <Button Style="{StaticResource Button_Menu}" Height="30" Content="1小时内不再弹出" Click="DisableHourNotifications_Click" />
+                                <Button Style="{StaticResource Button_Menu}" Height="30" Content="今天不再弹出" Click="DisableTodayNotifications_Click" />
+                            </StackPanel>
+                        </Border>
+                    </Popup>
+                </Grid>
             </Border>
             <Rectangle Grid.Row="1" Grid.ColumnSpan="2" StrokeThickness="0,0,0,1" Stroke="#00cdcdcd" />
             <Grid Grid.Row="1" Grid.RowSpan="2" Grid.Column="0">
