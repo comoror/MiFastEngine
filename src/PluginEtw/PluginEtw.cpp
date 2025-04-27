@@ -91,10 +91,27 @@ void LogEtw(nlohmann::json jsonEvent) {
 
         std::string strInfo = "[" + strName + "]" + strProcess;
 
-        //std::string strJson = jsonEvent.dump();
+        std::string strJson = jsonEvent.dump();
 
+        int dataType = 0;
+        if (strName == "WaitCursor") {
+            dataType = 1;
+        }
+        else if (strName == "InputProcessDelay") {
+            dataType = 2;
+        }
+        else if (strName == "MessageCheckDelay") {
+            dataType = 3;
+        }
+        else if (strName == "ImmersiveInputProcessDelay") {
+            dataType = 4;
+        }
+        else if (strName == "ImmersiveMessageCheckDelay") {
+            dataType = 5;
+        }
 
-        gNotifyEtwFunc(3, strCsvLog.c_str(), strCsvLog.size());
+        gNotifyEtwFunc(dataType, strJson.c_str(), strJson.size());
+        //gNotifyEtwFunc(3, strCsvLog.c_str(), strCsvLog.size());
     }
 
     std::string strData = jsonEvent["Data"].dump();
