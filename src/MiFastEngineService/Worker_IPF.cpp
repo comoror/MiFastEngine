@@ -14,18 +14,20 @@ static std::thread ipf_thread;
 
 static int thread_func()
 {
+    static int count_temp = 0;
+    static int count_pl1 = 0;
+    static int iHasError = 0;
+
     //Initialize IPF
     if (!Ipf_Connect("MiFastEngine", "Xiaomi Fast Engine Service"))
     {
         LOG_ERROR("Ipf_Connect failed");
-        return -1;
+        //return -1;
+        iHasError = 1;
     }
 
-    static int count_temp = 0;
-    static int count_pl1 = 0;
-
     //Wait for exit event
-    while (WaitForSingleObject(g_hExitEvent, 1000) == WAIT_TIMEOUT)
+    while (WaitForSingleObject(g_hExitEvent, 1000 + iHasError * 4000) == WAIT_TIMEOUT)
     {
         //get IPF data
         unsigned int cpu_power = 0;
@@ -35,7 +37,21 @@ static int thread_func()
         unsigned int cpu_pl1 = 0;
         unsigned int cpu_pl2 = 0;
         unsigned int cpu_temp = 0;
-        bool bHasError = false;
+
+        if (iHasError)
+        {
+            Ipf_DisConnect();
+
+            if (!Ipf_Connect("MiFastEngine", "Xiaomi Fast Engine Service"))
+            {
+                LOG_ERROR("Ipf_Connect failed again");
+                continue;
+            }
+            else
+            {
+                iHasError = 0;
+            }
+        }
 
         do
         {
@@ -48,7 +64,7 @@ static int thread_func()
                 && Ipf_GetCpuTemperature(&cpu_temp)))
             {
                 LOG_ERROR("Ipf error happens!");
-                bHasError = true;
+                iHasError = 1;
                 break;
             }
 
@@ -109,20 +125,6 @@ static int thread_func()
             }
 
         } while (false);
-
-        if (bHasError)
-        {
-            Ipf_DisConnect();
-
-            if (!Ipf_Connect("MiFastEngine", "Xiaomi Fast Engine Service"))
-            {
-                LOG_ERROR("Ipf_Connect failed again");
-            }
-            else
-            {
-                bHasError = false;
-            }
-        }
     }
 
     //Cleanup IPF
