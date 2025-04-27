@@ -87,9 +87,9 @@ HANDLE RunAsHelper::GetElevatedTokenFromSystem(BOOL bUIAccess)
 	}
 
 	//TokenElevationTypeDefault:1  
-	//TokenElevationTypeFull:	2  
-	//TokenElevationTypeLimited:3
-	LOG_INFO("GetTokenInformation() ElevationType: %d", ElevationType);
+	//TokenElevationTypeFull:	2  管理员
+	//TokenElevationTypeLimited:3  普通用户
+	LOG_INFO("GetTokenInformation() ElevationType: %d", ElevationType); 
 
 	if (ElevationType == TokenElevationTypeLimited)
 	{
@@ -113,6 +113,49 @@ HANDLE RunAsHelper::GetElevatedTokenFromSystem(BOOL bUIAccess)
 	}
 
 	return hToken;
+}
+
+HANDLE RunAsHelper::GetTokenFromCurrentProcess(BOOL bUIAccess)
+{
+	//TODO: Get the token of the current process and duplicate it
+	HANDLE hToken = NULL;
+	HANDLE hTokenDup = NULL;
+	if (!OpenProcessToken(GetCurrentProcess(), TOKEN_ALL_ACCESS, &hToken))
+	{
+		LOG_ERROR("OpenProcessToken fail: %d", GetLastError());
+		return NULL;
+	}
+	if (!DuplicateTokenEx(hToken, TOKEN_ALL_ACCESS, NULL, SecurityAnonymous, TokenPrimary, &hTokenDup))
+	{
+		LOG_ERROR("DuplicateTokenEx fail: %d", GetLastError());
+		CloseHandle(hToken);
+		return NULL;
+	}
+	else
+	{
+		CloseHandle(hToken);
+		hToken = hTokenDup;
+		if (bUIAccess)
+		{
+			//ONLY if requiring UIAccess!
+			DWORD dwUIAccess = 1;
+			::SetTokenInformation(hToken, TokenUIAccess, &dwUIAccess, sizeof(dwUIAccess));
+		}
+
+		TOKEN_ELEVATION_TYPE ElevationType = TokenElevationTypeDefault;
+		DWORD dwSize = 0;
+		if (GetTokenInformation(hToken, TokenElevationType, &ElevationType,
+			sizeof(TOKEN_ELEVATION_TYPE), &dwSize))
+		{
+			//TokenElevationTypeDefault:	1  UAC 已禁用，或者进程由标准用户（不是 Administrators 组的成员）启动。
+			//TokenElevationTypeFull:		2  管理员
+			//TokenElevationTypeLimited:	3  普通用户
+			// 仅当 UAC 都已启用且用户是管理员组的成员（即用户具有“拆分”令牌）时，才能返回最后两个值。
+			LOG_INFO("GetTokenInformation() ElevationType: %d", ElevationType);
+		}
+
+		return hToken;
+	}
 }
 
 HANDLE RunAsHelper::RunExeAsToken(HANDLE hToken, LPTSTR lpCmd, LPTSTR lpPara, BOOL bShow)

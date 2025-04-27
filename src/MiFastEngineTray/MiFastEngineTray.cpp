@@ -17,6 +17,7 @@
 #include <Common.h>
 #include <mutex>
 #include "Util_Token.h"
+#include "Worker_CheckHang.h"
 
 #define MAX_LOADSTRING 100
 
@@ -619,6 +620,7 @@ VOID OnCreate(HWND hWnd)
     g_hNotifyEvent20 = MiInterfaceHelper::RegisterEVENT20(Event20Handler);
     Worker_IPC::StartClient();
     Worker_PerfCounter::start();
+    Worker_CheckHang::start();
 
     // Set up 1 second timer
     SetTimer(hWnd, 1, 1000, NULL);
@@ -634,6 +636,7 @@ VOID OnDestroy(HWND hWnd)
     //nid.hWnd = hWnd;
     //nid.uID = 1;
     //Shell_NotifyIcon(NIM_DELETE, &nid);
+    Worker_CheckHang::stop();
     Worker_PerfCounter::stop();
     Worker_IPC::StopClient();
     MiInterfaceHelper::UnRegisterEVENT20(g_hNotifyEvent20);

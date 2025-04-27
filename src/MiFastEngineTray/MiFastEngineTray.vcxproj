@@ -135,6 +135,7 @@
   <ItemGroup>
     <ClInclude Include="..\Common\Common.h" />
     <ClInclude Include="..\Common\Log.h" />
+    <ClInclude Include="..\Common\RunAsHelper.h" />
     <ClInclude Include="CDlgIPF.h" />
     <ClInclude Include="CmdLineParse.h" />
     <ClInclude Include="framework.h" />
@@ -142,6 +143,8 @@
     <ClInclude Include="MiInterfaceHelper.h" />
     <ClInclude Include="Resource.h" />
     <ClInclude Include="targetver.h" />
+    <ClInclude Include="Worker_CheckHang.h" />
+    <ClInclude Include="Util_Popup.h" />
     <ClInclude Include="Util_Token.h" />
     <ClInclude Include="Util_UI.h" />
     <ClInclude Include="Util_WMI.h" />
@@ -152,10 +155,13 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Common\Log.cpp" />
+    <ClCompile Include="..\Common\RunAsHelper.cpp" />
     <ClCompile Include="CDlgIPF.cpp" />
     <ClCompile Include="CmdLineParse.cpp" />
     <ClCompile Include="MiFastEngineTray.cpp" />
     <ClCompile Include="MiInterfaceHelper.cpp" />
+    <ClCompile Include="Worker_CheckHang.cpp" />
+    <ClCompile Include="Util_Popup.cpp" />
     <ClCompile Include="Util_Token.cpp" />
     <ClCompile Include="Util_UI.cpp" />
     <ClCompile Include="Util_WMI.cpp" />

@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:MiFastEngineToast"
         mc:Ignorable="d"
-        Title="MainWindow"  Height="500" Width="1500"
+        Title="MiFastEngineToast"  Height="500" Width="1500"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Topmost="True" ShowInTaskbar="False" Loaded="Window_Loaded">
     <StackPanel x:Name="ToastStackPanel" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="5"/>

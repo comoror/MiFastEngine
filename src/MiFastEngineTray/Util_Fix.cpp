@@ -111,6 +111,15 @@ DWORD Fix_FreeMemory()
     }
 }
 
+DWORD Fix_ExplorerHang()
+{
+    //ListInfoAdd("Common", "正在重启资源管理器...", "信息");
+    // Restart explorer.exe
+    system("taskkill /f /im explorer.exe");
+    system("start explorer.exe");
+    return 0;
+}
+
 DWORD Util_Fix::Fix(int dwEventID)
 {
     switch (dwEventID)
@@ -140,6 +149,10 @@ DWORD Util_Fix::Fix(int dwEventID)
         LOG_INFO("Fixing memory high usage...");
         return Fix_FreeMemory();
         break;
+    case 6: //MFE_warning::explorer_hang:
+        //fix explorer hang
+        LOG_INFO("Fixing explorer hang...");
+        return Fix_ExplorerHang();
     default:
         LOG_ERROR("Error: Unknown event ID.");
         break;

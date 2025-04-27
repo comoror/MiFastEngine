@@ -30,4 +30,5 @@ enum class MFE_warning : int
     cpu_low_freqence,
     zombie_handle,
     memory_high_usage,
+    explorer_hang,
 };

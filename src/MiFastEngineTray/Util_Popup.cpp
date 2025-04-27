@@ -1,0 +1,79 @@
+#include "framework.h"
+#include <Common.h>
+#include <RunAsHelper.h>
+#include "Util_Popup.h"
+#include <UserEnv.h>
+#include <Shlwapi.h>
+#include "Util_Fix.h"
+
+static bool bRunning = false;
+
+bool Util_Popup::PopupWindow()
+{
+    if (bRunning)
+    {
+        return false;
+    }
+
+    bRunning = true;
+	HANDLE hProcess = NULL;
+	HANDLE hToken = NULL;
+
+	TCHAR cmdLine[1024] = { 0 };
+
+	TCHAR szPath[MAX_PATH] = { 0 };
+	GetModuleFileName(NULL, szPath, MAX_PATH);
+	PathRemoveFileSpec(szPath);
+	PathCombine(cmdLine, szPath, _T("MiFastEngineToast.exe"));
+
+	DWORD msgID = (DWORD)MFE_warning::explorer_hang;
+
+	TCHAR szType[16] = { 0 };
+	_itot_s(msgID, szType, 10);
+
+	_tcscat_s(cmdLine, _T(" "));
+	_tcscat_s(cmdLine, szType);
+	_tcscat_s(cmdLine, _T(" \""));
+	//_tcscat_s(cmdLine, strTile.c_str());
+	//_tcscat_s(cmdLine, _T(" "));
+	_tcscat_s(cmdLine, _T("检测到文件资源管理器发生卡顿，是否重启？"));
+	_tcscat_s(cmdLine, _T("\""));
+
+	if ((hToken = RunAsHelper::GetTokenFromCurrentProcess()) != NULL)
+	{
+		hProcess = RunAsHelper::RunExeAsToken(hToken, NULL, cmdLine);
+
+		int iExitCode = 0;
+		WaitForSingleObject(hProcess, INFINITE);
+		GetExitCodeProcess(hProcess, (LPDWORD)&iExitCode);
+
+		LOG_INFO("Toast Exit: %d", iExitCode);
+
+		if (iExitCode == 1)
+		{
+			Util_Fix::Fix(msgID);
+		}
+
+		CloseHandle(hToken);
+		return true;
+	}
+	else
+	{
+        LOG_ERROR("GetElevatedTokenFromSystem failed");
+        return false;
+	}
+}
+
+void Util_Popup::CloseWindow() {
+	if (!bRunning) {
+		return;
+	}
+
+	HWND hwnd = FindWindow(NULL, L"MiFastEngineToast");
+	if (hwnd != NULL) {
+		DWORD dwProcessId = 0;
+		GetWindowThreadProcessId(hwnd, &dwProcessId);
+		LOG_INFO("Close HangCheck Window!");
+		PostMessage(hwnd, WM_CLOSE, 0, 0);
+	}
+}

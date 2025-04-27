@@ -131,10 +131,10 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\Common\Log.cpp" />
+    <ClCompile Include="..\Common\RunAsHelper.cpp" />
     <ClCompile Include="MiFastEngineService.cpp" />
     <ClCompile Include="OnServiceEvent.cpp" />
     <ClCompile Include="ProcessHelper.cpp" />
-    <ClCompile Include="RunAsHelper.cpp" />
     <ClCompile Include="Worker_Fix.cpp" />
     <ClCompile Include="Worker_IPC.cpp" />
     <ClCompile Include="Worker_IPF.cpp" />
@@ -149,9 +149,9 @@
   <ItemGroup>
     <ClInclude Include="..\Common\Common.h" />
     <ClInclude Include="..\Common\Log.h" />
+    <ClInclude Include="..\Common\RunAsHelper.h" />
     <ClInclude Include="OnServiceEvent.h" />
     <ClInclude Include="ProcessHelper.h" />
-    <ClInclude Include="RunAsHelper.h" />
     <ClInclude Include="Worker_Fix.h" />
     <ClInclude Include="Worker_IPC.h" />
     <ClInclude Include="Worker_IPF.h" />

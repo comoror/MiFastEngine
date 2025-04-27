@@ -19,6 +19,9 @@
     <Filter Include="Worker">
       <UniqueIdentifier>{bf2bed86-116d-4b23-b27d-9805e6edf3be}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Helper">
+      <UniqueIdentifier>{2e15e8cb-4f6a-4bfd-b55d-790f11c0951a}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="framework.h">
@@ -69,6 +72,15 @@
     <ClInclude Include="Util_Token.h">
       <Filter>Utils</Filter>
     </ClInclude>
+    <ClInclude Include="..\Common\RunAsHelper.h">
+      <Filter>Helper</Filter>
+    </ClInclude>
+    <ClInclude Include="Util_Popup.h">
+      <Filter>Utils</Filter>
+    </ClInclude>
+    <ClInclude Include="Worker_CheckHang.h">
+      <Filter>Worker</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="MiFastEngineTray.cpp">
@@ -106,6 +118,15 @@
     </ClCompile>
     <ClCompile Include="Util_Token.cpp">
       <Filter>Utils</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Common\RunAsHelper.cpp">
+      <Filter>Helper</Filter>
+    </ClCompile>
+    <ClCompile Include="Util_Popup.cpp">
+      <Filter>Utils</Filter>
+    </ClCompile>
+    <ClCompile Include="Worker_CheckHang.cpp">
+      <Filter>Worker</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
