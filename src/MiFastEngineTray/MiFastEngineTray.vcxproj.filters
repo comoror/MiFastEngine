@@ -60,9 +60,6 @@
     <ClInclude Include="CDlgIPF.h">
       <Filter>头文件</Filter>
     </ClInclude>
-    <ClInclude Include="MiInterfaceHelper.h">
-      <Filter>Utils</Filter>
-    </ClInclude>
     <ClInclude Include="Util_WMI.h">
       <Filter>Utils</Filter>
     </ClInclude>
@@ -83,6 +80,9 @@
     </ClInclude>
     <ClInclude Include="CDlgUIDelay.h">
       <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="MiInterfaceHelper.h">
+      <Filter>Helper</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -110,9 +110,6 @@
     <ClCompile Include="CDlgIPF.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
-    <ClCompile Include="MiInterfaceHelper.cpp">
-      <Filter>Utils</Filter>
-    </ClCompile>
     <ClCompile Include="Util_WMI.cpp">
       <Filter>Utils</Filter>
     </ClCompile>
@@ -133,6 +130,9 @@
     </ClCompile>
     <ClCompile Include="CDlgUIDelay.cpp">
       <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="MiInterfaceHelper.cpp">
+      <Filter>Helper</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

@@ -532,8 +532,10 @@ class DecoderContext {
     }
 
     void PrintFileTime(FILETIME const& ft) {
+        FILETIME ftLocal = {};
         SYSTEMTIME st = {};
-        FileTimeToSystemTime(&ft, &st);
+        FileTimeToLocalFileTime(&ft, &ftLocal);
+        FileTimeToSystemTime(&ftLocal, &st);
 
         char buf[64] = { 0 };
         sprintf_s(buf, "%04u-%02u-%02u %02u:%02u:%02u.%03u",

@@ -84,11 +84,22 @@ static VOID ListInfoAdd(const char* strCsvData)
     if (columns[3] == "WaitCursor") {
         delayTimeMs = std::stoi(columns[4]);
         strData += "DisplayTimeMs: " + columns[4];
+
+        if (delayTimeMs > 5000) {
+            ShowUIDelayData(columns[8], columns[3], strData);
+        }
     }
     else if (columns[3] == "InputProcessDelay" || columns[3] == "ImmersiveInputProcessDelay") {
         TimeSinceInputRemoveMs = std::stoi(columns[6]);
         TimeSinceOldestInputMs = std::stoi(columns[7]);
         strData += "TimeSinceInputRemoveMs: " + columns[6] + ", TimeSinceOldestInputMs: " + columns[7];
+
+        if (TimeSinceInputRemoveMs > 5000 ||
+            TimeSinceOldestInputMs > 5000) {
+            // Show warning message
+
+            ShowUIDelayData(columns[8], columns[3], strData);
+        }
     }
     else if (columns[3] == "MessageCheckDelay" || columns[3] == "ImmersiveMessageCheckDelay") {
         delayTimeMs = std::stoi(columns[4]);
@@ -96,14 +107,10 @@ static VOID ListInfoAdd(const char* strCsvData)
         TimeSinceOldestInputMs = std::stoi(columns[7]);
         strData += "DelayTimeMs: " + columns[4] + ", TimeSinceInputRemoveMs: " + 
             columns[6] + ", TimeSinceOldestInputMs: " + columns[7];
-    }
 
-    if (delayTimeMs > 5000 ||
-        TimeSinceInputRemoveMs > 5000 ||
-        TimeSinceOldestInputMs > 5000) {
-        // Show warning message
-
-        ShowUIDelayData(columns[8], columns[3], strData);
+        if (delayTimeMs > 5000) {
+            ShowUIDelayData(columns[8], columns[3], strData);
+        }
     }
 
     // Insert into list view
