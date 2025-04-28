@@ -2,7 +2,7 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "MiFastEngine"
-#define MyAppVersion "0.0.3"
+#define MyAppVersion "0.0.4"
 #define MyAppPublisher "XIAOMI"
 #define MyAppExeName "MiFastEngineTray.exe"
 
@@ -66,3 +66,14 @@ Filename: {sys}\sc.exe; Parameters: "stop MiFastEngineSvc" ; Flags: runhidden
 Filename: {sys}\sc.exe; Parameters: "delete MiFastEngineSvc" ; Flags: runhidden
 Filename: "{sys}\reg.exe"; Parameters: "delete ""HKLM\SOFTWARE\MI\MiFastEngine"" /f"; Flags: runhidden
 Filename: "{sys}\cmd.exe"; Parameters: "/c if exist ""C:\ProgramData\MiFastEngine"" rmdir /s /q ""C:\ProgramData\MiFastEngine"""; Flags: runhidden
+
+[Code]
+var ResultCode: Integer;
+function InitializeSetup(): Boolean;
+begin
+  // Stop and delete service before copying files
+  Exec(ExpandConstant('{sys}\sc.exe'), 'stop MiFastEngineSvc', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec(ExpandConstant('{sys}\sc.exe'), 'delete MiFastEngineSvc', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Result := True;
+end;
+
