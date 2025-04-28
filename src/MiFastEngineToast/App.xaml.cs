@@ -58,7 +58,14 @@ namespace MiFastEngineToast
                     }
                     else
                     {
-                        mainWindow.ShowToast2(message, 5);
+                        if (eventID == 6)  //explorer_hang
+                        {
+                            mainWindow.ShowToast2(message, 100);
+                        }
+                        else
+                        {
+                            mainWindow.ShowToast2(message, 5);
+                        }
                     }
                 }
             }
