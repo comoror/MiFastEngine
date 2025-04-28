@@ -5,6 +5,7 @@
 #include <UserEnv.h>
 #include <Shlwapi.h>
 #include "Util_Fix.h"
+#include "MiFastEngineTray.h"
 
 static bool bRunning = false;
 
@@ -39,6 +40,8 @@ bool Util_Popup::PopupWindow()
 	_tcscat_s(cmdLine, _T("检测到文件资源管理器发生卡顿，是否重启？"));
 	_tcscat_s(cmdLine, _T("\""));
 
+	ListInfoAdd("Toast", "检测到文件资源管理器发生卡顿，是否重启？", "警告");
+
 	if ((hToken = RunAsHelper::GetTokenFromCurrentProcess()) != NULL)
 	{
 		hProcess = RunAsHelper::RunExeAsToken(hToken, NULL, cmdLine);
@@ -62,6 +65,8 @@ bool Util_Popup::PopupWindow()
         LOG_ERROR("GetElevatedTokenFromSystem failed");
         return false;
 	}
+
+    bRunning = false;
 }
 
 void Util_Popup::CloseWindow() {
