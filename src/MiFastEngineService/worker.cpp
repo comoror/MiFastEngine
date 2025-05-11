@@ -11,6 +11,7 @@
 #include "Worker_Zombie.h"
 #include "Worker_Tray.h"
 #include "Worker_PowerScheme.h"
+#include "Worker_PerfCounter.h"
 #include "RunAsHelper.h"
 #include <Shlwapi.h>
 
@@ -44,6 +45,7 @@ void worker_start()
     Worker_Update::start();
     Worker_Zombie::start();
     Worker_PowerScheme::start();
+    Worker_PerfCounter::start();
 
     DWORD dwCurrentSessionID = WTSGetActiveConsoleSessionId();
     Worker_Tray::start(dwCurrentSessionID);
@@ -59,6 +61,7 @@ void worker_stop()
     Worker_Update::stop();
     Worker_Zombie::stop();
     Worker_PowerScheme::stop();
+    Worker_PerfCounter::stop();
 
     Worker_IPC::StopServer();
 

@@ -32,4 +32,5 @@ enum class MFE_warning : int
     memory_high_usage,
     explorer_hang,
     power_scheme,
+    cpu_high_usage,
 };
