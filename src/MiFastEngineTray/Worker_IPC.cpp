@@ -1,3 +1,4 @@
+#include "framework.h"
 #include "Worker_IPC.h"
 #include <Log.h>
 #include <Common.h>
@@ -11,7 +12,7 @@ static CNamedPipeClient* pPipeClient = NULL;
 
 static std::thread t;
 
-extern VOID ListInfoAdd(const char* event, const char* desc, const char* type);
+extern VOID ListLog(const char* event, const char* desc, int type);
 //extern VOID LogOut(const TCHAR* fmt, ...);
 
 VOID OnConnect()
@@ -20,7 +21,7 @@ VOID OnConnect()
 	LOG_INFO("Connected to the pipe server");
 
     //LogOut(_T("Connected to the pipe server"));
-    ListInfoAdd("COMMON", "Connect to service success.", "信息");
+    ListLog("COMMON", "Connect to service success.", REC_TYPE_INFO);
 }
 
 VOID OnDisconnect()
@@ -29,7 +30,7 @@ VOID OnDisconnect()
 	LOG_INFO("Disconnected from the pipe server");
 
     //LogOut(_T("Disconnected from the pipe server"));
-    ListInfoAdd("COMMON", "Disconnect from service.", "信息");
+    ListLog("COMMON", "Disconnect from service.", REC_TYPE_INFO);
 }
 
 VOID OnMessage(MemBuffer* InBuf)
@@ -45,19 +46,19 @@ VOID OnMessage(MemBuffer* InBuf)
     {
         LOG_INFO("Common: %s", ipcData->Data);
         //LogOut(_T("Common: %hs"), ipcData->Data);
-        ListInfoAdd("Common", strData.c_str(), "信息");
+        ListLog("Common", strData.c_str(), REC_TYPE_INFO);
     }
     else if (ipcData->header.dataType == IPC_DATA_TYPE::Toast)
     {
         LOG_INFO("Toast: %s", ipcData->Data);
         //LogOut(_T("Toast: %hs"), ipcData->Data);
-        ListInfoAdd("Toast", strData.c_str(), "警告");
+        ListLog("Toast", strData.c_str(), REC_TYPE_WARNING);
     }
     else if (ipcData->header.dataType == IPC_DATA_TYPE::UI_DELAY)
     {
         LOG_INFO("UI_DELAY: %s", ipcData->Data);
         //LogOut(_T("UI_DELAY: %hs"), ipcData->Data);
-        //ListInfoAdd("UI_DELAY", strData.c_str(), "警告");
+        //ListLog("UI_DELAY", strData.c_str(), REC_TYPE_INFO);
         CDlgUIDelay::AddData(ipcData->Data);
     }
     else if (ipcData->header.dataType == IPC_DATA_TYPE::IPF_DATA)
@@ -79,7 +80,7 @@ static int threadConnect()
         LOG_ERROR("Failed to connect to the pipe server, error code: %d", dwErr);
         //LogOut(_T("Failed to connect to the pipe server, error code: %d", dwErr));
 
-        ListInfoAdd("COMMON", "Connect to service failed.", "错误");
+        ListLog("COMMON", "Connect to service failed.", REC_TYPE_ERROR);
     }
     else
     {
@@ -110,7 +111,7 @@ static int threadConnect()
                 if (dwErr != 0)
                 {
                     LOG_ERROR("Failed to connect to the pipe server, error code: %d", dwErr);
-                    ListInfoAdd("COMMON", "Connect to service failed.", "错误");
+                    ListLog("COMMON", "Connect to service failed.", REC_TYPE_ERROR);
                 }
                 else
                 {

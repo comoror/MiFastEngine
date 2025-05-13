@@ -136,7 +136,10 @@
     <ClInclude Include="..\Common\Common.h" />
     <ClInclude Include="..\Common\Log.h" />
     <ClInclude Include="..\Common\RunAsHelper.h" />
+    <ClInclude Include="CDlgDll.h" />
+    <ClInclude Include="CDlgHandle.h" />
     <ClInclude Include="CDlgIPF.h" />
+    <ClInclude Include="CDlgProcess.h" />
     <ClInclude Include="CDlgUIDelay.h" />
     <ClInclude Include="CmdLineParse.h" />
     <ClInclude Include="framework.h" />
@@ -157,7 +160,10 @@
   <ItemGroup>
     <ClCompile Include="..\Common\Log.cpp" />
     <ClCompile Include="..\Common\RunAsHelper.cpp" />
+    <ClCompile Include="CDlgDll.cpp" />
+    <ClCompile Include="CDlgHandle.cpp" />
     <ClCompile Include="CDlgIPF.cpp" />
+    <ClCompile Include="CDlgProcess.cpp" />
     <ClCompile Include="CDlgUIDelay.cpp" />
     <ClCompile Include="CmdLineParse.cpp" />
     <ClCompile Include="MiFastEngineTray.cpp" />

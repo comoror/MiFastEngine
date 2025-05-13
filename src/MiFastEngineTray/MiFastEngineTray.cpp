@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include "CDlgIPF.h"
 #include "CDlgUIDelay.h"
+#include "CDlgProcess.h"
 #include "MiInterfaceHelper.h"
 #include <string>
 #include "Worker_PerfCounter.h"
@@ -31,6 +32,7 @@ HWND statusbar;
 HWND listview1;
 
 std::mutex g_lstMtx;
+bool g_bShowTray = false;
 
 //HWND    hEdit;
 HWND    g_hDlg;
@@ -58,23 +60,54 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
     UNREFERENCED_PARAMETER(hPrevInstance);
     UNREFERENCED_PARAMETER(lpCmdLine);
 
-    //parse cmdline "fix eventID"
+    log_init("MiFastEngineTray", "C:\\ProgramData\\MiFastEngine\\Log\\tray.log", LEVEL_TRACE);
+
     TCHAR szCmdLine[MAX_PATH] = { 0 };
     _tcscpy_s(szCmdLine, lpCmdLine);
     if (_tcslen(szCmdLine) > 0)
     {
-        log_init("MiFastEngineTray", "C:\\ProgramData\\MiFastEngine\\Log\\tray.log", LEVEL_TRACE);
+        // 解析命令行参数，分割参数
+        TCHAR* next_token = NULL;
+        TCHAR* token = NULL;
 
-        // 提升SE_PROF_SINGLE_PROCESS_NAME特权
-        if (Util_Token::EnablePrivilege(SE_PROF_SINGLE_PROCESS_NAME, TRUE))
+        token = _tcstok_s(lpCmdLine, L" ", &next_token);
+        if (_tcsicmp(token, _T("fix")) == 0)     //parse cmdline "fix eventID"
         {
-            LOG_INFO("EnablePrivilege success!");
+            TCHAR* eventID = _tcstok_s(NULL, L" ", &next_token);
+            // 处理 eventID
+            if (eventID != NULL)
+            {
+                // 提升SE_PROF_SINGLE_PROCESS_NAME特权
+                if (Util_Token::EnablePrivilege(SE_PROF_SINGLE_PROCESS_NAME, TRUE))
+                {
+                    LOG_INFO("EnablePrivilege success!");
+                }
+                else
+                {
+                    LOG_ERROR("EnablePrivilege failed!");
+                }
+
+                // 转换成整数
+                int iEventID = _tcstol(eventID, NULL, 10);
+                LOG_INFO("Fixing event ID: %d", iEventID);
+
+                return Util_Fix::Fix(iEventID);
+            }
+            else
+            {
+                LOG_ERROR("Error: No event ID provided.");
+                return -2; // 错误：没有提供 eventID
+            }
+        }
+        else if (_tcsicmp(token, _T("showtray")) == 0)
+        {
+            g_bShowTray = true;
         }
         else
         {
-            LOG_ERROR("EnablePrivilege failed!");
+            LOG_ERROR("Error: Unknown command.");
+            return -1; // 错误：未知命令
         }
-        return CmdLine::Parse(szCmdLine);
     }
 
     // 初始化全局字符串
@@ -103,7 +136,6 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 
     // TODO: 在此处放置代码。
     SetProcessDPIAware();
-    log_init("MiFastEngineTray", "C:\\ProgramData\\MiFastEngine\\Log\\tray.log", LEVEL_TRACE);
 
     LOG_INFO("-------------[MiFastEngineTray]-------------");
     MiInterfaceHelper::Init();
@@ -240,11 +272,11 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
             switch (wmId)
             {
             case IDC_BUTTON_FIX_PL1:
-                ListInfoAdd("Common", "正在重置PL1...", "信息");
+                ListLog("Common", "正在重置PL1...", REC_TYPE_INFO);
                 Util_Fix::FixEx((int)MFE_warning::cpu_low_pl1);
                 break;
             case IDC_BUTTON_FIX_MEM:
-                ListInfoAdd("Common", "释放内存中...", "信息");
+                ListLog("Common", "释放内存中...", REC_TYPE_INFO);
                 Util_Fix::FixEx((int)MFE_warning::memory_high_usage);
                 break;
             case IDC_BUTTON_SHOW_IPF:
@@ -255,6 +287,9 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                 break;
             case ID_CHECK_HANDLE:
                 Worker_CheckHandle::Check();
+                break;
+            case ID_SHOW_PROC:
+                CDlgProcess::ShowDlg(SW_SHOW);
                 break;
             case IDM_ABOUT:
                 DialogBox(hInst, MAKEINTRESOURCE(IDD_ABOUTBOX), hWnd, About);
@@ -310,8 +345,10 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                     TCHAR szText[MAX_PATH] = { 0 };
 
                     ListView_GetItemText(lpNMCustomDraw->nmcd.hdr.hwndFrom, lpNMCustomDraw->nmcd.dwItemSpec,
-                        4, szText, MAX_PATH);
-                    if (_tcsicmp(szText, _T("错误")) == 0)
+                        0, szText, MAX_PATH);
+
+                    int type = _ttoi(szText);
+                    if (type == REC_TYPE_ERROR)
                     {
                         //   This is the prepaint stage for an item. Here's where we set the   
                         //   item's text color. Our return value will tell Windows to draw the   
@@ -322,7 +359,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
                         //   Tell Windows to paint the control itself.   
                         return CDRF_DODEFAULT;
                     }
-                    else if (_tcsicmp(szText, _T("警告")) == 0)
+                    else if (type == REC_TYPE_WARNING)
                     {
                         //yellow text on blue background
                         lpNMCustomDraw->clrText = RGB(0, 0, 255);
@@ -408,9 +445,12 @@ VOID ListInfoInit()
     //创建列
     list1.mask = LVCF_FMT | LVCF_WIDTH | LVCF_TEXT;//掩码
     list1.fmt = LVCFMT_LEFT;//左对齐
-    list1.cx = 150;//列宽
-    list1.pszText = TEXT("序号");
+    list1.cx = 0;//列宽
+    list1.pszText = TEXT("隐藏");
     SendMessage(listview1, LVM_INSERTCOLUMN, col++, (LPARAM)&list1);//创建列
+    list1.pszText = TEXT("序号");
+    list1.cx = 150;
+    SendMessage(listview1, LVM_INSERTCOLUMN, col++, (LPARAM)&list1);
     list1.pszText = TEXT("时间");
     list1.cx = 300;
     SendMessage(listview1, LVM_INSERTCOLUMN, col++, (LPARAM)&list1);
@@ -425,7 +465,7 @@ VOID ListInfoInit()
     SendMessage(listview1, LVM_INSERTCOLUMN, col++, (LPARAM)&list1);
 }
 
-VOID ListInfoAdd(const char* event, const char* desc, const char* type)
+VOID ListLog(const char* event, const char* desc, int type)
 {
     std::lock_guard<std::mutex> lock(g_lstMtx);
     if (g_listIndex >= 1000)
@@ -441,28 +481,48 @@ VOID ListInfoAdd(const char* event, const char* desc, const char* type)
     GetLocalTime(&st);
     sprintf_s(szTime, "%02d:%02d:%02d.%03d", st.wHour, st.wMinute, st.wSecond, st.wMilliseconds);
 
+    CHAR szType[10] = { 0 };
+    _itoa_s(type, szType, 10);
 
     LVITEMA item;
     item.mask = LVIF_TEXT;
     item.iItem = g_listIndex++;
     item.iSubItem = 0;
-    item.pszText = (LPSTR)szIndex;
+    item.pszText = (LPSTR)szType;
     SendMessage(listview1, LVM_INSERTITEMA, 0, (LPARAM)&item);
 
     item.iSubItem = 1;
-    item.pszText = (LPSTR)szTime;
+    item.pszText = (LPSTR)szIndex;
     SendMessage(listview1, LVM_SETITEMA, 0, (LPARAM)&item);
 
     item.iSubItem = 2;
-    item.pszText = (LPSTR)event;
+    item.pszText = (LPSTR)szTime;
     SendMessage(listview1, LVM_SETITEMA, 0, (LPARAM)&item);
 
     item.iSubItem = 3;
-    item.pszText = (LPSTR)desc;
+    item.pszText = (LPSTR)event;
     SendMessage(listview1, LVM_SETITEMA, 0, (LPARAM)&item);
 
     item.iSubItem = 4;
-    item.pszText = (LPSTR)type;
+    item.pszText = (LPSTR)desc;
+    SendMessage(listview1, LVM_SETITEMA, 0, (LPARAM)&item);
+
+    item.iSubItem = 5;
+    switch (type)
+    {
+    case REC_TYPE_INFO:
+        item.pszText = "信息";
+        break;
+    case REC_TYPE_WARNING:
+        item.pszText = "警告";
+        break;
+    case REC_TYPE_ERROR:
+        item.pszText = "错误";
+        break;
+    default:
+        item.pszText = "未知";
+        break;
+    }
     SendMessage(listview1, LVM_SETITEMA, 0, (LPARAM)&item);
 
     // Auto-scroll to the last item
@@ -602,25 +662,29 @@ VOID OnCreate(HWND hWnd)
 
     CDlgIPF::Init(hInst, hWnd);
     CDlgUIDelay::Init(hInst, hWnd);
+    CDlgProcess::Init(hInst, hWnd);
 
     ListInfoInit();
 
-    ////add notify icon
-    //NOTIFYICONDATA nid;
-    //nid.cbSize = sizeof(NOTIFYICONDATA);
-    //nid.hWnd = hWnd;
-    //nid.uID = 1;
-    //nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
-    //nid.uCallbackMessage = WM_NOTIFYICON;
-    //nid.hIcon = LoadIcon(hInst, MAKEINTRESOURCE(IDI_MIFASTENGINETRAY));
-    //wcscpy_s(nid.szTip, L"双击显示主界面");
-    //Shell_NotifyIcon(NIM_ADD, &nid);
+    if (g_bShowTray)
+    {
+        //add notify icon
+        NOTIFYICONDATA nid;
+        nid.cbSize = sizeof(NOTIFYICONDATA);
+        nid.hWnd = hWnd;
+        nid.uID = 1;
+        nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
+        nid.uCallbackMessage = WM_NOTIFYICON;
+        nid.hIcon = LoadIcon(hInst, MAKEINTRESOURCE(IDI_MIFASTENGINETRAY));
+        wcscpy_s(nid.szTip, L"双击显示主界面");
+        Shell_NotifyIcon(NIM_ADD, &nid);
 
-    //HMENU hMenu = LoadMenuA(GetModuleHandle(NULL), MAKEINTRESOURCEA(IDR_MENU1));
-    //if (hMenu)
-    //{
-    //    g_hMenu = GetSubMenu(hMenu, 0);
-    //}
+        HMENU hMenu = LoadMenuA(GetModuleHandle(NULL), MAKEINTRESOURCEA(IDR_MENU1));
+        if (hMenu)
+        {
+            g_hMenu = GetSubMenu(hMenu, 0);
+        }
+    }
 
     g_hNotifyEvent20 = MiInterfaceHelper::RegisterEVENT20(Event20Handler);
     Worker_IPC::StartClient();
@@ -636,11 +700,17 @@ VOID OnDestroy(HWND hWnd)
 {
     LOG_INFO("OnDestroy");
 
-    //NOTIFYICONDATA nid;
-    //nid.cbSize = sizeof(NOTIFYICONDATA);
-    //nid.hWnd = hWnd;
-    //nid.uID = 1;
-    //Shell_NotifyIcon(NIM_DELETE, &nid);
+    if (g_bShowTray)
+    {
+        NOTIFYICONDATA nid;
+        nid.cbSize = sizeof(NOTIFYICONDATA);
+        nid.hWnd = hWnd;
+        nid.uID = 1;
+        Shell_NotifyIcon(NIM_DELETE, &nid);
+
+        DestroyMenu(g_hMenu);
+    }
+
     Worker_CheckHang::stop();
     Worker_PerfCounter::stop();
     Worker_IPC::StopClient();
@@ -682,7 +752,7 @@ VOID ShowUIDelayData(std::string process, std::string type, std::string strData)
     SetDlgItemTextA(g_hDlg, IDC_STATIC_PROC, procName.c_str());
     SetDlgItemTextA(g_hDlg, IDC_STATIC_DELAY_TYPE, type.c_str());
 
-    ListInfoAdd("UI_DELAY", strInfo.c_str(), "警告");
+    ListLog("UI_DELAY", strInfo.c_str(), REC_TYPE_WARNING);
 }
 
 VOID ShowCpuData(double cpuUtility, double cpuUsage)

@@ -45,6 +45,9 @@
     <ClInclude Include="Util_String.h">
       <Filter>Utils</Filter>
     </ClInclude>
+    <ClInclude Include="Util_File.h">
+      <Filter>Utils</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="xsdk.cpp">
@@ -63,6 +66,9 @@
       <Filter>IPC</Filter>
     </ClCompile>
     <ClCompile Include="Util_String.cpp">
+      <Filter>Utils</Filter>
+    </ClCompile>
+    <ClCompile Include="Util_File.cpp">
       <Filter>Utils</Filter>
     </ClCompile>
   </ItemGroup>

@@ -40,7 +40,7 @@ bool Util_Popup::PopupWindow()
 	_tcscat_s(cmdLine, _T("检测到文件资源管理器发生卡顿，是否重启？"));
 	_tcscat_s(cmdLine, _T("\""));
 
-	ListInfoAdd("Toast", "检测到文件资源管理器发生卡顿，是否重启？", "警告");
+	ListLog("Toast", "检测到文件资源管理器发生卡顿，是否重启？", REC_TYPE_WARNING);
 
 	if ((hToken = RunAsHelper::GetTokenFromCurrentProcess()) != NULL)
 	{

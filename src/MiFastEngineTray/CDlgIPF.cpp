@@ -10,6 +10,7 @@ static HWND listIPF = NULL;
 static int g_listIndex = 0;
 
 extern VOID ShowIPFData(int PL1, int PL2, int power, float temprature, int tdp);
+extern VOID CenterDlg(HWND hDlg, int width, int height);
 
 static VOID ListInfoInit()
 {
@@ -144,24 +145,6 @@ static INT_PTR CALLBACK IpfDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARA
 VOID CDlgIPF::Init(HINSTANCE hInst,HWND hWnd)
 {    
     hDlgIpf = CreateDialogParam(hInst, MAKEINTRESOURCE(IDD_DIALOG_IPF), hWnd, IpfDlgProc, NULL);
-    RECT rc;
-    GetWindowRect(hDlgIpf, &rc);
-    int width = 800;
-    int height = 400;
-    
-    // Get DPI scaled screen dimensions
-    HDC hdc = GetDC(NULL);
-    int dpiX = GetDeviceCaps(hdc, LOGPIXELSX);
-    int dpiY = GetDeviceCaps(hdc, LOGPIXELSY);
-    ReleaseDC(NULL, hdc);
-    
-    // Scale window size and position
-    width = MulDiv(width, dpiX, 96);
-    height = MulDiv(height, dpiY, 96);
-    int x = (GetSystemMetricsForDpi(SM_CXSCREEN, dpiX) - width) / 2;
-    int y = (GetSystemMetricsForDpi(SM_CYSCREEN, dpiY) - height) / 2;
-    
-    MoveWindow(hDlgIpf, x, y, width, height, TRUE);
 
     ShowWindow(hDlgIpf, SW_HIDE);
     UpdateWindow(hDlgIpf);
@@ -171,6 +154,8 @@ VOID CDlgIPF::ShowDlg(int nCmdShow)
 {
     if (hDlgIpf)
     {
+        CenterDlg(hDlgIpf, 800, 600);
+
         ShowWindow(hDlgIpf, nCmdShow);
         UpdateWindow(hDlgIpf);
     }

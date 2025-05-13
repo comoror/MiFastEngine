@@ -144,6 +144,7 @@
     <ClInclude Include="CNamedPipeServer.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="pch.h" />
+    <ClInclude Include="Util_File.h" />
     <ClInclude Include="Util_String.h" />
     <ClInclude Include="Util_Svc.h" />
     <ClInclude Include="xsdk.h" />
@@ -157,6 +158,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="Util_File.cpp" />
     <ClCompile Include="Util_String.cpp" />
     <ClCompile Include="Util_Svc.cpp" />
     <ClCompile Include="xsdk.cpp" />

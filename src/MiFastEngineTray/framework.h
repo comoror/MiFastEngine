@@ -15,3 +15,16 @@
 #include <tchar.h>
 
 #include "Log.h"
+
+#include <shlobj.h>
+#include <shellapi.h>
+#pragma comment(lib, "shell32.lib")
+
+#include <shlwapi.h>
+#pragma comment(lib, "Shlwapi.lib")
+
+#define REC_TYPE_INFO       1
+#define REC_TYPE_WARNING    2
+#define REC_TYPE_ERROR      3
+
+VOID ListLog(const char* event, const char* desc, int type);
