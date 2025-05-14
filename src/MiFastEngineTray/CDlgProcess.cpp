@@ -657,6 +657,10 @@ VOID CDlgProcess::Init(HINSTANCE hInst, HWND hWnd)
 {
     hDlgProcess = CreateDialogParam(hInst, MAKEINTRESOURCE(IDD_DIALOG_PROC), hWnd, processDlgProc, NULL);
 
+    HICON hIcon = LoadIcon(hInst, MAKEINTRESOURCE(IDI_MIFASTENGINETRAY));
+    SendMessage(hDlgProcess, WM_SETICON, FALSE, (LPARAM)hIcon);
+
+    CenterDlg(hDlgProcess, 1200, 800);
     ShowWindow(hDlgProcess, SW_HIDE);
 
     //std::thread t = std::thread(thread_enum_processes);
@@ -677,8 +681,6 @@ VOID CDlgProcess::ShowDlg(int nCmdShow)
 {
     if (hDlgProcess)
     {
-        CenterDlg(hDlgProcess, 1200, 800);
-
         ShowWindow(hDlgProcess, nCmdShow);
         UpdateWindow(hDlgProcess);
     }

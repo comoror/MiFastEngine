@@ -9,6 +9,7 @@ static HWND hDlgIpf = NULL;
 static HWND listIPF = NULL;
 static int g_listIndex = 0;
 
+extern HINSTANCE hInst;
 extern VOID ShowIPFData(int PL1, int PL2, int power, float temprature, int tdp);
 extern VOID CenterDlg(HWND hDlg, int width, int height);
 
@@ -146,6 +147,11 @@ VOID CDlgIPF::Init(HINSTANCE hInst,HWND hWnd)
 {    
     hDlgIpf = CreateDialogParam(hInst, MAKEINTRESOURCE(IDD_DIALOG_IPF), hWnd, IpfDlgProc, NULL);
 
+    HICON hIcon = LoadIcon(hInst, MAKEINTRESOURCE(IDI_MIFASTENGINETRAY));
+    SendMessage(hDlgIpf, WM_SETICON, FALSE, (LPARAM)hIcon);
+
+    CenterDlg(hDlgIpf, 800, 600);
+
     ShowWindow(hDlgIpf, SW_HIDE);
     UpdateWindow(hDlgIpf);
 }
@@ -154,8 +160,6 @@ VOID CDlgIPF::ShowDlg(int nCmdShow)
 {
     if (hDlgIpf)
     {
-        CenterDlg(hDlgIpf, 800, 600);
-
         ShowWindow(hDlgIpf, nCmdShow);
         UpdateWindow(hDlgIpf);
     }

@@ -14,6 +14,9 @@ static HWND hList = NULL;
 
 static VOID InitDlg(HWND hDlg, DWORD dwPid)
 {
+    HICON hIcon = LoadIcon(hInst, MAKEINTRESOURCE(IDI_MIFASTENGINETRAY));
+    SendMessage(hDlg, WM_SETICON, FALSE, (LPARAM)hIcon);
+
     CenterDlg(hDlg, 1100, 700);
 
     hList = GetDlgItem(hDlg, IDC_LIST1);

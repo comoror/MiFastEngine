@@ -28,9 +28,6 @@ VOID OnDisconnect()
 {
     g_bConnected = false;
 	LOG_INFO("Disconnected from the pipe server");
-
-    //LogOut(_T("Disconnected from the pipe server"));
-    ListLog("COMMON", "Disconnect from service.", REC_TYPE_INFO);
 }
 
 VOID OnMessage(MemBuffer* InBuf)

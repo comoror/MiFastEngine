@@ -32,7 +32,7 @@ HWND statusbar;
 HWND listview1;
 
 std::mutex g_lstMtx;
-bool g_bShowTray = false;
+bool g_bShowTray = true;
 
 //HWND    hEdit;
 HWND    g_hDlg;
@@ -99,9 +99,9 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
                 return -2; // 错误：没有提供 eventID
             }
         }
-        else if (_tcsicmp(token, _T("showtray")) == 0)
+        else if (_tcsicmp(token, _T("hidetray")) == 0)
         {
-            g_bShowTray = true;
+            g_bShowTray = false;
         }
         else
         {
@@ -113,6 +113,22 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
     // 初始化全局字符串
     LoadStringW(hInstance, IDS_APP_TITLE, szTitle, MAX_LOADSTRING);
     LoadStringW(hInstance, IDC_MIFASTENGINETRAY, szWindowClass, MAX_LOADSTRING);
+
+    //判断用户是否有管理员权限
+    if (IsUserAnAdmin())
+    {
+        _tcscat_s(szTitle, _T(" (管理员)"));
+    }
+
+    // 提升SE_DEBUG_NAME特权
+    if (Util_Token::EnablePrivilege(SE_DEBUG_NAME, TRUE))
+    {
+        LOG_INFO("EnablePrivilege SE_DEBUG_NAME success!");
+    }
+    else
+    {
+        LOG_ERROR("EnablePrivilege SE_DEBUG_NAME failed!");
+    }
 
     //单实例检测
     HANDLE hMutex = CreateMutex(NULL, TRUE, L"Global\\MiFastEngineTray");

@@ -12,6 +12,7 @@ static HWND listUIDelay = NULL;
 static int g_listIndex = 0;
 
 extern VOID ShowUIDelayData(std::string process, std::string type, std::string strData);
+extern VOID CenterDlg(HWND hDlg, int width, int height);
 
 static VOID ListInfoInit()
 {
@@ -175,24 +176,11 @@ static INT_PTR CALLBACK IpfDlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARA
 VOID CDlgUIDelay::Init(HINSTANCE hInst, HWND hWnd)
 {
     hDlgUIDelay = CreateDialogParam(hInst, MAKEINTRESOURCE(IDD_DIALOG_UIDELAY), hWnd, IpfDlgProc, NULL);
-    RECT rc;
-    GetWindowRect(hDlgUIDelay, &rc);
-    int width = 1200;
-    int height = 400;
 
-    // Get DPI scaled screen dimensions
-    HDC hdc = GetDC(NULL);
-    int dpiX = GetDeviceCaps(hdc, LOGPIXELSX);
-    int dpiY = GetDeviceCaps(hdc, LOGPIXELSY);
-    ReleaseDC(NULL, hdc);
-
-    // Scale window size and position
-    width = MulDiv(width, dpiX, 96);
-    height = MulDiv(height, dpiY, 96);
-    int x = (GetSystemMetricsForDpi(SM_CXSCREEN, dpiX) - width) / 2;
-    int y = (GetSystemMetricsForDpi(SM_CYSCREEN, dpiY) - height) / 2;
-
-    MoveWindow(hDlgUIDelay, x, y, width, height, TRUE);
+    HICON hIcon = LoadIcon(hInst, MAKEINTRESOURCE(IDI_MIFASTENGINETRAY));
+    SendMessage(hDlgUIDelay, WM_SETICON, FALSE, (LPARAM)hIcon);
+    
+    CenterDlg(hDlgUIDelay, 1200, 600);
 
     ShowWindow(hDlgUIDelay, SW_HIDE);
     UpdateWindow(hDlgUIDelay);

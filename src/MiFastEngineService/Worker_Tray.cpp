@@ -68,7 +68,7 @@ int threadDaemon(DWORD dwSessionID)
 
 			TCHAR cmdLine[1024] = { 0 };
 			_tcscpy_s(cmdLine, g_tszPathApp);
-			//_tcscat_s(cmdLine, _T("\""));
+			_tcscat_s(cmdLine, _T(" hidetray"));
 
 			HANDLE hToken = NULL;
 			if ((hToken = RunAsHelper::GetElevatedTokenFromSystem(dwSessionID)) == NULL)
