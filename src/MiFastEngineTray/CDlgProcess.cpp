@@ -32,7 +32,6 @@ static bool sortFlag = false;
 //std::mutex g_mtxVec;
 std::vector<std::tuple<int, std::wstring, DWORD, std::wstring, std::wstring, std::wstring, int, int, std::wstring>> g_vecProcessList;
 std::map<DWORD, std::tuple<std::wstring, std::wstring>> g_mapRunningServices;
-VOID FillList(HWND hDlg);
 
 DWORD xEnumServices()
 {
@@ -159,7 +158,7 @@ int xEnumProcesses()
         WCHAR szDescription[MAX_PATH] = { 0 };
 
         // 获取进程句柄
-        HANDLE hProcess = OpenProcess(PROCESS_QUERY_INFORMATION, FALSE, pe32.th32ProcessID);
+        HANDLE hProcess = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pe32.th32ProcessID);
         if (hProcess != NULL)
         {
             USHORT ulImageType = 0;
@@ -203,6 +202,11 @@ int xEnumProcesses()
                 {
                     type |= PROC_MS; // Microsoft other
                 }
+            } 
+            else if (wcslen(pe32.szExeFile) > 4 &&
+                _wcsnicmp(pe32.szExeFile + (wcslen(pe32.szExeFile) - 4), L".exe", 4) != 0)
+            {
+                type |= PROC_OS; // OS system
             }
             else
             {
@@ -220,6 +224,12 @@ int xEnumProcesses()
         }
         else
         {
+            if (wcslen(pe32.szExeFile) > 4 &&
+                _wcsnicmp(pe32.szExeFile + (wcslen(pe32.szExeFile) - 4), L".exe", 4) != 0)
+            {
+                type |= PROC_OS; // OS system
+            }
+
             DWORD dwErr = GetLastError();
             if (dwErr == ERROR_ACCESS_DENIED)
             {
@@ -227,8 +237,11 @@ int xEnumProcesses()
             }
             else if (dwErr == ERROR_INVALID_PARAMETER)
             {
-                // Invalid parameter, skip this process
-                continue;
+                if (pe32.th32ProcessID != 0)
+                {
+                    // Invalid parameter, skip this process
+                    continue;
+                }
             }
         }
 
@@ -316,7 +329,7 @@ VOID InitDlg(HWND hDlg)
 
 }
 
-VOID FillList(HWND hDlg, BOOL bShowSystemProcess)
+static VOID FillList(HWND hDlg, BOOL bShowSystemProcess)
 {
     ListView_DeleteAllItems(listProcess); // Clear the list view
 
@@ -583,15 +596,15 @@ static LRESULT CALLBACK processDlgProc(HWND hDlg, UINT message, WPARAM wParam, L
                 }
                 break;
             case ID_OPEN_DLL:
-                if (PathFileExists(szExePath))
+                //if (PathFileExists(szExePath))
                 {
                     DWORD dwPid = _ttoi(szPid);
                     CDlgDll::ShowModal(hDlg, dwPid);
                 }
-                else
-                {
-                    MessageBoxW(hDlg, L"文件不存在", L"MiFastEngine", MB_OK);
-                }
+                //else
+                //{
+                //    MessageBoxW(hDlg, L"文件不存在", L"MiFastEngine", MB_OK);
+                //}
                 break;
             case ID_OPEN_HANDLE:
                 if (PathFileExists(szExePath))

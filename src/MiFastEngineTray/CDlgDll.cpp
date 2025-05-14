@@ -5,12 +5,50 @@
 #include <vector>
 #include <string>
 #include <xsdk.h>
+#include <TlHelp32.h>
 
 extern HINSTANCE hInst;                                // 当前实例
 
 extern VOID CenterDlg(HWND hDlg, int width, int height);
 
 static HWND hList = NULL;
+static std::vector<std::tuple<int, std::wstring, std::wstring, std::wstring, std::wstring>> vecModules;
+
+static VOID FillList(HWND hDlg, BOOL bShowSystemDll)
+{
+    ListView_DeleteAllItems(hList); // Clear the list view
+
+    int idx = 0;
+    for (const auto& dll : vecModules)
+    {
+        int type = std::get<0>(dll);
+        if (idx > 0 && !bShowSystemDll && type == 0)
+        {
+            continue;
+        }
+        TCHAR buf[10] = { 0 };
+        _itot_s(type, buf, 10);
+
+        int subIdx = 0;
+        // Insert into list view
+        LVITEM lvItem = { 0 };
+        lvItem.mask = LVIF_TEXT;
+        lvItem.iItem = idx;
+        lvItem.iSubItem = subIdx++;
+        lvItem.pszText = buf;
+        ListView_InsertItem(hList, &lvItem);
+
+        memset(buf, 0, sizeof(buf));
+        _itot_s(idx + 1, buf, 10);
+
+        ListView_SetItemText(hList, idx, subIdx++, buf);
+        ListView_SetItemText(hList, idx, subIdx++, (LPTSTR)std::get<1>(dll).c_str());
+        ListView_SetItemText(hList, idx, subIdx++, (LPTSTR)std::get<2>(dll).c_str());
+        ListView_SetItemText(hList, idx, subIdx++, (LPTSTR)std::get<3>(dll).c_str());
+        ListView_SetItemText(hList, idx, subIdx++, (LPTSTR)std::get<4>(dll).c_str());
+        idx++;
+    }
+}
 
 static VOID InitDlg(HWND hDlg, DWORD dwPid)
 {
@@ -18,6 +56,7 @@ static VOID InitDlg(HWND hDlg, DWORD dwPid)
     SendMessage(hDlg, WM_SETICON, FALSE, (LPARAM)hIcon);
 
     CenterDlg(hDlg, 1100, 700);
+    CheckDlgButton(hDlg, IDC_CHECK1, BST_CHECKED);
 
     hList = GetDlgItem(hDlg, IDC_LIST1);
     if (hList == NULL)
@@ -60,19 +99,88 @@ static VOID InitDlg(HWND hDlg, DWORD dwPid)
     list1.cx = 500;
     SendMessage(hList, LVM_INSERTCOLUMN, col++, (LPARAM)&list1);
 
-    HANDLE hProcess = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE, dwPid);
-    if (hProcess == NULL) {
-        return;
-    }
+    //HANDLE hProcess = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE, dwPid);
+    //if (hProcess == NULL) {
+    //    return;
+    //}
+
+    //WCHAR szExePath[MAX_PATH] = { 0 };
+    //GetModuleFileNameEx(hProcess, NULL, szExePath, MAX_PATH);
+    //std::wstring wstrTitle = L"模块信息 ";
+    //wstrTitle += szExePath;
+    //SetWindowText(hDlg, (LPTSTR)wstrTitle.c_str());
+
+    //PathRemoveFileSpec(szExePath);
 
     WCHAR szExePath[MAX_PATH] = { 0 };
-    GetModuleFileNameEx(hProcess, NULL, szExePath, MAX_PATH);
-    std::wstring wstrTitle = L"模块信息 ";
-    wstrTitle += szExePath;
-    SetWindowText(hDlg, (LPTSTR)wstrTitle.c_str());
 
-    PathRemoveFileSpec(szExePath);
+    HANDLE hModuleSnapshot = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, dwPid);
+    if (hModuleSnapshot != INVALID_HANDLE_VALUE)
+    {
+        MODULEENTRY32 me32;
+        me32.dwSize = sizeof(MODULEENTRY32);
 
+        if (Module32First(hModuleSnapshot, &me32))
+        {
+            int count = 1;
+            do
+            {
+                int type = -1;
+                WCHAR szFullPath[MAX_PATH] = { 0 };
+                WCHAR szCompanyName[MAX_PATH] = { 0 };
+                WCHAR szProductName[MAX_PATH] = { 0 };
+                WCHAR szDescription[MAX_PATH] = { 0 };
+
+                if (count == 1)
+                {
+                    wcscpy_s(szExePath, me32.szExePath);
+
+                    std::wstring wstrTitle = L"模块信息 ";
+                    wstrTitle += szExePath;
+                    wstrTitle += L" : ";
+                    wstrTitle += std::to_wstring(dwPid);
+                    SetWindowText(hDlg, (LPTSTR)wstrTitle.c_str());
+
+                    PathRemoveFileSpec(szExePath);
+                }
+
+                wcscpy_s(szFullPath, me32.szExePath);
+                                
+                // 获取公司名称、产品名称和描述
+                xsdk::Util_File::GetFileVersionString(szFullPath, _T("CompanyName"), szCompanyName, MAX_PATH);
+                xsdk::Util_File::GetFileVersionString(szFullPath, _T("ProductName"), szProductName, MAX_PATH);
+                xsdk::Util_File::GetFileVersionString(szFullPath, _T("FileDescription"), szDescription, MAX_PATH);
+
+                if (_wcsicmp(szCompanyName, L"Microsoft Corporation") == 0)
+                {
+                    if (_wcsicmp(szProductName, L"Microsoft® Windows® Operating System") == 0)
+                    {
+                        type = 0; // OS system
+                    }
+                }
+                else
+                {
+                    if (_wcsnicmp(szFullPath, szExePath, wcslen(szExePath)) == 0)
+                    {
+                        type = 1; //self module
+                    }
+                }
+
+                vecModules.push_back(std::make_tuple(type, szFullPath, szCompanyName, szProductName, szDescription));
+                count++;
+            } while (Module32Next(hModuleSnapshot, &me32));
+        }
+
+        CloseHandle(hModuleSnapshot);
+    }
+    else
+    {
+        MessageBox(hDlg, TEXT("无访问权限！"), TEXT("MiFastEngine"), MB_ICONERROR);
+
+        SendMessage(hDlg, WM_CLOSE, 0, 0);
+        return;
+    }
+/*
     HMODULE hModules[1024];
     DWORD cbNeeded;
     std::vector<std::tuple<int, std::wstring, std::wstring, std::wstring, std::wstring>> vecModules;
@@ -116,32 +224,10 @@ static VOID InitDlg(HWND hDlg, DWORD dwPid)
     }
 
     CloseHandle(hProcess);
+*/
 
-    int idx = 0;
-    for (const auto& dll : vecModules)
-    {
-        TCHAR buf[10] = { 0 };
-        _itot_s(std::get<0>(dll), buf, 10);
+    FillList(hDlg, FALSE);
 
-        int subIdx = 0;
-        // Insert into list view
-        LVITEM lvItem = { 0 };
-        lvItem.mask = LVIF_TEXT;
-        lvItem.iItem = idx;
-        lvItem.iSubItem = subIdx++;
-        lvItem.pszText = buf;
-        ListView_InsertItem(hList, &lvItem);
-
-        memset(buf, 0, sizeof(buf));
-        _itot_s(idx + 1, buf, 10);
-
-        ListView_SetItemText(hList, idx, subIdx++, buf);
-        ListView_SetItemText(hList, idx, subIdx++, (LPTSTR)std::get<1>(dll).c_str());
-        ListView_SetItemText(hList, idx, subIdx++, (LPTSTR)std::get<2>(dll).c_str());
-        ListView_SetItemText(hList, idx, subIdx++, (LPTSTR)std::get<3>(dll).c_str());
-        ListView_SetItemText(hList, idx, subIdx++, (LPTSTR)std::get<4>(dll).c_str());
-        idx++;
-    }
 }
 
 static bool sortFlag = false;
@@ -184,6 +270,18 @@ static LRESULT CALLBACK DlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM l
     case WM_COMMAND:
         switch (LOWORD(wParam))
         {
+        case IDC_CHECK1:
+            //获取控件的勾选状态
+            if (BST_CHECKED == IsDlgButtonChecked(hDlg, IDC_CHECK1))
+            {
+                FillList(hDlg, FALSE);
+            }
+            else
+            {
+                FillList(hDlg, TRUE);
+            }
+            break;
+
         case IDOK:
             EndDialog(hDlg, 0);
             return TRUE;
@@ -196,7 +294,7 @@ static LRESULT CALLBACK DlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM l
         HWND hList = GetDlgItem(hDlg, IDC_LIST1);
         if (hList)
         {
-            MoveWindow(hList, 20, 20, rc.right - 40, rc.bottom - 40, TRUE);
+            MoveWindow(hList, 20, 20 + 50, rc.right - 40, rc.bottom - 40 - 50, TRUE);
         }
     }
     break;

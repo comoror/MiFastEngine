@@ -473,6 +473,9 @@ static VOID InitDlg(HWND hDlg, DWORD dwPid)
 
     HANDLE hProcess = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE, dwPid);
     if (hProcess == NULL) {
+        MessageBox(hDlg, TEXT("无访问权限！"), TEXT("MiFastEngine"), MB_ICONERROR);
+
+        SendMessage(hDlg, WM_CLOSE, 0, 0);
         return;
     }
 
@@ -480,6 +483,8 @@ static VOID InitDlg(HWND hDlg, DWORD dwPid)
     GetModuleFileNameEx(hProcess, NULL, szExePath, MAX_PATH);
     std::wstring wstrTitle = L"句柄信息 ";
     wstrTitle += szExePath;
+    wstrTitle += L" : ";
+    wstrTitle += std::to_wstring(dwPid);
     SetWindowText(hDlg, (LPTSTR)wstrTitle.c_str());
     
     CloseHandle(hProcess);
@@ -555,7 +560,7 @@ static LRESULT CALLBACK DlgProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM l
         HWND hList = GetDlgItem(hDlg, IDC_LIST1);
         if (hList)
         {
-            MoveWindow(hList, 20, 20 + 50, rc.right - 40 - 50, rc.bottom - 40, TRUE);
+            MoveWindow(hList, 20, 20 + 50, rc.right - 40, rc.bottom - 40 - 50, TRUE);
         }
     }
     break;
