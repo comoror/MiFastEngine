@@ -33,7 +33,7 @@ HWND listview1;
 
 std::mutex g_lstMtx;
 bool g_bShowTray = true;
-
+bool g_bExiting = false;
 //HWND    hEdit;
 HWND    g_hDlg;
 RECT    rcDlg;
@@ -483,6 +483,10 @@ VOID ListInfoInit()
 
 VOID ListLog(const char* event, const char* desc, int type)
 {
+    if (g_bExiting)
+    {
+        return;
+    }
     std::lock_guard<std::mutex> lock(g_lstMtx);
     if (g_listIndex >= 1000)
     {
@@ -715,7 +719,7 @@ VOID OnCreate(HWND hWnd)
 VOID OnDestroy(HWND hWnd)
 {
     LOG_INFO("OnDestroy");
-
+    g_bExiting = true;
     if (g_bShowTray)
     {
         NOTIFYICONDATA nid;

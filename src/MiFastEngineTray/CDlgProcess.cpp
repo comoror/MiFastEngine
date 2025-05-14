@@ -206,6 +206,7 @@ int xEnumProcesses()
             else if (wcslen(pe32.szExeFile) > 4 &&
                 _wcsnicmp(pe32.szExeFile + (wcslen(pe32.szExeFile) - 4), L".exe", 4) != 0)
             {
+                //判断System, Registry等系统进程
                 type |= PROC_OS; // OS system
             }
             else
@@ -224,6 +225,7 @@ int xEnumProcesses()
         }
         else
         {
+            //判断System, Registry等系统进程
             if (wcslen(pe32.szExeFile) > 4 &&
                 _wcsnicmp(pe32.szExeFile + (wcslen(pe32.szExeFile) - 4), L".exe", 4) != 0)
             {
@@ -237,6 +239,7 @@ int xEnumProcesses()
             }
             else if (dwErr == ERROR_INVALID_PARAMETER)
             {
+                //Idle进程
                 if (pe32.th32ProcessID != 0)
                 {
                     // Invalid parameter, skip this process
