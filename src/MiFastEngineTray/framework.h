@@ -27,4 +27,5 @@
 #define REC_TYPE_WARNING    2
 #define REC_TYPE_ERROR      3
 
-VOID ListLog(const char* event, const char* desc, int type);
+VOID ListLogA(char* event, char* desc, int type);
+VOID ListLogW(wchar_t* event, wchar_t* desc, int type);

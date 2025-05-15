@@ -167,6 +167,7 @@
     <ClCompile Include="CDlgProcess.cpp" />
     <ClCompile Include="CDlgUIDelay.cpp" />
     <ClCompile Include="CmdLineParse.cpp" />
+    <ClCompile Include="LogWnd.cpp" />
     <ClCompile Include="MiFastEngineTray.cpp" />
     <ClCompile Include="MiInterfaceHelper.cpp" />
     <ClCompile Include="Worker_CheckHang.cpp" />

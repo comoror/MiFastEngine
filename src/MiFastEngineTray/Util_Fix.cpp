@@ -11,7 +11,7 @@
 
 DWORD Fix_LowCpuPL1()
 {
-    //ListLog("Common", "正在重置PL1...", "信息");
+    //ListLogA("Common", "正在重置PL1...", "信息");
 
     if (!Ipf_Connect("MiFastEngnieTray", "Xiaomi Fast Engine Tray"))
     {
@@ -99,26 +99,26 @@ DWORD Fix_FreeMemory()
     if (NT_SUCCESS(status))
     {
         LOG_INFO("empty working set done!");
-        //ListLog("Common", "释放内存完毕。", "信息");
+        //ListLogA("Common", "释放内存完毕。", "信息");
         return 0;
     }
     else if (status == STATUS_PRIVILEGE_NOT_HELD)
     {
         LOG_ERROR("NtSetSystemInformation failed: STATUS_PRIVILEGE_NOT_HELD");
-        //ListLog("Common", "释放内存失败：STATUS_PRIVILEGE_NOT_HELD！", "错误");
+        //ListLogA("Common", "释放内存失败：STATUS_PRIVILEGE_NOT_HELD！", "错误");
         return 1;
     }
     else
     {
         LOG_ERROR("NtSetSystemInformation failed: 0x%08X", status);
-        //ListLog("Common", "释放内存失败！", "错误");
+        //ListLogA("Common", "释放内存失败！", "错误");
         return 2;
     }
 }
 
 DWORD Fix_ExplorerHang()
 {
-    //ListLog("Common", "正在重启资源管理器...", "信息");
+    //ListLogA("Common", "正在重启资源管理器...", "信息");
     // Restart explorer.exe
     system("taskkill /f /im explorer.exe");
     system("start explorer.exe");
@@ -190,16 +190,16 @@ DWORD Util_Fix::FixEx(int dwEventID)
             CloseHandle(pi.hProcess);
             if(dwExitCode)
             {
-                ListLog("Common", "修复失败！", REC_TYPE_ERROR);
+                ListLogA("Common", "修复失败！", REC_TYPE_ERROR);
             }
             else
             {
-                ListLog("Common", "修复成功！", REC_TYPE_INFO);
+                ListLogA("Common", "修复成功！", REC_TYPE_INFO);
             }
         }
         else {
             LOG_ERROR("Failed to launch fix process: %d", GetLastError());
-            ListLog("Common", "启动修复程序失败！", REC_TYPE_ERROR);
+            ListLogA("Common", "启动修复程序失败！", REC_TYPE_ERROR);
         }
 
         }).detach();

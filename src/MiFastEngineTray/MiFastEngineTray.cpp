@@ -17,7 +17,6 @@
 #include "Worker_PerfCounter.h"
 #include "Util_Fix.h"
 #include <Common.h>
-#include <mutex>
 #include "Util_Token.h"
 #include "Worker_CheckHang.h"
 #include "Worker_MonitorWnd.h"
@@ -35,7 +34,6 @@ HWND listview1;
 
 static UINT32 g_uCallbackMsg = 0;
 
-std::mutex g_lstMtx;
 bool g_bShowTray = true;
 bool g_bExiting = false;
 //HWND    hEdit;
@@ -267,14 +265,14 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
             if (labs(lParam) == 1)
             {
                 LOG_INFO("Enter Full Screen");
-                ListLog("FullScreen", "进入全屏。", REC_TYPE_INFO);
+                ListLogA("FullScreen", "进入全屏。", REC_TYPE_INFO);
                 root["is_fullscreen"] = 1;
 
             }
             else
             {
                 LOG_INFO("Exit Full Screen");
-                ListLog("FullScreen", "退出全屏。", REC_TYPE_INFO);
+                ListLogA("FullScreen", "退出全屏。", REC_TYPE_INFO);
                 root["is_fullscreen"] = 0;
             }
             
@@ -326,11 +324,11 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
             switch (wmId)
             {
             case IDC_BUTTON_FIX_PL1:
-                ListLog("Common", "正在重置PL1...", REC_TYPE_INFO);
+                ListLogA("Common", "正在重置PL1...", REC_TYPE_INFO);
                 Util_Fix::FixEx((int)MFE_warning::cpu_low_pl1);
                 break;
             case IDC_BUTTON_FIX_MEM:
-                ListLog("Common", "释放内存中...", REC_TYPE_INFO);
+                ListLogA("Common", "释放内存中...", REC_TYPE_INFO);
                 Util_Fix::FixEx((int)MFE_warning::memory_high_usage);
                 break;
             case IDC_BUTTON_SHOW_IPF:
@@ -489,8 +487,6 @@ INT_PTR CALLBACK About(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
 // 以下是自定义函数
 //////////////////////////////////////////////////////////
 
-static int g_listIndex = 0;
-
 VOID ListInfoInit()
 {
     LVCOLUMN list1;
@@ -517,74 +513,6 @@ VOID ListInfoInit()
     list1.pszText = TEXT("状态");
     list1.cx = 200;
     SendMessage(listview1, LVM_INSERTCOLUMN, col++, (LPARAM)&list1);
-}
-
-VOID ListLog(const char* event, const char* desc, int type)
-{
-    if (g_bExiting)
-    {
-        return;
-    }
-    std::lock_guard<std::mutex> lock(g_lstMtx);
-    if (g_listIndex >= 1000)
-    {
-        SendMessage(listview1, LVM_DELETEALLITEMS, 0, 0);
-        g_listIndex = 0;
-    }
-    CHAR szIndex[64] = { 0 }; 
-    sprintf_s(szIndex, "%d", g_listIndex);
-
-    CHAR szTime[64] = { 0 };
-    SYSTEMTIME st;
-    GetLocalTime(&st);
-    sprintf_s(szTime, "%02d:%02d:%02d.%03d", st.wHour, st.wMinute, st.wSecond, st.wMilliseconds);
-
-    CHAR szType[10] = { 0 };
-    _itoa_s(type, szType, 10);
-
-    LVITEMA item;
-    item.mask = LVIF_TEXT;
-    item.iItem = g_listIndex++;
-    item.iSubItem = 0;
-    item.pszText = (LPSTR)szType;
-    SendMessage(listview1, LVM_INSERTITEMA, 0, (LPARAM)&item);
-
-    item.iSubItem = 1;
-    item.pszText = (LPSTR)szIndex;
-    SendMessage(listview1, LVM_SETITEMA, 0, (LPARAM)&item);
-
-    item.iSubItem = 2;
-    item.pszText = (LPSTR)szTime;
-    SendMessage(listview1, LVM_SETITEMA, 0, (LPARAM)&item);
-
-    item.iSubItem = 3;
-    item.pszText = (LPSTR)event;
-    SendMessage(listview1, LVM_SETITEMA, 0, (LPARAM)&item);
-
-    item.iSubItem = 4;
-    item.pszText = (LPSTR)desc;
-    SendMessage(listview1, LVM_SETITEMA, 0, (LPARAM)&item);
-
-    item.iSubItem = 5;
-    switch (type)
-    {
-    case REC_TYPE_INFO:
-        item.pszText = "信息";
-        break;
-    case REC_TYPE_WARNING:
-        item.pszText = "警告";
-        break;
-    case REC_TYPE_ERROR:
-        item.pszText = "错误";
-        break;
-    default:
-        item.pszText = "未知";
-        break;
-    }
-    SendMessage(listview1, LVM_SETITEMA, 0, (LPARAM)&item);
-
-    // Auto-scroll to the last item
-    SendMessage(listview1, LVM_ENSUREVISIBLE, g_listIndex - 1, FALSE);
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -820,7 +748,7 @@ VOID ShowUIDelayData(std::string process, std::string type, std::string strData)
     SetDlgItemTextA(g_hDlg, IDC_STATIC_PROC, procName.c_str());
     SetDlgItemTextA(g_hDlg, IDC_STATIC_DELAY_TYPE, type.c_str());
 
-    ListLog("UI_DELAY", strInfo.c_str(), REC_TYPE_WARNING);
+    ListLogA("UI_DELAY", (char*)strInfo.c_str(), REC_TYPE_WARNING);
 }
 
 VOID ShowCpuData(double cpuUtility, double cpuUsage)

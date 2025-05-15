@@ -10,8 +10,6 @@
 
 static HWINEVENTHOOK g_hHook = NULL;
 
-extern VOID ListLog(const char* event, const char* desc, int type);
-
 //callback function for WinEvent
 void CALLBACK WinEventHandler(HWINEVENTHOOK hWinEventHook, DWORD dwEvent, HWND hWnd, LONG idObject, LONG idChild, DWORD dwEventThread, DWORD dwmsEventTime) {
     if (dwEvent == EVENT_SYSTEM_FOREGROUND) {
@@ -51,12 +49,12 @@ void CALLBACK WinEventHandler(HWINEVENTHOOK hWinEventHook, DWORD dwEvent, HWND h
             wcscpy_s(szImageName, pImageName + 1);
         }
 
-        char szLog[1024] = { 0 };
-        sprintf_s(szLog, _countof(szLog), "´°¿ÚÇÐ»»£ºProcessId=%6d, ImageName=%ws, WindowTitle=%ws¡£",
+        WCHAR wszLog[1024] = { 0 };
+        swprintf_s(wszLog, _countof(wszLog), L"´°¿ÚÇÐ»»£ºProcessId=%6d, ImageName=%s, WindowTitle=%s¡£",
             dwProcessId, szImageName, szWindowTitle);
 
-        LOG_INFO("WndEvent: %s", szLog);
-        ListLog("WindowEvent", szLog, REC_TYPE_INFO);
+        LOG_INFO("WndEvent: %ws", wszLog);
+        ListLogW(L"WindowEvent", wszLog, REC_TYPE_INFO);
 
         nlohmann::json root;
         root["process_id"] = dwProcessId;

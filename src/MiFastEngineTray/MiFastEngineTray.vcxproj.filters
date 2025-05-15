@@ -158,6 +158,9 @@
     <ClCompile Include="Worker_MonitorWnd.cpp">
       <Filter>Worker</Filter>
     </ClCompile>
+    <ClCompile Include="LogWnd.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="MiFastEngineTray.rc">
