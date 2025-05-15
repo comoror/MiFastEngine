@@ -1,7 +1,12 @@
 #include "Worker_IPC.h"
+#include "Log.h"
 #include "Common.h"
 #include <thread>
 #include <xsdk.h>
+#include <nlohmann/json.hpp>
+
+bool g_bIsFullScreen = false;
+DWORD g_dwCurrentPid = 0;
 
 std::thread ipc_server_thread;
 
@@ -27,13 +32,38 @@ static VOID OnDisconnected(DWORD pipeIndex)
 //callback function to process the message from the client
 static VOID OnPipeMessage(DWORD pipeIndex, MemBuffer* rqstBuf, MemBuffer* rspBuf)
 {
-	//print the message from the client
-	printf("Received message from client %d: %s\n", pipeIndex, (char*)rqstBuf->AccessMem());
+	char* msg = (char*)rqstBuf->AccessMem();
 
-	//just echo the message back to the client
-	char msg[256] = { 0 };
-	sprintf_s(msg, "Replay from server, %s", (char*)rqstBuf->AccessMem());
-	rspBuf->AddItem((LPVOID)msg, strlen(msg) + 1);
+	IPC_DATA* ipcData = (IPC_DATA*)msg;
+	std::string strJsonData = xsdk::util_string::wstring2string(xsdk::util_string::utf8string2wstring(ipcData->Data));
+
+	//print the message from the client
+	LOG_INFO("Client %d msg: %s\n", pipeIndex, (char*)strJsonData.c_str());
+	if (ipcData->header.dataType == IPC_DATA_TYPE::Foreground_Wnd)
+	{
+		auto jsonData = nlohmann::json::parse(strJsonData);
+		g_dwCurrentPid = jsonData["process_id"];
+		rspBuf->AddItem((LPVOID)ipcData, sizeof(IPC_DATA));
+	}
+	else if (ipcData->header.dataType == IPC_DATA_TYPE::Full_Screen)
+	{
+		auto jsonData = nlohmann::json::parse(strJsonData);
+		g_bIsFullScreen = jsonData["is_fullscreen"];
+		rspBuf->AddItem((LPVOID)ipcData, sizeof(IPC_DATA));
+	}
+	else
+	{
+		nlohmann::json root;
+		root["pipe_index"] = pipeIndex;
+		std::string strJson = root.dump();
+
+		IPC_DATA ipcReplay = { 0 };
+		ipcReplay.header.dataType = IPC_DATA_TYPE::Reply;
+		ipcReplay.header.dataLen = strJson.length();
+		memcpy(ipcReplay.Data, strJson.c_str(), strJson.length());
+
+		rspBuf->AddItem((LPVOID)&ipcReplay, sizeof(IPC_DATA));
+	}
 }
 
 void Worker_IPC::StartServer()

@@ -3,6 +3,8 @@
 #include "Log.h"
 #include "Common.h"
 #include <thread>
+#include <nlohmann/json.hpp>
+#include "Worker_IPC.h"
 
 struct WndInfo {
     HWND hWnd;
@@ -24,11 +26,12 @@ void CALLBACK WinEventHandler(HWINEVENTHOOK hWinEventHook, DWORD dwEvent, HWND h
         GetWindowThreadProcessId(hWnd, &dwProcessId);
 
         //get the process name
-        CHAR szProcessName[MAX_PATH] = { 0 };
+        CHAR szFullName[MAX_PATH] = { 0 };
+        CHAR szImageName[MAX_PATH] = { 0 };
         DWORD dwSize = MAX_PATH;
         HANDLE hProcess = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE, dwProcessId);
         if (hProcess) {
-            QueryFullProcessImageNameA(hProcess, 0, szProcessName, &dwSize);
+            QueryFullProcessImageNameA(hProcess, 0, szFullName, &dwSize);
 
             //log the information
             CloseHandle(hProcess);
@@ -43,7 +46,7 @@ void CALLBACK WinEventHandler(HWINEVENTHOOK hWinEventHook, DWORD dwEvent, HWND h
         GetClassNameA(hWnd, szClassName, MAX_PATH);
 
         //C:\Windows\explorer.exe and Title is empty
-        if (strlen(szWindowTitle) == 0 && _stricmp(szProcessName, R"(C:\Windows\explorer.exe)") == 0) {
+        if (strlen(szWindowTitle) == 0 && _stricmp(szFullName, R"(C:\Windows\explorer.exe)") == 0) {
             return;
         }
 
@@ -52,14 +55,33 @@ void CALLBACK WinEventHandler(HWINEVENTHOOK hWinEventHook, DWORD dwEvent, HWND h
         wndInfo.dwProcessId = dwProcessId;
         strcpy_s(wndInfo.szWindowTitle, szWindowTitle);
         strcpy_s(wndInfo.szClassName, szClassName);
-        strcpy_s(wndInfo.szProcessName, szProcessName);
+        strcpy_s(wndInfo.szProcessName, szFullName);
+
+        PathRemoveFileSpecA(szFullName);
+        strcpy_s(szImageName, wndInfo.szProcessName + strlen(szFullName) + 1);
 
         char szLog[1024] = { 0 };
-        sprintf_s(szLog, _countof(szLog), "ProcessId=%6d, ProcessName=%s, WindowTitle=%s",
-            dwProcessId, szProcessName, szWindowTitle);
+        sprintf_s(szLog, _countof(szLog), "´°¿ÚÇÐ»»£ºProcessId=%6d, ImageName=%s, WindowTitle=%s¡£",
+            dwProcessId, szImageName, szWindowTitle);
 
         LOG_INFO("WndEvent: %s", szLog);
         ListLog("WindowEvent", szLog, REC_TYPE_INFO);
+
+        nlohmann::json root;
+        root["process_id"] = wndInfo.dwProcessId;
+        root["process_name"] = wndInfo.szProcessName;
+        root["window_title"] = wndInfo.szWindowTitle;
+        root["window_title"] = wndInfo.szClassName;
+
+        std::string strJson = root.dump();
+
+        IPC_DATA ipcData = { 0 };
+        ipcData.header.dataType = IPC_DATA_TYPE::Foreground_Wnd;
+        ipcData.header.dataLen = strJson.length();
+        memcpy(ipcData.Data, strJson.c_str(), strJson.length());
+
+        Worker_IPC::SendMsg(&ipcData, sizeof(IPC_DATA));
+
     }
 }
 

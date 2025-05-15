@@ -10,6 +10,9 @@
 
 #pragma comment(lib, "Pdh.lib")
 
+extern bool g_bIsFullScreen;
+extern DWORD g_dwCurrentPid;
+
 static HANDLE g_hExitEvent = NULL;
 static std::thread work_thread;
 
@@ -256,13 +259,17 @@ static int thread_func()
                                     strContent += std::to_wstring(dwAverageUsage) + L"%£©£¬Çë¼ì²é¡£";
                                 }
 
-                                Worker_Toast::ShowToastEx((int)MFE_warning::cpu_high_usage, strTitle, strContent);
 
                                 // Reset the count
                                 record.dwUtilityCount = 0;
                                 record.dwUtilitySum = 0;
                                 record.dwUsageCount = 0;
                                 record.dwUsageSum = 0;
+
+                                if (!g_bIsFullScreen && g_dwCurrentPid != pPerfInfo[dwCount].dwPid)
+                                {
+                                    Worker_Toast::ShowToastEx((int)MFE_warning::cpu_high_usage, strTitle, strContent);
+                                }
                             }
                         }
                         dwCount++;

@@ -64,6 +64,10 @@ VOID OnMessage(MemBuffer* InBuf)
 
         CDlgIPF::AddData(ipcData->Data);
     }
+    else  if (ipcData->header.dataType == IPC_DATA_TYPE::Reply)
+    {
+        LOG_INFO("Reply: %s", ipcData->Data);
+    }
 }
 
 //restart pipe client

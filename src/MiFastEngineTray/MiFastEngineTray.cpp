@@ -21,6 +21,7 @@
 #include "Util_Token.h"
 #include "Worker_CheckHang.h"
 #include "Worker_MonitorWnd.h"
+#include <nlohmann/json.hpp>
 
 #define MAX_LOADSTRING 100
 
@@ -259,16 +260,30 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
     {
         if (wParam == ABN_FULLSCREENAPP)
         {
+            nlohmann::json root;
+
             if (labs(lParam) == 1)
             {
                 LOG_INFO("Enter Full Screen");
-                ListLog("FullScreen", "Enter Full Screen", REC_TYPE_INFO);
+                ListLog("FullScreen", "进入全屏。", REC_TYPE_INFO);
+                root["is_fullscreen"] = 1;
+
             }
             else
             {
                 LOG_INFO("Exit Full Screen");
-                ListLog("FullScreen", "Exit Full Screen", REC_TYPE_INFO);
+                ListLog("FullScreen", "退出全屏。", REC_TYPE_INFO);
+                root["is_fullscreen"] = 0;
             }
+            
+            std::string strJson = root.dump();
+
+            IPC_DATA ipcData = { 0 };
+            ipcData.header.dataType = IPC_DATA_TYPE::IPF_DATA;
+            ipcData.header.dataLen = strJson.length();
+            memcpy(ipcData.Data, strJson.c_str(), strJson.length());
+
+            Worker_IPC::SendMsg(&ipcData, sizeof(IPC_DATA));
         }
         return 0;
     }
