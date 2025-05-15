@@ -14,6 +14,8 @@
 
 #pragma comment(lib, "Shlwapi.lib")
 
+extern bool g_bIsFullScreen;
+
 static std::mutex threadMtx;
 
 static VOID SaveToastTimestamp()
@@ -99,7 +101,44 @@ int threadShow(int eventType, std::wstring strTitle = L"", std::wstring strConte
 {
 	std::lock_guard<std::mutex> lock(threadMtx);
 
+	int do_toast = 1;
 	if (!CheckToastTime())
+	{
+		do_toast = 0;
+		LOG_INFO("Last Toast is too close");
+	}
+
+	if (g_bIsFullScreen)
+	{
+		do_toast = 0;
+		LOG_INFO("Full Screen: do not toast");
+	}
+
+	nlohmann::json root;
+
+	SYSTEMTIME ct;
+	GetLocalTime(&ct);
+	CHAR timeStr[64];
+	sprintf_s(timeStr, "%04d-%02d-%02d %02d:%02d:%02d",
+		ct.wYear, ct.wMonth, ct.wDay,
+		ct.wHour, ct.wMinute, ct.wSecond);
+
+	root["toast_time"] = timeStr;
+	root["toast_type"] = eventType;
+	root["toast_title"] = xsdk::util_string::wstring2utf8string(strTitle);
+	root["toast_content"] = xsdk::util_string::wstring2utf8string(strContent);
+	root["toast_done"] = do_toast;
+
+	std::string strJson = root.dump();
+
+	IPC_DATA ipcData = { 0 };
+	ipcData.header.dataType = IPC_DATA_TYPE::Toast;
+	ipcData.header.dataLen = strJson.length();
+	memcpy(ipcData.Data, strJson.c_str(), strJson.length());
+
+	Worker_IPC::BroadcastMsg(&ipcData, sizeof(IPC_DATA));
+
+	if (do_toast == 0)
 	{
 		return -1;
 	}
@@ -134,29 +173,6 @@ int threadShow(int eventType, std::wstring strTitle = L"", std::wstring strConte
 
 	if ((hToken = RunAsHelper::GetNormalTokenFromSystem()) != NULL)
 	{
-		nlohmann::json root;
-
-		SYSTEMTIME ct;
-		GetLocalTime(&ct);
-		CHAR timeStr[64];
-		sprintf_s(timeStr, "%04d-%02d-%02d %02d:%02d:%02d",
-			ct.wYear, ct.wMonth, ct.wDay,
-			ct.wHour, ct.wMinute, ct.wSecond);
-
-		root["toast_time"] = timeStr;
-		root["toast_type"] = eventType;
-		root["toast_title"] = xsdk::util_string::wstring2utf8string(strTitle);
-		root["toast_content"] = xsdk::util_string::wstring2utf8string(strContent);
-
-		std::string strJson = root.dump();
-
-		IPC_DATA ipcData = { 0 };
-		ipcData.header.dataType = IPC_DATA_TYPE::Toast;
-		ipcData.header.dataLen = strJson.length();
-		memcpy(ipcData.Data, strJson.c_str(), strJson.length());
-
-		Worker_IPC::BroadcastMsg(&ipcData, sizeof(IPC_DATA));
-
 		hProcess = RunAsHelper::RunExeAsToken(hToken, NULL, cmdLine);
 
 		int iExitCode = 0;
@@ -174,7 +190,10 @@ int threadShow(int eventType, std::wstring strTitle = L"", std::wstring strConte
 
 		SaveToastTimestamp();
 	}
-
+	else
+	{
+		LOG_ERROR("Toast fail: Get User Toker fail");
+	}
 	return 0;
 }
 
