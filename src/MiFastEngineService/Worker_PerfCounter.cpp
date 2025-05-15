@@ -10,7 +10,6 @@
 
 #pragma comment(lib, "Pdh.lib")
 
-extern bool g_bIsFullScreen;
 extern DWORD g_dwCurrentPid;
 
 static HANDLE g_hExitEvent = NULL;
@@ -31,6 +30,8 @@ struct PerfRecord
     DWORD dwUtilityCount;   //记录CPU Utility 大于阈值的次数
     DWORD dwUsageCount;     //记录CPU Usage 大于阈值的次数
 };
+
+static DWORD g_dwLowFreqCount = 0;
 
 std::map<DWORD, PerfRecord> g_mapPerfRecords; //存储每个进程的CPU Utility和Usage信息
 
@@ -68,6 +69,8 @@ static int thread_func()
     HQUERY hQuery = NULL;
     HCOUNTER counterCPU_Utility_Total;
     HCOUNTER counterCPU_Usage_Total;
+    HCOUNTER counterCPU_Freq_Total;
+    HCOUNTER counterCPU_Perf_Total;
     //HCOUNTER counterCPU_Usage_All;
     //HCOUNTER counterCPU_Usage_Idle;
     HCOUNTER counterCPU_Usage_Processes;
@@ -86,6 +89,8 @@ static int thread_func()
 
     status = PdhAddCounter(hQuery, TEXT("\\Processor Information(_Total)\\% Processor Utility"), NULL, &counterCPU_Utility_Total);
     status = PdhAddCounter(hQuery, TEXT("\\Processor Information(_Total)\\% Processor Time"), NULL, &counterCPU_Usage_Total);
+    status = PdhAddCounter(hQuery, TEXT("\\Processor Information(_Total)\\Actual Frequency"), NULL, &counterCPU_Freq_Total);
+    status = PdhAddCounter(hQuery, TEXT("\\Processor Information(_Total)\\% Processor Performance"), NULL, &counterCPU_Perf_Total);
     
     //如果是windows 10, 8.1, 7, 2008, 2003, 2000
     //status = PdhAddCounter(hQuery, TEXT("\\Process(_Total)\\% Processor Time"), NULL, &counterCPU_Usage_All);
@@ -123,6 +128,22 @@ static int thread_func()
             continue;
         }
 
+        PDH_FMT_COUNTERVALUE pdhValueCPU_Freq;
+        status = PdhGetFormattedCounterValue(counterCPU_Freq_Total, PDH_FMT_DOUBLE | PDH_FMT_NOCAP100, &dwValueType, &pdhValueCPU_Freq);
+        if (status != ERROR_SUCCESS)
+        {
+            LOG_ERROR("Get CPU Freq Total Value Error");
+            continue;
+        }
+
+        PDH_FMT_COUNTERVALUE pdhValueCPU_Perf;
+        status = PdhGetFormattedCounterValue(counterCPU_Perf_Total, PDH_FMT_DOUBLE | PDH_FMT_NOCAP100, &dwValueType, &pdhValueCPU_Perf);
+        if (status != ERROR_SUCCESS)
+        {
+            LOG_ERROR("Get CPU Freq Total Value Error");
+            continue;
+        }
+
         //PDH_FMT_COUNTERVALUE pdhValueProcess_All;
         //status = PdhGetFormattedCounterValue(counterCPU_Usage_All, PDH_FMT_DOUBLE | PDH_FMT_NOCAP100, &dwValueType, &pdhValueProcess_All);
         //if (status != ERROR_SUCCESS)
@@ -142,6 +163,21 @@ static int thread_func()
         // Print the values
         printf("CPU Utility: %.1f%%\n", pdhValueCPU_Utility.doubleValue);
         printf("CPU Process Time Total: %.1f%%\n", pdhValueProcess_Total.doubleValue);
+        printf("CPU Freq Total: %.1f%%\n", pdhValueCPU_Freq.doubleValue);
+        printf("CPU Perf Total: %.1f%%\n", pdhValueCPU_Perf.doubleValue);
+
+        if (pdhValueCPU_Freq.doubleValue < 1000)
+        {
+            g_dwLowFreqCount++;
+            if (g_dwLowFreqCount > 5)
+            {
+                // show toast
+                std::wstring strTitle = L"CPU频率报警";
+                std::wstring strContent = L"CPU主频过低（<1GHz）超过5秒钟，请检查电源策略设置。";
+                Worker_Toast::ShowToastEx((int)MFE_warning::cpu_low_freqence, strTitle, strContent);
+                g_dwLowFreqCount = 0;
+            }
+        }
 
         double fUsageTotal = pdhValueProcess_Total.doubleValue;
         double fUtilityTotal = pdhValueCPU_Utility.doubleValue;
@@ -266,7 +302,7 @@ static int thread_func()
                                 record.dwUsageCount = 0;
                                 record.dwUsageSum = 0;
 
-                                if (!g_bIsFullScreen && g_dwCurrentPid != pPerfInfo[dwCount].dwPid)
+                                if (g_dwCurrentPid != pPerfInfo[dwCount].dwPid)
                                 {
                                     Worker_Toast::ShowToastEx((int)MFE_warning::cpu_high_usage, strTitle, strContent);
                                 }
