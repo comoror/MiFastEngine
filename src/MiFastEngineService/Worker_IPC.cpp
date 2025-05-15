@@ -35,19 +35,20 @@ static VOID OnPipeMessage(DWORD pipeIndex, MemBuffer* rqstBuf, MemBuffer* rspBuf
 	char* msg = (char*)rqstBuf->AccessMem();
 
 	IPC_DATA* ipcData = (IPC_DATA*)msg;
-	std::string strJsonData = xsdk::util_string::wstring2string(xsdk::util_string::utf8string2wstring(ipcData->Data));
+	std::string strJsonUtf8 = ipcData->Data;
+	std::string strJsonAnsi = xsdk::util_string::wstring2string(xsdk::util_string::utf8string2wstring(strJsonUtf8));
 
 	//print the message from the client
-	LOG_INFO("Client %d msg: %s\n", pipeIndex, (char*)strJsonData.c_str());
+	LOG_INFO("Client %d msg: %s\n", pipeIndex, (char*)strJsonAnsi.c_str());
 	if (ipcData->header.dataType == IPC_DATA_TYPE::Foreground_Wnd)
 	{
-		auto jsonData = nlohmann::json::parse(strJsonData);
+		auto jsonData = nlohmann::json::parse(strJsonUtf8);
 		g_dwCurrentPid = jsonData["process_id"];
 		rspBuf->AddItem((LPVOID)ipcData, sizeof(IPC_DATA));
 	}
 	else if (ipcData->header.dataType == IPC_DATA_TYPE::Full_Screen)
 	{
-		auto jsonData = nlohmann::json::parse(strJsonData);
+		auto jsonData = nlohmann::json::parse(strJsonUtf8);
 		g_bIsFullScreen = jsonData["is_fullscreen"];
 		rspBuf->AddItem((LPVOID)ipcData, sizeof(IPC_DATA));
 	}

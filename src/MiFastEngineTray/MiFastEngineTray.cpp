@@ -157,6 +157,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
     // TODO: 在此处放置代码。
     SetProcessDPIAware();
 
+    setlocale(LC_ALL, "");
+
     LOG_INFO("-------------[MiFastEngineTray]-------------");
     MiInterfaceHelper::Init();
 

@@ -50,14 +50,19 @@ DWORD Fix_LowCpuPL1()
 
         if (Ipf_SetCpuPL1_Dynamic(&tdp))
         {
-            if (Ipf_GetCpuPL1_Dynamic(&pl1) && (pl1 == tdp))
+            LOG_INFO("Ipf_SetCpuPL1_Dynamic() ok");
+
+            if (Ipf_GetCpuPL1_Dynamic(&pl1))
             {
-                LOG_INFO("Ipf_SetCpuPL1_Dynamic() ok");
-                ret = 0;
-            }
-            else
-            {
-                ret = 2;
+                LOG_INFO("Ipf_GetCpuPL1_Dynamic() ok: %d", pl1);
+                if ((pl1 == tdp))
+                {
+                    ret = 0;
+                }
+                else
+                {
+                    ret = 2;
+                }
             }
         }
         else

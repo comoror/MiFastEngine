@@ -3,16 +3,10 @@
 #include "Log.h"
 #include "Common.h"
 #include <thread>
+#include <xsdk.h>
 #include <nlohmann/json.hpp>
 #include "Worker_IPC.h"
 
-struct WndInfo {
-    HWND hWnd;
-    DWORD dwProcessId;
-    CHAR szWindowTitle[MAX_PATH];
-    CHAR szClassName[MAX_PATH];
-    CHAR szProcessName[MAX_PATH];
-};
 
 static HWINEVENTHOOK g_hHook = NULL;
 
@@ -26,52 +20,49 @@ void CALLBACK WinEventHandler(HWINEVENTHOOK hWinEventHook, DWORD dwEvent, HWND h
         GetWindowThreadProcessId(hWnd, &dwProcessId);
 
         //get the process name
-        CHAR szFullName[MAX_PATH] = { 0 };
-        CHAR szImageName[MAX_PATH] = { 0 };
+        WCHAR szFullName[MAX_PATH] = { 0 };
+        WCHAR szImageName[MAX_PATH] = { 0 };
         DWORD dwSize = MAX_PATH;
         HANDLE hProcess = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE, dwProcessId);
         if (hProcess) {
-            QueryFullProcessImageNameA(hProcess, 0, szFullName, &dwSize);
+            QueryFullProcessImageName(hProcess, 0, szFullName, &dwSize);
 
             //log the information
             CloseHandle(hProcess);
         }
 
         //get the window title
-        CHAR szWindowTitle[MAX_PATH] = { 0 };
-        GetWindowTextA(hWnd, szWindowTitle, MAX_PATH);
+        WCHAR szWindowTitle[MAX_PATH] = { 0 };
+        GetWindowText(hWnd, szWindowTitle, MAX_PATH);
 
         //get the window class name
-        CHAR szClassName[MAX_PATH] = { 0 };
-        GetClassNameA(hWnd, szClassName, MAX_PATH);
+        WCHAR szClassName[MAX_PATH] = { 0 };
+        GetClassName(hWnd, szClassName, MAX_PATH);
 
         //C:\Windows\explorer.exe and Title is empty
-        if (strlen(szWindowTitle) == 0 && _stricmp(szFullName, R"(C:\Windows\explorer.exe)") == 0) {
+        if (wcslen(szWindowTitle) == 0 && _wcsicmp(szFullName, LR"(C:\Windows\explorer.exe)") == 0) {
             return;
         }
 
-        WndInfo wndInfo = { 0 };
-        wndInfo.hWnd = hWnd;
-        wndInfo.dwProcessId = dwProcessId;
-        strcpy_s(wndInfo.szWindowTitle, szWindowTitle);
-        strcpy_s(wndInfo.szClassName, szClassName);
-        strcpy_s(wndInfo.szProcessName, szFullName);
 
-        PathRemoveFileSpecA(szFullName);
-        strcpy_s(szImageName, wndInfo.szProcessName + strlen(szFullName) + 1);
+        WCHAR* pImageName = wcsrchr(szFullName, L'\\');
+        if (pImageName != NULL)
+        {
+            wcscpy_s(szImageName, pImageName + 1);
+        }
 
         char szLog[1024] = { 0 };
-        sprintf_s(szLog, _countof(szLog), "´°¿ÚÇÐ»»£ºProcessId=%6d, ImageName=%s, WindowTitle=%s¡£",
+        sprintf_s(szLog, _countof(szLog), "´°¿ÚÇÐ»»£ºProcessId=%6d, ImageName=%ws, WindowTitle=%ws¡£",
             dwProcessId, szImageName, szWindowTitle);
 
         LOG_INFO("WndEvent: %s", szLog);
         ListLog("WindowEvent", szLog, REC_TYPE_INFO);
 
         nlohmann::json root;
-        root["process_id"] = wndInfo.dwProcessId;
-        root["process_name"] = wndInfo.szProcessName;
-        root["window_title"] = wndInfo.szWindowTitle;
-        root["window_title"] = wndInfo.szClassName;
+        root["process_id"] = dwProcessId;
+        root["process_name"] = xsdk::util_string::wstring2utf8string(szFullName);
+        root["window_title"] = xsdk::util_string::wstring2utf8string(szWindowTitle);
+        root["window_class"] = xsdk::util_string::wstring2utf8string(szClassName);
 
         std::string strJson = root.dump();
 
