@@ -20,9 +20,10 @@ enum IPC_DATA_TYPE {
     Toast = 1,
     UI_DELAY = 2,
     IPF_DATA = 3,
-    Full_Screen = 4,
-    Foreground_Wnd = 5,
-    Reply = 100,
+    Fix = 4,
+    Full_Screen = 100,
+    Foreground_Wnd = 101,
+    Reply = 200,
 };
 
 enum class MFE_warning : int

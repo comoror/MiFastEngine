@@ -183,7 +183,7 @@ int threadShow(int eventType, std::wstring strTitle = L"", std::wstring strConte
 
         if (iExitCode == 1)
         {
-            Worker_Fix::Fix(eventType);
+            Worker_Fix::Fix2(eventType);
         }
 
 		CloseHandle(hToken);

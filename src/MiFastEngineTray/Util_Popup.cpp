@@ -54,7 +54,14 @@ bool Util_Popup::PopupWindow()
 
 		if (iExitCode == 1)
 		{
-			Util_Fix::Fix(msgID);
+			if (Util_Fix::Fix(msgID))
+			{
+				ListLogA("Fix", "重启文件资源管理器失败！", REC_TYPE_ERROR);
+			}
+			else
+			{
+				ListLogA("Fix", "重启文件资源管理器成功！", REC_TYPE_INFO);
+			}
 		}
 
 		CloseHandle(hToken);

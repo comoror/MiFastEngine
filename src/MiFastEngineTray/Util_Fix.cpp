@@ -13,12 +13,6 @@ DWORD Fix_LowCpuPL1()
 {
     //ListLogA("Common", "正在重置PL1...", "信息");
 
-    if (!Ipf_Connect("MiFastEngnieTray", "Xiaomi Fast Engine Tray"))
-    {
-        LOG_ERROR("Ipf_Connect() failed");
-        return 1;
-    }
-
     int ret = 0;
     unsigned int enable = 1;
     unsigned int tdp = 0;
@@ -76,7 +70,6 @@ DWORD Fix_LowCpuPL1()
         LOG_ERROR("Ipf_GetCpuPL1_Platform() failed");
         ret = 4;
     }
-    Ipf_DisConnect();
 
     return ret;
 }

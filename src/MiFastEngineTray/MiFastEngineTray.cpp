@@ -6,7 +6,6 @@
 #include "Util_UI.h"
 #include "Worker_IPC.h"
 #include "Worker_CheckHandle.h"
-#include "CmdLineParse.h"
 #include <shellapi.h>
 #include <stdio.h>
 #include "CDlgIPF.h"
@@ -21,6 +20,7 @@
 #include "Worker_CheckHang.h"
 #include "Worker_MonitorWnd.h"
 #include <nlohmann/json.hpp>
+#include "../PluginIPF/PluginIPF.h"
 
 #define MAX_LOADSTRING 100
 
@@ -116,22 +116,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
     LoadStringW(hInstance, IDS_APP_TITLE, szTitle, MAX_LOADSTRING);
     LoadStringW(hInstance, IDC_MIFASTENGINETRAY, szWindowClass, MAX_LOADSTRING);
 
-    //判断用户是否有管理员权限
-    if (IsUserAnAdmin())
-    {
-        _tcscat_s(szTitle, _T(" (管理员)"));
-    }
-
-    // 提升SE_DEBUG_NAME特权
-    if (Util_Token::EnablePrivilege(SE_DEBUG_NAME, TRUE))
-    {
-        LOG_INFO("EnablePrivilege SE_DEBUG_NAME success!");
-    }
-    else
-    {
-        LOG_ERROR("EnablePrivilege SE_DEBUG_NAME failed!");
-    }
-
+#ifndef _DEBUG
     //单实例检测
     HANDLE hMutex = CreateMutex(NULL, TRUE, L"Global\\MiFastEngineTray");
     if (GetLastError() == ERROR_ALREADY_EXISTS)
@@ -151,6 +136,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 
         return 0;
     }
+#endif
 
     // TODO: 在此处放置代码。
     SetProcessDPIAware();
@@ -159,6 +145,32 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 
     LOG_INFO("-------------[MiFastEngineTray]-------------");
     MiInterfaceHelper::Init();
+
+    //判断用户是否有管理员权限
+    if (IsUserAnAdmin())
+    {
+        _tcscat_s(szTitle, _T(" (管理员)"));
+    }
+
+    // 提升SE_PROF_SINGLE_PROCESS_NAME特权, Empty Working Set使用
+    if (Util_Token::EnablePrivilege(SE_PROF_SINGLE_PROCESS_NAME, TRUE))
+    {
+        LOG_INFO("EnablePrivilege success!");
+    }
+    else
+    {
+        LOG_ERROR("EnablePrivilege failed!");
+    }
+
+    // 提升SE_DEBUG_NAME特权
+    if (Util_Token::EnablePrivilege(SE_DEBUG_NAME, TRUE))
+    {
+        LOG_INFO("EnablePrivilege SE_DEBUG_NAME success!");
+    }
+    else
+    {
+        LOG_ERROR("EnablePrivilege SE_DEBUG_NAME failed!");
+    }
 
     MyRegisterClass(hInstance);
 
@@ -324,12 +336,26 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
             switch (wmId)
             {
             case IDC_BUTTON_FIX_PL1:
-                ListLogA("Common", "正在重置PL1...", REC_TYPE_INFO);
-                Util_Fix::FixEx((int)MFE_warning::cpu_low_pl1);
+                ListLogA("Fix", "正在重置PL1...", REC_TYPE_INFO);
+                if (Util_Fix::Fix((int)MFE_warning::cpu_low_pl1))
+                {
+                    ListLogA("Fix", "重置失败！", REC_TYPE_ERROR);
+                }
+                else
+                {
+                    ListLogA("Fix", "重置成功！", REC_TYPE_INFO);
+                }
                 break;
             case IDC_BUTTON_FIX_MEM:
-                ListLogA("Common", "释放内存中...", REC_TYPE_INFO);
-                Util_Fix::FixEx((int)MFE_warning::memory_high_usage);
+                ListLogA("Fix", "释放内存中...", REC_TYPE_INFO);
+                if (Util_Fix::Fix((int)MFE_warning::memory_high_usage))
+                {
+                    ListLogA("Fix", "释放失败！", REC_TYPE_ERROR);
+                }
+                else
+                {
+                    ListLogA("Fix", "释放成功！", REC_TYPE_INFO);
+                }
                 break;
             case IDC_BUTTON_SHOW_IPF:
                 CDlgIPF::ShowDlg(SW_SHOW);
@@ -646,6 +672,11 @@ VOID OnCreate(HWND hWnd)
 
     ListView_SetExtendedListViewStyle(listview1, LVS_EX_FULLROWSELECT | LVS_EX_GRIDLINES);
 
+    if (!Ipf_Connect("MiFastEngnieTray", "Xiaomi Fast Engine Tray"))
+    {
+        LOG_ERROR("Ipf_Connect() failed");
+    }
+
     CDlgIPF::Init(hInst, hWnd);
     CDlgUIDelay::Init(hInst, hWnd);
     CDlgProcess::Init(hInst, hWnd);
@@ -705,6 +736,8 @@ VOID OnDestroy(HWND hWnd)
 
         DestroyMenu(g_hMenu);
     }
+
+    Ipf_DisConnect();
 
     Worker_MonitorWnd::stop();
     Worker_CheckHang::stop();

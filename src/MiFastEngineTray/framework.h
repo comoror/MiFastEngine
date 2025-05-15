@@ -15,6 +15,8 @@
 #include <tchar.h>
 
 #include "Log.h"
+#include <nlohmann/json.hpp>
+#include <xsdk.h>
 
 #include <shlobj.h>
 #include <shellapi.h>

@@ -5,6 +5,7 @@
 #include <xsdk.h>
 #include "CDlgIPF.h"
 #include "CDlgUIDelay.h"
+#include "Util_Fix.h"
 
 static bool g_bConnected = false;
 static HANDLE g_hExitEvent = NULL;
@@ -62,6 +63,24 @@ VOID OnMessage(MemBuffer* InBuf)
         LOG_INFO("IPF_DATA: %s", ipcData->Data);
 
         CDlgIPF::AddData(ipcData->Data);
+    }
+    else if (ipcData->header.dataType == IPC_DATA_TYPE::Fix)
+    {
+        LOG_INFO("IPF_DATA: %s", ipcData->Data);
+
+        auto jsonData = nlohmann::json::parse(ipcData->Data);
+        int fix_id = jsonData["fix_id"];
+
+        ListLogA("Fix", "ÐÞ¸´¿ªÊ¼...", REC_TYPE_INFO);
+        if (Util_Fix::Fix(fix_id))
+        {
+            ListLogA("Fix", "ÐÞ¸´Ê§°Ü£¡", REC_TYPE_ERROR);
+        }
+        else
+        {
+            ListLogA("Fix", "ÐÞ¸´³É¹¦£¡", REC_TYPE_INFO);
+        }
+
     }
     else  if (ipcData->header.dataType == IPC_DATA_TYPE::Reply)
     {

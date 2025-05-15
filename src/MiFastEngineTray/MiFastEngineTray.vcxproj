@@ -141,7 +141,6 @@
     <ClInclude Include="CDlgIPF.h" />
     <ClInclude Include="CDlgProcess.h" />
     <ClInclude Include="CDlgUIDelay.h" />
-    <ClInclude Include="CmdLineParse.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="MiFastEngineTray.h" />
     <ClInclude Include="MiInterfaceHelper.h" />
@@ -166,7 +165,6 @@
     <ClCompile Include="CDlgIPF.cpp" />
     <ClCompile Include="CDlgProcess.cpp" />
     <ClCompile Include="CDlgUIDelay.cpp" />
-    <ClCompile Include="CmdLineParse.cpp" />
     <ClCompile Include="LogWnd.cpp" />
     <ClCompile Include="MiFastEngineTray.cpp" />
     <ClCompile Include="MiInterfaceHelper.cpp" />
