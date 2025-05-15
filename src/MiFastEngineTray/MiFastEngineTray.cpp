@@ -20,6 +20,7 @@
 #include <mutex>
 #include "Util_Token.h"
 #include "Worker_CheckHang.h"
+#include "Worker_MonitorWnd.h"
 
 #define MAX_LOADSTRING 100
 
@@ -30,6 +31,8 @@ HMENU g_hMenu = NULL;
 HWND g_hWnd = NULL;
 HWND statusbar;
 HWND listview1;
+
+static UINT32 g_uCallbackMsg = 0;
 
 std::mutex g_lstMtx;
 bool g_bShowTray = true;
@@ -252,6 +255,24 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 //
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
+    if (message == g_uCallbackMsg)
+    {
+        if (wParam == ABN_FULLSCREENAPP)
+        {
+            if (labs(lParam) == 1)
+            {
+                LOG_INFO("Enter Full Screen");
+                ListLog("FullScreen", "Enter Full Screen", REC_TYPE_INFO);
+            }
+            else
+            {
+                LOG_INFO("Exit Full Screen");
+                ListLog("FullScreen", "Exit Full Screen", REC_TYPE_INFO);
+            }
+        }
+        return 0;
+    }
+
     switch (message)
     {
     case WM_CREATE:
@@ -686,6 +707,14 @@ VOID OnCreate(HWND hWnd)
 
     ListInfoInit();
 
+    g_uCallbackMsg = RegisterWindowMessage(L"FullScreenCheck");
+
+    APPBARDATA abd = { 0 };
+    abd.cbSize = sizeof(APPBARDATA);
+    abd.hWnd = hWnd;
+    abd.uCallbackMessage = g_uCallbackMsg;
+    UINT_PTR uState = SHAppBarMessage(ABM_NEW, &abd);
+
     if (g_bShowTray)
     {
         //add notify icon
@@ -710,6 +739,7 @@ VOID OnCreate(HWND hWnd)
     Worker_IPC::StartClient();
     Worker_PerfCounter::start();
     Worker_CheckHang::start();
+    Worker_MonitorWnd::start();
 
     // Set up 1 second timer
     SetTimer(hWnd, 1, 1000, NULL);
@@ -731,6 +761,7 @@ VOID OnDestroy(HWND hWnd)
         DestroyMenu(g_hMenu);
     }
 
+    Worker_MonitorWnd::stop();
     Worker_CheckHang::stop();
     Worker_PerfCounter::stop();
     Worker_IPC::StopClient();
