@@ -19,6 +19,7 @@
 #include "Util_Token.h"
 #include "Worker_CheckHang.h"
 #include "Worker_MonitorWnd.h"
+#include "Worker_MonitorPower.h"
 #include <nlohmann/json.hpp>
 #include "../PluginIPF/PluginIPF.h"
 
@@ -33,6 +34,8 @@ HWND statusbar;
 HWND listview1;
 
 static UINT32 g_uCallbackMsg = 0;
+static HPOWERNOTIFY hNotify1 = NULL;
+static HPOWERNOTIFY hNotify2 = NULL;
 
 bool g_bShowTray = true;
 bool g_bExiting = false;
@@ -397,7 +400,13 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
             EndPaint(hWnd, &ps);
         }
         break;
-
+    case WM_POWERBROADCAST:
+    {
+        DWORD dwEventID = wParam;
+        LPVOID lpEventData = (LPVOID)lParam;
+        PowerEventCallback::OnPowerEvent(dwEventID, lpEventData);
+    }
+        break;
     case WM_NOTIFY:
     {
         int wmId = LOWORD(wParam);
@@ -711,11 +720,15 @@ VOID OnCreate(HWND hWnd)
         }
     }
 
+    hNotify1 = RegisterPowerSettingNotification(hWnd, &GUID_LIDSWITCH_STATE_CHANGE, DEVICE_NOTIFY_WINDOW_HANDLE);
+    hNotify2 = RegisterPowerSettingNotification(hWnd, &GUID_MONITOR_POWER_ON, DEVICE_NOTIFY_WINDOW_HANDLE);
+
     g_hNotifyEvent20 = MiInterfaceHelper::RegisterEVENT20(Event20Handler);
     Worker_IPC::StartClient();
     Worker_PerfCounter::start();
     Worker_CheckHang::start();
     Worker_MonitorWnd::start();
+    Worker_MonitorPower::start();
 
     // Set up 1 second timer
     SetTimer(hWnd, 1, 1000, NULL);
@@ -737,8 +750,18 @@ VOID OnDestroy(HWND hWnd)
         DestroyMenu(g_hMenu);
     }
 
-    Ipf_DisConnect();
+    if (hNotify1 != NULL)
+    {
+        UnregisterPowerSettingNotification(hNotify1);
+        hNotify1 = NULL;
+    }
+    if (hNotify2 != NULL)
+    {
+        UnregisterPowerSettingNotification(hNotify2);
+        hNotify2 = NULL;
+    }
 
+    Worker_MonitorPower::stop();
     Worker_MonitorWnd::stop();
     Worker_CheckHang::stop();
     Worker_PerfCounter::stop();
