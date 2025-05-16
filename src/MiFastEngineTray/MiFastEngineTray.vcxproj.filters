@@ -93,6 +93,12 @@
     <ClInclude Include="Worker_MonitorWnd.h">
       <Filter>Worker</Filter>
     </ClInclude>
+    <ClInclude Include="Worker_MonitorPower.h">
+      <Filter>Worker</Filter>
+    </ClInclude>
+    <ClInclude Include="Worker_IPF.h">
+      <Filter>Worker</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="MiFastEngineTray.cpp">
@@ -154,6 +160,12 @@
     </ClCompile>
     <ClCompile Include="LogWnd.cpp">
       <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="Worker_MonitorPower.cpp">
+      <Filter>Worker</Filter>
+    </ClCompile>
+    <ClCompile Include="Worker_IPF.cpp">
+      <Filter>Worker</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

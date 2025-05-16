@@ -154,6 +154,8 @@
     <ClInclude Include="Worker_CheckHandle.h" />
     <ClInclude Include="Util_Fix.h" />
     <ClInclude Include="Worker_IPC.h" />
+    <ClInclude Include="Worker_IPF.h" />
+    <ClInclude Include="Worker_MonitorPower.h" />
     <ClInclude Include="Worker_MonitorWnd.h" />
     <ClInclude Include="Worker_PerfCounter.h" />
   </ItemGroup>
@@ -176,6 +178,8 @@
     <ClCompile Include="Worker_CheckHandle.cpp" />
     <ClCompile Include="Util_Fix.cpp" />
     <ClCompile Include="Worker_IPC.cpp" />
+    <ClCompile Include="Worker_IPF.cpp" />
+    <ClCompile Include="Worker_MonitorPower.cpp" />
     <ClCompile Include="Worker_MonitorWnd.cpp" />
     <ClCompile Include="Worker_PerfCounter.cpp" />
   </ItemGroup>

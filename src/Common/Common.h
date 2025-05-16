@@ -22,7 +22,8 @@ enum IPC_DATA_TYPE {
     IPF_DATA = 3,
     Fix = 4,
     Full_Screen = 100,
-    Foreground_Wnd = 101,
+    Foreground_Wnd,
+    POWER_EVENT,
     Reply = 200,
 };
 

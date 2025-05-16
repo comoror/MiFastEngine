@@ -20,8 +20,8 @@
 #include "Worker_CheckHang.h"
 #include "Worker_MonitorWnd.h"
 #include "Worker_MonitorPower.h"
+#include "Worker_IPF.h"
 #include <nlohmann/json.hpp>
-#include "../PluginIPF/PluginIPF.h"
 
 #define MAX_LOADSTRING 100
 
@@ -306,8 +306,60 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
     switch (message)
     {
     case WM_CREATE:
+    {
+        RECT rcClient;
+        GetClientRect(hWnd, &rcClient);     //获取父窗口矩形
+
+        //获取IDD_DIALOG1的句柄
+        g_hDlg = CreateDialog(hInst, MAKEINTRESOURCE(IDD_DIALOG1), hWnd, WndProc);
+        //获取对话框的矩形
+        GetClientRect(g_hDlg, &rcDlg);
+        //UINT dpi = GetDpiForWindow(hDlg);
+        //rcDlg.bottom = rcDlg.bottom / (dpi / 96.0);
+
+        //设置界面宽度和位置
+        RECT rcDesktop;
+        SystemParametersInfo(SPI_GETWORKAREA, 0, &rcDesktop, 0);
+        MoveWindow(hWnd, (rcDesktop.right - rcDlg.right + 25) / 2, (rcDesktop.bottom - rcClient.bottom) / 2, rcDlg.right + 25, rcClient.bottom, TRUE);
+
+        //设置对话框位置
+        MoveWindow(g_hDlg, 0, 0, rcClient.right, rcDlg.bottom, TRUE);
+        ShowWindow(g_hDlg, SW_SHOW);
+
+        ////创建Edit控件
+        //hEdit = CreateWindowEx(WS_EX_CLIENTEDGE, _T("EDIT"), _T(""),
+        //    WS_CHILD | WS_VISIBLE | WS_VSCROLL | ES_MULTILINE | ES_AUTOVSCROLL,
+        //    0, rcDlg.bottom, rcClient.right, rcClient.bottom - rcDlg.bottom, hWnd, NULL, hInst, NULL);
+
+        ////设置窗口函数
+        //OldEditWndProc = SetWindowLongPtr(hEdit, GWLP_WNDPROC, (LONG_PTR)EditWindowProc);
+
+        ////设置字体
+        //HFONT hFont = CreateFont(30, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
+        //    OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH | FF_SWISS, _T("Consolas"));
+        //SendMessage(hEdit, WM_SETFONT, (WPARAM)hFont, TRUE);
+
+        statusbar = createStatusBar(hWnd, hInst);
+        //listview1 = createListView(hWnd, hInst);
+
+        //创建listview
+        listview1 = CreateWindowEx(
+            WS_EX_STATICEDGE,
+            WC_LISTVIEW/*TEXT("SysListView32")*/,
+            NULL,
+            WS_CHILD | WS_VISIBLE | LVS_REPORT | LVS_SINGLESEL | LVS_AUTOARRANGE,
+            0, rcDlg.bottom, rcClient.right, rcClient.bottom - rcDlg.bottom,
+            hWnd,
+            (HMENU)ID_LIST_VIEW,
+            hInst/*(HINSTANCE)GetWindowLong(hWnd, GWL_HINSTANCE)*/,
+            NULL
+        );
+
+        ListView_SetExtendedListViewStyle(listview1, LVS_EX_FULLROWSELECT | LVS_EX_GRIDLINES);
+        
         OnCreate(hWnd);
-        break;
+    }
+    break;
     case WM_NOTIFYICON:
     {
         switch (lParam)
@@ -631,60 +683,6 @@ static void Event20Handler(std::vector<BYTE> vecData)
 VOID OnCreate(HWND hWnd)
 {
     LOG_INFO("OnCreate");
-    RECT rcClient;
-    GetClientRect(hWnd, &rcClient);     //获取父窗口矩形
-
-    //获取IDD_DIALOG1的句柄
-    g_hDlg = CreateDialog(hInst, MAKEINTRESOURCE(IDD_DIALOG1), hWnd, WndProc);
-    //获取对话框的矩形
-    GetClientRect(g_hDlg, &rcDlg);
-    //UINT dpi = GetDpiForWindow(hDlg);
-    //rcDlg.bottom = rcDlg.bottom / (dpi / 96.0);
-
-    //设置界面宽度和位置
-    RECT rcDesktop;
-    SystemParametersInfo(SPI_GETWORKAREA, 0, &rcDesktop, 0);
-    MoveWindow(hWnd, (rcDesktop.right - rcDlg.right + 25) / 2, (rcDesktop.bottom - rcClient.bottom) / 2, rcDlg.right + 25, rcClient.bottom, TRUE);
-
-    //设置对话框位置
-    MoveWindow(g_hDlg, 0, 0, rcClient.right, rcDlg.bottom, TRUE);
-    ShowWindow(g_hDlg, SW_SHOW);
-
-    ////创建Edit控件
-    //hEdit = CreateWindowEx(WS_EX_CLIENTEDGE, _T("EDIT"), _T(""),
-    //    WS_CHILD | WS_VISIBLE | WS_VSCROLL | ES_MULTILINE | ES_AUTOVSCROLL,
-    //    0, rcDlg.bottom, rcClient.right, rcClient.bottom - rcDlg.bottom, hWnd, NULL, hInst, NULL);
-
-    ////设置窗口函数
-    //OldEditWndProc = SetWindowLongPtr(hEdit, GWLP_WNDPROC, (LONG_PTR)EditWindowProc);
-
-    ////设置字体
-    //HFONT hFont = CreateFont(30, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
-    //    OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH | FF_SWISS, _T("Consolas"));
-    //SendMessage(hEdit, WM_SETFONT, (WPARAM)hFont, TRUE);
-
-    statusbar = createStatusBar(hWnd, hInst);
-    //listview1 = createListView(hWnd, hInst);
-
-    //创建listview
-    listview1 = CreateWindowEx(
-        WS_EX_STATICEDGE,
-        WC_LISTVIEW/*TEXT("SysListView32")*/,
-        NULL,
-        WS_CHILD | WS_VISIBLE | LVS_REPORT | LVS_SINGLESEL | LVS_AUTOARRANGE,
-        0,rcDlg.bottom, rcClient.right, rcClient.bottom - rcDlg.bottom,
-        hWnd,
-        (HMENU)ID_LIST_VIEW,
-        hInst/*(HINSTANCE)GetWindowLong(hWnd, GWL_HINSTANCE)*/,
-        NULL
-    );
-
-    ListView_SetExtendedListViewStyle(listview1, LVS_EX_FULLROWSELECT | LVS_EX_GRIDLINES);
-
-    if (!Ipf_Connect("MiFastEngnieTray", "Xiaomi Fast Engine Tray"))
-    {
-        LOG_ERROR("Ipf_Connect() failed");
-    }
 
     CDlgIPF::Init(hInst, hWnd);
     CDlgUIDelay::Init(hInst, hWnd);
@@ -729,6 +727,7 @@ VOID OnCreate(HWND hWnd)
     Worker_CheckHang::start();
     Worker_MonitorWnd::start();
     Worker_MonitorPower::start();
+    Worker_IPF::start();
 
     // Set up 1 second timer
     SetTimer(hWnd, 1, 1000, NULL);
@@ -761,6 +760,7 @@ VOID OnDestroy(HWND hWnd)
         hNotify2 = NULL;
     }
 
+    Worker_IPF::stop();
     Worker_MonitorPower::stop();
     Worker_MonitorWnd::stop();
     Worker_CheckHang::stop();
