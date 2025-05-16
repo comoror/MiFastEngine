@@ -738,6 +738,9 @@ VOID OnDestroy(HWND hWnd)
 {
     LOG_INFO("OnDestroy");
     g_bExiting = true;
+
+    KillTimer(hWnd, 1);
+
     if (g_bShowTray)
     {
         NOTIFYICONDATA nid;
@@ -771,6 +774,11 @@ VOID OnDestroy(HWND hWnd)
 
 VOID ShowIPFData(int PL1, int PL2, int power, float temprature, int tdp)
 {
+    if (g_bExiting)
+    {
+        return;
+    }
+
     CHAR szText[64] = {0};
     
     // Update PL1 value
@@ -796,6 +804,11 @@ VOID ShowIPFData(int PL1, int PL2, int power, float temprature, int tdp)
 
 VOID ShowUIDelayData(std::string process, std::string type, std::string strData)
 {
+    if (g_bExiting)
+    {
+        return;
+    }
+
     std::string strInfo;
     //get process name from full path
     std::string procName = process.substr(process.find_last_of("\\") + 1);
@@ -809,6 +822,10 @@ VOID ShowUIDelayData(std::string process, std::string type, std::string strData)
 
 VOID ShowCpuData(double cpuUtility, double cpuUsage)
 {
+    if (g_bExiting)
+    {
+        return;
+    }
     CHAR szText[64] = { 0 };
     sprintf_s(szText, " CPU 利用率: %.2f%%, CPU 占用率: %.2f%%", cpuUtility, cpuUsage);
     SendMessage(statusbar, SB_SETTEXTA, 0, (LPARAM)szText);

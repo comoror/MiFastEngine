@@ -44,27 +44,35 @@ static VOID OnPipeMessage(DWORD pipeIndex, MemBuffer* rqstBuf, MemBuffer* rspBuf
 	{
 		auto jsonData = nlohmann::json::parse(strJsonUtf8);
 		g_dwCurrentPid = jsonData["process_id"];
-		rspBuf->AddItem((LPVOID)ipcData, sizeof(IPC_DATA));
+
+		IPC_DATA* ipcDataBroadcast = (IPC_DATA*)malloc(sizeof(IPC_DATA));
+		memcpy(ipcDataBroadcast, ipcData, sizeof(IPC_DATA));
+		std::thread([ipcDataBroadcast]() {
+			Worker_IPC::BroadcastMsg(ipcDataBroadcast, sizeof(IPC_DATA));
+			}).detach();
 	}
 	else if (ipcData->header.dataType == IPC_DATA_TYPE::Full_Screen)
 	{
 		auto jsonData = nlohmann::json::parse(strJsonUtf8);
 		g_bIsFullScreen = jsonData["is_fullscreen"];
-		rspBuf->AddItem((LPVOID)ipcData, sizeof(IPC_DATA));
+	
+		IPC_DATA* ipcDataBroadcast = (IPC_DATA*)malloc(sizeof(IPC_DATA));
+		memcpy(ipcDataBroadcast, ipcData, sizeof(IPC_DATA));
+		std::thread([ipcDataBroadcast]() {
+			Worker_IPC::BroadcastMsg(ipcDataBroadcast, sizeof(IPC_DATA));
+			}).detach();
 	}
-	else
-	{
-		nlohmann::json root;
-		root["pipe_index"] = pipeIndex;
-		std::string strJson = root.dump();
 
-		IPC_DATA ipcReplay = { 0 };
-		ipcReplay.header.dataType = IPC_DATA_TYPE::Reply;
-		ipcReplay.header.dataLen = strJson.length();
-		memcpy(ipcReplay.Data, strJson.c_str(), strJson.length());
+	nlohmann::json root;
+	root["pipe_index"] = pipeIndex;
+	std::string strJson = root.dump();
 
-		rspBuf->AddItem((LPVOID)&ipcReplay, sizeof(IPC_DATA));
-	}
+	IPC_DATA ipcReplay = { 0 };
+	ipcReplay.header.dataType = IPC_DATA_TYPE::Reply;
+	ipcReplay.header.dataLen = strJson.length();
+	memcpy(ipcReplay.Data, strJson.c_str(), strJson.length());
+
+	rspBuf->AddItem((LPVOID)&ipcReplay, sizeof(IPC_DATA));
 }
 
 void Worker_IPC::StartServer()
