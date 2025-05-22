@@ -32,8 +32,8 @@ ULONG CALLBACK DeviceCallback(PVOID Context, ULONG Type, PVOID Setting)
     }
 
     nlohmann::json root;
-    std::string strJson = root.dump();
     root["is_sleep"] = g_is_suspend;
+    std::string strJson = root.dump();
 
     IPC_DATA ipcData = { 0 };
     ipcData.header.dataType = IPC_DATA_TYPE::POWER_EVENT;
@@ -189,8 +189,8 @@ ULONG PowerEventCallback::OnPowerEvent(
                     ListLogW(L"PowerEvent", L"笔记本开盖。", REC_TYPE_INFO);
                 }
                 nlohmann::json root;
-                std::string strJson = root.dump();
                 root["lid_state"] = lidState;
+                std::string strJson = root.dump();
 
                 IPC_DATA ipcData = { 0 };
                 ipcData.header.dataType = IPC_DATA_TYPE::POWER_EVENT;
@@ -214,8 +214,8 @@ ULONG PowerEventCallback::OnPowerEvent(
                     ListLogW(L"PowerEvent", L"显示器开。", REC_TYPE_INFO);
                 }
                 nlohmann::json root;
-                std::string strJson = root.dump();
                 root["monitor_state"] = monitorState;
+                std::string strJson = root.dump();
 
                 IPC_DATA ipcData = { 0 };
                 ipcData.header.dataType = IPC_DATA_TYPE::POWER_EVENT;
