@@ -36,7 +36,8 @@ private:
 	//void ExecuteCurrentState(DWORD pipeIndex);
 
 	DWORD ReadPipe(DWORD pipeIndex);
-	DWORD WritePipe(DWORD pipeIndex);
+	//DWORD WritePipe(DWORD pipeIndex);
+	DWORD WritePipe2(DWORD pipeIndex, LPVOID msg, size_t msg_size);
 
 	void OnMessage(DWORD pipeIndex);
 	void OnConnected(DWORD pipeIndex);

@@ -68,7 +68,7 @@ DWORD CNamedPipeClient::Connect(LPCTSTR lpszPipeName, PPIPE_ON_MESSAGE pOnMessag
 		dwErr = GetLastError();
 		if (dwErr != ERROR_PIPE_BUSY)
 		{
-			DBG_PRINT("Could not open pipe. Error=%d\n", dwErr);
+			DBG_ERROR("Could not open pipe. Error=%d\n", dwErr);
 			return dwErr;
 		}
 
@@ -76,7 +76,7 @@ DWORD CNamedPipeClient::Connect(LPCTSTR lpszPipeName, PPIPE_ON_MESSAGE pOnMessag
 
 		if (!WaitNamedPipe(lpszPipeName, 20000))
 		{
-			DBG_PRINT("Could not open pipe: 20 second wait timed out.");
+			DBG_ERROR("Could not open pipe: 20 second wait timed out.");
 			return -1;
 		}
 	}
@@ -94,7 +94,7 @@ DWORD CNamedPipeClient::Connect(LPCTSTR lpszPipeName, PPIPE_ON_MESSAGE pOnMessag
 	if (!fSuccess)
 	{
 		dwErr = GetLastError();
-		DBG_PRINT("SetNamedPipeHandleState failed. GLE=%d\n", dwErr);
+		DBG_ERROR("SetNamedPipeHandleState failed. GLE=%d\n", dwErr);
 
 		CloseHandle(m_hPipe);
 		m_hPipe = INVALID_HANDLE_VALUE;
@@ -132,18 +132,21 @@ DWORD CNamedPipeClient::Connect(LPCTSTR lpszPipeName, PPIPE_ON_MESSAGE pOnMessag
 					if (!success && numBytesTransferred == 0)
 					{
 						//error happened
-						DBG_PRINT("GetOverlappedResult failed 1. GLE=%d\n", GetLastError());
+						DBG_ERROR("GetOverlappedResult failed 1. GLE=%d\n", GetLastError());
 						break;
 					}
 					else if (!success && numBytesTransferred > 0)
 					{
-						DBG_PRINT("GetOverlappedResult failed 2. GLE=%d\n", GetLastError());
-						break;
+						DBG_ERROR("GetOverlappedResult failed 2. numBytesTransferred: %d, GLE=%d\n", 
+							numBytesTransferred, GetLastError());
+						//break;
+						m_InBuffer->AddItem(m_PipeReadBuffer, numBytesTransferred);
+						OnMessage();
 					}
 					else
 					{
 						//completed
-						DBG_PRINT("Read overlapped successfully completed: %s\n", m_PipeReadBuffer);
+						DBG_INFO("Read overlapped successfully completed, numBytesTransferred: %d.\n", numBytesTransferred);
 						m_InBuffer->AddItem(m_PipeReadBuffer, numBytesTransferred);
 						OnMessage();
 					}
@@ -151,7 +154,7 @@ DWORD CNamedPipeClient::Connect(LPCTSTR lpszPipeName, PPIPE_ON_MESSAGE pOnMessag
 				else
 				{
 					//read completed
-					DBG_PRINT("Read successfully completed: %s\n", m_PipeReadBuffer);
+					DBG_INFO("Read successfully completed.\n");
 					m_InBuffer->AddItem(m_PipeReadBuffer, MAX_PIPE_BUFFER_SIZE);
 					OnMessage();
 				}
@@ -200,25 +203,25 @@ DWORD CNamedPipeClient::SendData(LPVOID msg, DWORD msg_size)
 	if (bWrite)
 	{
 		//write completed
-		DBG_PRINT("Write successfully completed\n");
+		DBG_INFO("Write successfully completed, dwWritten: %d\n", dwWritten);
 	}
 	else
 	{
 		DWORD dwErr = GetLastError();
 		if (dwErr == ERROR_IO_PENDING)
 		{
-			DBG_PRINT("WriteFile to pipe pending \n");
+			DBG_INFO("WriteFile to pipe pending \n");
 
 			BOOL bWaitResult = GetOverlappedResult(m_hPipe, &ovWrite, &dwWritten, TRUE);
 			if (bWaitResult)
 			{
 				//write completed
-				DBG_PRINT("Write overlapped successfully completed\n");
+				DBG_INFO("Write overlapped successfully completed, dwWritten: %d\n", dwWritten);
 			}
 			else
 			{
 				//error
-				DBG_PRINT("WriteFile to pipe failed. GLE=%d\n", GetLastError());
+				DBG_ERROR("WriteFile to pipe failed. GLE=%d\n", GetLastError());
 				Disconnect();
 
 				return dwErr;
@@ -227,7 +230,7 @@ DWORD CNamedPipeClient::SendData(LPVOID msg, DWORD msg_size)
 		else
 		{
 			//error
-			DBG_PRINT("WriteFile to pipe failed. GLE=%d\n", GetLastError());
+			DBG_ERROR("WriteFile to pipe failed 2. GLE=%d\n", GetLastError());
 			Disconnect();
 
 			return dwErr;
@@ -255,13 +258,13 @@ DWORD CNamedPipeClient::ReadPipe()
 		if (dwErr == ERROR_IO_PENDING)
 		{
 			//pending IO
-			DBG_PRINT("ReadFile from pipe pending \n");
+			DBG_INFO("ReadFile from pipe pending \n");
 			m_bPendingIO = TRUE;
 		}
 		else
 		{
 			//error
-			DBG_PRINT("ReadFile from pipe failed. GLE=%d\n", GetLastError());
+			DBG_ERROR("ReadFile from pipe failed. GLE=%d\n", dwErr);
 			m_bPendingIO = FALSE;
 			return dwErr;
 		}

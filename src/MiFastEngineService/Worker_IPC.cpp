@@ -45,22 +45,14 @@ static VOID OnPipeMessage(DWORD pipeIndex, MemBuffer* rqstBuf, MemBuffer* rspBuf
 		auto jsonData = nlohmann::json::parse(strJsonUtf8);
 		g_dwCurrentPid = jsonData["process_id"];
 
-		IPC_DATA* ipcDataBroadcast = (IPC_DATA*)malloc(sizeof(IPC_DATA));
-		memcpy(ipcDataBroadcast, ipcData, sizeof(IPC_DATA));
-		std::thread([ipcDataBroadcast]() {
-			Worker_IPC::BroadcastMsg(ipcDataBroadcast, sizeof(IPC_DATA));
-			}).detach();
+		Worker_IPC::BroadcastMsg(ipcData, sizeof(IPC_DATA));
 	}
 	else if (ipcData->header.dataType == IPC_DATA_TYPE::Full_Screen)
 	{
 		auto jsonData = nlohmann::json::parse(strJsonUtf8);
 		g_bIsFullScreen = jsonData["is_fullscreen"];
 	
-		IPC_DATA* ipcDataBroadcast = (IPC_DATA*)malloc(sizeof(IPC_DATA));
-		memcpy(ipcDataBroadcast, ipcData, sizeof(IPC_DATA));
-		std::thread([ipcDataBroadcast]() {
-			Worker_IPC::BroadcastMsg(ipcDataBroadcast, sizeof(IPC_DATA));
-			}).detach();
+		Worker_IPC::BroadcastMsg(ipcData, sizeof(IPC_DATA));
 	}
 
 	nlohmann::json root;
@@ -104,5 +96,16 @@ void Worker_IPC::StopServer()
 void Worker_IPC::BroadcastMsg(void* msg, size_t msg_size)
 {   
 	//broadcast the message to all connected clients
-    g_pPipeServer->BroadcastData(msg, msg_size);
+	void* msg_send = malloc(msg_size);
+	if (!msg_send)
+	{
+		return;
+	}
+	memcpy(msg_send, msg, msg_size);
+
+	std::thread([msg_send, msg_size]() {
+		g_pPipeServer->BroadcastData(msg_send, msg_size);
+		free(msg_send);
+		}).detach();
+
 }

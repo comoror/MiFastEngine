@@ -53,7 +53,7 @@ DWORD CNamedPipeServer::Run()
 			break;
 		}
 
-		DBG_PRINT("WaitForMultipleObjects %d\n", i);
+		DBG_INFO("WaitForMultipleObjects %d\n", i);
 
 		GetPendingOperationResult(i);
 		//ExecuteCurrentState(i);
@@ -161,6 +161,10 @@ void CNamedPipeServer::GetPendingOperationResult(DWORD pipeIndex)
 		case PipeStates::CONNECTING:
 			if (!success) 
 			{
+				DWORD dwErr = GetLastError();
+				DBG_ERROR("GetOverlappedResult fail: %d\n", dwErr);
+
+				DisconnectAndReconnect(pipeIndex);
 				return;
 			}
 			OnConnected(pipeIndex);
@@ -169,12 +173,16 @@ void CNamedPipeServer::GetPendingOperationResult(DWORD pipeIndex)
 		case PipeStates::READING:
 			if (!success) 
 			{
+				DWORD dwErr = GetLastError();
+				DBG_ERROR("GetOverlappedResult fail: %d\n", dwErr);
+
 				DisconnectAndReconnect(pipeIndex);
 				return;
 			}
 			else 
 			{
-				DBG_PRINT("Read overlapped successfully completed: %d\n", pipeIndex);
+				DBG_INFO("Read overlapped successfully completed: pipe %d, numBytesTransferred: %d\n", 
+					pipeIndex, numBytesTransferred);
 				m_instPipes[pipeIndex].mBytesRead = numBytesTransferred;
 				m_instPipes[pipeIndex].mRequestBuffer->ClearMemory();
 				m_instPipes[pipeIndex].mRequestBuffer->AddItem(m_instPipes[pipeIndex].mPipeReadBuffer,
@@ -242,7 +250,8 @@ DWORD CNamedPipeServer::ReadPipe(DWORD pipeIndex)
 
 	if (success && m_instPipes[pipeIndex].mBytesRead != 0) 
 	{
-		DBG_PRINT("Read successfully completed: %d\n", pipeIndex);
+		DBG_INFO("Read successfully completed: pipe %d, BytesRead: %d\n", 
+			pipeIndex, m_instPipes[pipeIndex].mBytesRead);
 		m_instPipes[pipeIndex].mPendingIO = FALSE;
 		return 0;
 	}
@@ -250,7 +259,7 @@ DWORD CNamedPipeServer::ReadPipe(DWORD pipeIndex)
 	DWORD lastError = GetLastError();
 	if (!success &&	((lastError == ERROR_IO_PENDING) || lastError == ERROR_MORE_DATA)) 
 	{
-		DBG_PRINT("ReadFile to pipe pending: %d\n", pipeIndex);
+		DBG_INFO("ReadFile to pipe pending: pipe %d\n", pipeIndex);
 		m_instPipes[pipeIndex].mPendingIO = TRUE;
 		return 0;
 	}
@@ -261,12 +270,71 @@ DWORD CNamedPipeServer::ReadPipe(DWORD pipeIndex)
 	return lastError;
 }
 
-DWORD CNamedPipeServer::WritePipe(DWORD pipeIndex)
+//DWORD CNamedPipeServer::WritePipe(DWORD pipeIndex)
+//{
+//	//lock
+//	std::lock_guard<std::mutex> lock(m_mutexWrite);
+//
+//	if (m_instPipes[pipeIndex].mResponseBuffer->GetCurrentSize() == 0)
+//	{
+//		return 0;
+//	}
+//
+//	DWORD bytesWritten;
+//	DWORD expectedBytesWritten;
+//	BOOL success;
+//
+//	OVERLAPPED ovWrite = { 0 };
+//	success = WriteFile(m_instPipes[pipeIndex].mPipeInstance.get(),
+//		m_instPipes[pipeIndex].mResponseBuffer->AccessMem(),
+//		static_cast<DWORD>(m_instPipes[pipeIndex].mResponseBuffer->GetCurrentSize()),
+//		&bytesWritten, 
+//		&ovWrite);
+//
+//	DBG_INFO("WriteFile to pipe %d, bytesWritten: %d.\n", pipeIndex, bytesWritten);
+//
+//	expectedBytesWritten =	static_cast<DWORD>(m_instPipes[pipeIndex].mResponseBuffer->GetCurrentSize());
+//
+//	if (success && bytesWritten == expectedBytesWritten) 
+//	{
+//		DBG_INFO("Write successfully completed: pipe %d, bytesWritten: %d\n", pipeIndex, bytesWritten);
+//		m_instPipes[pipeIndex].mResponseBuffer->ClearMemory();
+//		return 0;
+//	}
+//
+//	DWORD lastError = GetLastError();
+//	if (!success && (lastError == ERROR_IO_PENDING)) 
+//	{
+//		DBG_INFO("WriteFile to pipe pending: %d\n", pipeIndex);
+//		BOOL bWaitResult = GetOverlappedResult(m_instPipes[pipeIndex].mPipeInstance.get(), &ovWrite, &bytesWritten, TRUE);
+//		if (bWaitResult)
+//		{
+//			//write completed
+//			DBG_INFO("Write overlapped successfully completed: pipe %d\n", pipeIndex);
+//			m_instPipes[pipeIndex].mResponseBuffer->ClearMemory();
+//			return 0;
+//		}
+//		else
+//		{
+//			//error
+//			lastError = GetLastError();
+//			DBG_ERROR("WriteFile to pipe failed. GLE=%d: pipe %d\n", lastError, pipeIndex);
+//
+//			// An error occurred; disconnect from the client.
+//			DisconnectAndReconnect(pipeIndex);
+//			return lastError;
+//		}
+//	}
+//
+//	return 0;
+//}
+
+DWORD CNamedPipeServer::WritePipe2(DWORD pipeIndex, LPVOID msg, size_t msg_size)
 {
 	//lock
 	std::lock_guard<std::mutex> lock(m_mutexWrite);
 
-	if (m_instPipes[pipeIndex].mResponseBuffer->GetCurrentSize() == 0)
+	if (msg_size == 0)
 	{
 		return 0;
 	}
@@ -277,39 +345,37 @@ DWORD CNamedPipeServer::WritePipe(DWORD pipeIndex)
 
 	OVERLAPPED ovWrite = { 0 };
 	success = WriteFile(m_instPipes[pipeIndex].mPipeInstance.get(),
-		m_instPipes[pipeIndex].mResponseBuffer->AccessMem(),
-		static_cast<DWORD>(m_instPipes[pipeIndex].mResponseBuffer->GetCurrentSize()),
+		msg,
+		static_cast<DWORD>(msg_size),
 		&bytesWritten, 
 		&ovWrite);
 
-	DBG_PRINT("WriteFile to pipe %d: %s\n", pipeIndex, (char*)m_instPipes[pipeIndex].mResponseBuffer->AccessMem());
+	DBG_INFO("WriteFile to pipe %d, bytesWritten: %d.\n", pipeIndex, bytesWritten);
 
-	expectedBytesWritten =	static_cast<DWORD>(m_instPipes[pipeIndex].mResponseBuffer->GetCurrentSize());
+	expectedBytesWritten =	static_cast<DWORD>(msg_size);
 
 	if (success && bytesWritten == expectedBytesWritten) 
 	{
-		DBG_PRINT("Write successfully completed: %d\n", pipeIndex);
-		m_instPipes[pipeIndex].mResponseBuffer->ClearMemory();
+		DBG_INFO("Write successfully completed: pipe %d, bytesWritten: %d\n", pipeIndex, bytesWritten);
 		return 0;
 	}
 
 	DWORD lastError = GetLastError();
 	if (!success && (lastError == ERROR_IO_PENDING)) 
 	{
-		DBG_PRINT("WriteFile to pipe pending: %d\n", pipeIndex);
+		DBG_INFO("WriteFile to pipe pending: %d\n", pipeIndex);
 		BOOL bWaitResult = GetOverlappedResult(m_instPipes[pipeIndex].mPipeInstance.get(), &ovWrite, &bytesWritten, TRUE);
 		if (bWaitResult)
 		{
 			//write completed
-			DBG_PRINT("Write overlapped successfully completed: %d\n", pipeIndex);
-			m_instPipes[pipeIndex].mResponseBuffer->ClearMemory();
+			DBG_INFO("Write overlapped successfully completed: pipe %d\n", pipeIndex);
 			return 0;
 		}
 		else
 		{
 			//error
 			lastError = GetLastError();
-			DBG_PRINT("WriteFile to pipe failed. GLE=%d: %d\n", lastError, pipeIndex);
+			DBG_ERROR("WriteFile to pipe failed. GLE=%d: pipe %d\n", lastError, pipeIndex);
 
 			// An error occurred; disconnect from the client.
 			DisconnectAndReconnect(pipeIndex);
@@ -322,8 +388,7 @@ DWORD CNamedPipeServer::WritePipe(DWORD pipeIndex)
 
 DWORD CNamedPipeServer::SendData(DWORD pipeIndex, LPVOID msg, size_t msg_size)
 {
-	m_instPipes[pipeIndex].mResponseBuffer->AddItem(msg, msg_size);
-	return WritePipe(pipeIndex);
+	return WritePipe2(pipeIndex, msg, msg_size);
 }
 
 VOID CNamedPipeServer::BroadcastData(LPVOID msg, size_t msg_size)
@@ -341,9 +406,10 @@ void CNamedPipeServer::OnMessage(DWORD pipeIndex)
 {
 	if (m_pOnMessage != NULL)
 	{
-		m_pOnMessage(pipeIndex, m_instPipes[pipeIndex].mRequestBuffer.get(), m_instPipes[pipeIndex].mResponseBuffer.get());
+		std::unique_ptr<MemBuffer> ResponseBuffer(std::make_unique<MemBuffer>());
+		m_pOnMessage(pipeIndex, m_instPipes[pipeIndex].mRequestBuffer.get(), ResponseBuffer.get());
 
-		WritePipe(pipeIndex);
+		WritePipe2(pipeIndex, ResponseBuffer->AccessMem(), ResponseBuffer->GetCurrentSize());
 	}
 }
 

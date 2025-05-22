@@ -34,58 +34,71 @@ VOID OnMessage(MemBuffer* InBuf)
 {
     g_bConnected = true;
 
-    char* msg = (char*)InBuf->AccessMem();
+    void* msg = InBuf->AccessMem();
+    size_t msg_len = InBuf->GetCurrentSize();
 
-    IPC_DATA* ipcData = (IPC_DATA*)msg;
-    std::string strData = xsdk::util_string::wstring2string(xsdk::util_string::utf8string2wstring(ipcData->Data));
-
-    if (ipcData->header.dataType == IPC_DATA_TYPE::Common)
+    IPC_DATA* ipcData = (IPC_DATA*)malloc(msg_len);
+    if (!ipcData)
     {
-        LOG_INFO("Common: %s", ipcData->Data);
-        //LogOut(_T("Common: %hs"), ipcData->Data);
-        ListLogA("Common", (char*)strData.c_str(), REC_TYPE_INFO);
+        return;
     }
-    else if (ipcData->header.dataType == IPC_DATA_TYPE::Toast)
-    {
-        LOG_INFO("Toast: %s", ipcData->Data);
-        //LogOut(_T("Toast: %hs"), ipcData->Data);
-        ListLogA("Toast", (char*)strData.c_str(), REC_TYPE_WARNING);
-    }
-    else if (ipcData->header.dataType == IPC_DATA_TYPE::UI_DELAY)
-    {
-        LOG_INFO("UI_DELAY: %s", ipcData->Data);
-        //LogOut(_T("UI_DELAY: %hs"), ipcData->Data);
-        //ListLogA("UI_DELAY", strData.c_str(), REC_TYPE_INFO);
-        CDlgUIDelay::AddData(ipcData->Data);
-    }
-    else if (ipcData->header.dataType == IPC_DATA_TYPE::IPF_DATA)
-    {
-        LOG_INFO("IPF_DATA: %s", ipcData->Data);
+    memcpy(ipcData, msg, msg_len);
 
-        CDlgIPF::AddData(ipcData->Data);
-    }
-    else if (ipcData->header.dataType == IPC_DATA_TYPE::Fix)
-    {
-        LOG_INFO("IPF_DATA: %s", ipcData->Data);
+    LOG_DEBUG("ipcData Type: %d", ipcData->header.dataType);
 
-        auto jsonData = nlohmann::json::parse(ipcData->Data);
-        int fix_id = jsonData["fix_id"];
+    std::thread([ipcData]() {
+        std::string strData = xsdk::util_string::wstring2string(xsdk::util_string::utf8string2wstring(ipcData->Data));
 
-        ListLogA("Fix", "ÐÞ¸´¿ªÊ¼...", REC_TYPE_INFO);
-        if (Util_Fix::Fix(fix_id))
+        if (ipcData->header.dataType == IPC_DATA_TYPE::Common)
         {
-            ListLogA("Fix", "ÐÞ¸´Ê§°Ü£¡", REC_TYPE_ERROR);
+            LOG_DEBUG("Common: %s", ipcData->Data);
+            //LogOut(_T("Common: %hs"), ipcData->Data);
+            ListLogA("Common", (char*)strData.c_str(), REC_TYPE_INFO);
         }
-        else
+        else if (ipcData->header.dataType == IPC_DATA_TYPE::Toast)
         {
-            ListLogA("Fix", "ÐÞ¸´³É¹¦£¡", REC_TYPE_INFO);
+            LOG_DEBUG("Toast: %s", ipcData->Data);
+            //LogOut(_T("Toast: %hs"), ipcData->Data);
+            ListLogA("Toast", (char*)strData.c_str(), REC_TYPE_WARNING);
+        }
+        else if (ipcData->header.dataType == IPC_DATA_TYPE::UI_DELAY)
+        {
+            LOG_DEBUG("UI_DELAY: %s", ipcData->Data);
+            //LogOut(_T("UI_DELAY: %hs"), ipcData->Data);
+            //ListLogA("UI_DELAY", strData.c_str(), REC_TYPE_INFO);
+            CDlgUIDelay::AddData(ipcData->Data);
+        }
+        else if (ipcData->header.dataType == IPC_DATA_TYPE::IPF_DATA)
+        {
+            LOG_DEBUG("IPF_DATA: %s", ipcData->Data);
+
+            CDlgIPF::AddData(ipcData->Data);
+        }
+        else if (ipcData->header.dataType == IPC_DATA_TYPE::Fix)
+        {
+            LOG_INFO("IPF_DATA: %s", ipcData->Data);
+
+            auto jsonData = nlohmann::json::parse(ipcData->Data);
+            int fix_id = jsonData["fix_id"];
+
+            ListLogA("Fix", "ÐÞ¸´¿ªÊ¼...", REC_TYPE_INFO);
+            if (Util_Fix::Fix(fix_id))
+            {
+                ListLogA("Fix", "ÐÞ¸´Ê§°Ü£¡", REC_TYPE_ERROR);
+            }
+            else
+            {
+                ListLogA("Fix", "ÐÞ¸´³É¹¦£¡", REC_TYPE_INFO);
+            }
+
+        }
+        else  if (ipcData->header.dataType == IPC_DATA_TYPE::Reply)
+        {
+            LOG_INFO("Reply: %s", ipcData->Data);
         }
 
-    }
-    else  if (ipcData->header.dataType == IPC_DATA_TYPE::Reply)
-    {
-        LOG_INFO("Reply: %s", ipcData->Data);
-    }
+        free(ipcData);
+        }).detach();
 }
 
 //restart pipe client
@@ -179,8 +192,18 @@ void Worker_IPC::StopClient()
 
 void Worker_IPC::SendMsg(void* msg, size_t msg_size)
 {
-    if (pPipeClient)
+    void* msg_send = malloc(msg_size);
+    if (!msg_send)
     {
-        pPipeClient->SendData(msg, msg_size);
+        return;
     }
+    memcpy(msg_send, msg, msg_size);
+
+    std::thread([msg_send, msg_size]() {
+        if (pPipeClient)
+        {
+            pPipeClient->SendData(msg_send, msg_size);
+        }
+        free(msg_send);
+        }).detach();
 }
