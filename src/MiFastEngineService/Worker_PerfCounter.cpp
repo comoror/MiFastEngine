@@ -26,9 +26,10 @@ struct PerfInfo
 struct PerfRecord
 {
     DWORD dwUtilitySum;
-    DWORD dwUsageSum;
     DWORD dwUtilityCount;   //记录CPU Utility 大于阈值的次数
-    DWORD dwUsageCount;     //记录CPU Usage 大于阈值的次数
+
+    //DWORD dwUsageSum;
+    //DWORD dwUsageCount;     //记录CPU Usage 大于阈值的次数
 };
 
 static DWORD g_dwLowFreqCount = 0;
@@ -206,14 +207,6 @@ static int thread_func()
                     // Loop through the array and print the instance name and counter value.
                     for (DWORD i = 0; i < dwItemCount; i++)
                     {
-                        if (dwCount >= 10)
-                            break;
-
-                        double fUsage = pItems[i].FmtValue.doubleValue / sysInfo.dwNumberOfProcessors;
-                        double fUtility = fUtilityTotal * fUsage / fUsageTotal;
-                        if (fUsage < 5 || fUtility < 5)
-                            continue;
-
                         if (wcscmp(pItems[i].szName, L"Idle") == 0 ||
                             wcscmp(pItems[i].szName, L"_Total") == 0 ||
                             wcscmp(pItems[i].szName, L"Idle:0") == 0)
@@ -231,84 +224,69 @@ static int thread_func()
                             dwPid = _wtoi(p + 1);
                         }
 
+                        double fUsage = pItems[i].FmtValue.doubleValue / sysInfo.dwNumberOfProcessors;
+                        double fUtility = fUtilityTotal * fUsage / fUsageTotal;
+
+                        if (fUtility < 10)
+                        {
+                            if (g_mapPerfRecords.find(dwPid) != g_mapPerfRecords.end())
+                            {
+                                LOG_DEBUG("%03d, name: %ws, pid: %d utility: %.1f%% usage: %.1f%%", 
+                                    g_mapPerfRecords[dwPid].dwUtilityCount, szName, dwPid, fUtility, fUsage);
+                                g_mapPerfRecords.erase(dwPid);
+                            }
+                            continue;
+                        }
+
+                        if (dwCount >= 10)
+                        {
+                            pPerfInfo[dwCount].dwPid = dwPid;
+                            wcscpy_s(pPerfInfo[dwCount].szName, MAX_PATH, szName);
+                            pPerfInfo[dwCount].fUtility = fUtility;
+                            pPerfInfo[dwCount].fUsage = fUsage;
+
+                            dwCount++;
+                        }
+
+                        if (g_mapPerfRecords.find(dwPid) == g_mapPerfRecords.end())
+                        {
+                            PerfRecord record = { 0 };
+                            g_mapPerfRecords.insert(std::make_pair(dwPid, record));
+                        }
+
+                        g_mapPerfRecords[dwPid].dwUtilityCount++;
+                        g_mapPerfRecords[dwPid].dwUtilitySum += fUtility;
+
                         //if (wcsstr(pItems[i].szName, L"CPU") != NULL)
                         {
-                            wprintf(L"name: %s, pid: %d utility: %.1f%% usage: %.1f%%\n", szName, dwPid,
-                                fUtility, fUsage);
+                            //LOG_DEBUG("%3d, name: %ws, pid: %d utility: %.1f%% usage: %.1f%%", 
+                            //    g_mapPerfRecords[dwPid].dwUtilityCount, szName, dwPid,
+                            //    fUtility, fUsage);
                         }
 
-                        pPerfInfo[dwCount].dwPid = dwPid;
-                        wcscpy_s(pPerfInfo[dwCount].szName, MAX_PATH, szName);
-                        pPerfInfo[dwCount].fUtility = fUtility;
-                        pPerfInfo[dwCount].fUsage = fUsage;
-
-                        if (pPerfInfo[dwCount].fUtility > 10.0 || pPerfInfo[dwCount].fUsage > 10.0)
+                        if (g_mapPerfRecords[dwPid].dwUtilityCount > 60)
                         {
-                            PerfRecord& record = g_mapPerfRecords[pPerfInfo[dwCount].dwPid];
-                            if (pPerfInfo[dwCount].fUtility > 10.0)
+                            // Log the warning
+                            LOG_INFO("PID: %d, Name: %ws need toast, Utility Count: %d",
+                                dwPid, szName, g_mapPerfRecords[dwPid].dwUtilityCount);
+
+                            // show toast
+                            std::wstring strTitle = L"CPU占用率报警";
+                            std::wstring strContent = L"检测到进程（" + std::wstring(szName)
+                                + L".exe）在过去一分钟内CPU占用率过高（平均值>";
+
+                            DWORD dwAverageUtility = g_mapPerfRecords[dwPid].dwUtilitySum / g_mapPerfRecords[dwPid].dwUtilityCount;
+                            strContent += std::to_wstring(dwAverageUtility) + L"%），请检查。";
+
+                            // Reset the count
+                            g_mapPerfRecords[dwPid].dwUtilityCount = 0;
+                            g_mapPerfRecords[dwPid].dwUtilitySum = 0;
+
+                            if (g_dwCurrentPid != dwPid)
                             {
-                                record.dwUtilityCount++;
-                                record.dwUtilitySum += pPerfInfo[dwCount].fUtility;
-                            }
-                            else
-                            {
-                                record.dwUtilityCount = 0; // Reset if not greater than threshold
-                                record.dwUtilitySum = 0;{}
-                            }
-                            if (pPerfInfo[dwCount].fUsage > 10.0)
-                            {
-                                record.dwUsageCount++;
-                                record.dwUsageSum += pPerfInfo[dwCount].fUsage;
-                            }
-                            else
-                            {
-                                record.dwUsageCount = 0; // Reset if not greater than threshold
-                                record.dwUsageSum = 0;
-                            }
-
-                            // Log the data
-                            LOG_INFO("PID: %d, Name: %ws, Utility: %.1f%%, Usage: %.1f%%",
-                                pPerfInfo[dwCount].dwPid, pPerfInfo[dwCount].szName,
-                                pPerfInfo[dwCount].fUtility, pPerfInfo[dwCount].fUsage);
-
-                            if (record.dwUtilityCount > 60 || record.dwUsageCount > 60)
-                            {
-                                // Log the warning
-                                LOG_INFO("PID: %d, Name: %ws need toast, Utility Count: %d, Usage Count: %d",
-                                    pPerfInfo[dwCount].dwPid, pPerfInfo[dwCount].szName,
-                                    record.dwUtilityCount, record.dwUsageCount);
-
-                                // show toast
-                                std::wstring strTitle = L"CPU占用率报警";
-                                std::wstring strContent = L"检测到进程（" + std::wstring(szName)
-                                    + L".exe）在过去一分钟内CPU占用率过高（平均值>";
-
-
-                                if (record.dwUtilityCount > 60)
-                                {
-                                    DWORD dwAverageUtility = record.dwUtilitySum / record.dwUtilityCount;
-                                    strContent += std::to_wstring(dwAverageUtility) + L"%），请检查。";
-                                }
-                                else
-                                {
-                                    DWORD dwAverageUsage = record.dwUsageSum / record.dwUsageCount;
-                                    strContent += std::to_wstring(dwAverageUsage) + L"%），请检查。";
-                                }
-
-
-                                // Reset the count
-                                record.dwUtilityCount = 0;
-                                record.dwUtilitySum = 0;
-                                record.dwUsageCount = 0;
-                                record.dwUsageSum = 0;
-
-                                if (g_dwCurrentPid != pPerfInfo[dwCount].dwPid)
-                                {
-                                    Worker_Toast::ShowToastEx((int)MFE_warning::cpu_high_usage, strTitle, strContent);
-                                }
+                                Worker_Toast::ShowToastEx((int)MFE_warning::cpu_high_usage, strTitle, strContent);
                             }
                         }
-                        dwCount++;
                     }
                 }
 
