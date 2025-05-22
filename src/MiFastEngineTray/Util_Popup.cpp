@@ -65,15 +65,15 @@ bool Util_Popup::PopupWindow()
 		}
 
 		CloseHandle(hToken);
+		bRunning = false;
 		return true;
 	}
 	else
 	{
         LOG_ERROR("GetElevatedTokenFromSystem failed");
-        return false;
+		bRunning = false;
+		return false;
 	}
-
-    bRunning = false;
 }
 
 void Util_Popup::CloseWindow() {
