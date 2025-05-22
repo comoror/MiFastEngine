@@ -7,6 +7,6 @@
         mc:Ignorable="d"
         Title="MiFastEngineToast"  Height="500" Width="1500"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
-        Topmost="True" ShowInTaskbar="False" Loaded="Window_Loaded">
+        Topmost="True" ShowInTaskbar="False" ShowActivated="False" Loaded="Window_Loaded">
     <StackPanel x:Name="ToastStackPanel" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="5"/>
 </Window>
