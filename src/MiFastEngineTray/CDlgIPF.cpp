@@ -8,6 +8,7 @@
 static HWND hDlgIpf = NULL;
 static HWND listIPF = NULL;
 static int g_listIndex = 0;
+static std::mutex g_lstMtx;
 
 extern HINSTANCE hInst;
 extern VOID ShowIPFData(int PL1, int PL2, int power, float temprature, int tdp);
@@ -46,6 +47,8 @@ static VOID ListInfoInit()
 
 static VOID ListInfoAdd(int PL1, int PL2, int power, float temprature, int tdp)
 {
+    std::lock_guard<std::mutex> lock(g_lstMtx);
+
     if (g_listIndex >= 1000)
     {
         SendMessage(listIPF, LVM_DELETEALLITEMS, 0, 0);

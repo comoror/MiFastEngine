@@ -9,7 +9,10 @@ static std::mutex g_lstMtx;
 
 static VOID ListLog(std::wstring wstrTime, std::wstring wstrEvent, std::wstring wstrContent, int type)
 {
-    std::thread([=]() {
+    std::thread([move_wstrTime = std::move(wstrTime), 
+                 move_wstrEvent = std::move(wstrEvent), 
+                 move_wstrContent = std::move(wstrContent),
+                 type]() {
         std::lock_guard<std::mutex> lock(g_lstMtx);
         if (g_listIndex >= 1000)
         {
@@ -34,15 +37,15 @@ static VOID ListLog(std::wstring wstrTime, std::wstring wstrEvent, std::wstring 
         SendMessage(listview1, LVM_SETITEM, 0, (LPARAM)&item);
 
         item.iSubItem = 2;
-        item.pszText = (LPWSTR)wstrTime.c_str();
+        item.pszText = (LPWSTR)move_wstrTime.c_str();
         SendMessage(listview1, LVM_SETITEM, 0, (LPARAM)&item);
 
         item.iSubItem = 3;
-        item.pszText = (LPWSTR)wstrEvent.c_str();
+        item.pszText = (LPWSTR)move_wstrEvent.c_str();
         SendMessage(listview1, LVM_SETITEM, 0, (LPARAM)&item);
 
         item.iSubItem = 4;
-        item.pszText = (LPWSTR)wstrContent.c_str();
+        item.pszText = (LPWSTR)move_wstrContent.c_str();
         SendMessage(listview1, LVM_SETITEM, 0, (LPARAM)&item);
 
         item.iSubItem = 5;

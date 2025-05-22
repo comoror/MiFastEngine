@@ -10,6 +10,7 @@
 static HWND hDlgUIDelay = NULL;
 static HWND listUIDelay = NULL;
 static int g_listIndex = 0;
+static std::mutex g_lstMtx;
 
 extern VOID ShowUIDelayData(std::string process, std::string type, std::string strData);
 extern VOID CenterDlg(HWND hDlg, int width, int height);
@@ -56,6 +57,8 @@ static VOID ListInfoInit()
 
 static VOID ListInfoAdd(const char* strCsvData)
 {
+    std::lock_guard<std::mutex> lock(g_lstMtx);
+
     if (g_listIndex >= 1000)
     {
         SendMessage(listUIDelay, LVM_DELETEALLITEMS, 0, 0);
