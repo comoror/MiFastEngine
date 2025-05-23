@@ -7,6 +7,7 @@
 #include "Worker_IPC.h"
 #include "Worker_CheckHandle.h"
 #include <shellapi.h>
+#include <wtsapi32.h>
 #include <stdio.h>
 #include "CDlgIPF.h"
 #include "CDlgUIDelay.h"
@@ -384,6 +385,46 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
         }
     }
         break;
+    case WM_WTSSESSION_CHANGE:
+    {
+        if (wParam == WTS_SESSION_LOGON)
+        {
+            //用户登录
+            LOG_INFO("User logon");
+            ListLogA("User", "用户登录。", REC_TYPE_INFO);
+        }
+        else if (wParam == WTS_SESSION_LOGOFF)
+        {
+            //用户注销
+            LOG_INFO("User logoff");
+            ListLogA("User", "用户注销。", REC_TYPE_INFO);
+        }
+        else if (wParam == WTS_SESSION_LOCK)
+        {
+            //用户锁定
+            LOG_INFO("User lock");
+            ListLogA("User", "用户锁定。", REC_TYPE_INFO);
+        }
+        else if (wParam == WTS_SESSION_UNLOCK)
+        {
+            //用户解锁
+            LOG_INFO("User unlock");
+            ListLogA("User", "用户解锁。", REC_TYPE_INFO);
+        }
+        else if (wParam == WTS_REMOTE_CONNECT)
+        {
+            //远程连接
+            LOG_INFO("User remote connect");
+            ListLogA("User", "远程连接。", REC_TYPE_INFO);
+        }
+        else if (wParam == WTS_REMOTE_DISCONNECT)
+        {
+            //远程断开
+            LOG_INFO("User remote disconnect");
+            ListLogA("User", "远程断开。", REC_TYPE_INFO);
+        }
+    }
+    break;
     case WM_COMMAND:
         {
             int wmId = LOWORD(wParam);
@@ -720,6 +761,12 @@ VOID OnCreate(HWND hWnd)
 
     hNotify1 = RegisterPowerSettingNotification(hWnd, &GUID_LIDSWITCH_STATE_CHANGE, DEVICE_NOTIFY_WINDOW_HANDLE);
     hNotify2 = RegisterPowerSettingNotification(hWnd, &GUID_MONITOR_POWER_ON, DEVICE_NOTIFY_WINDOW_HANDLE);
+
+    //注册session change事件
+    if (!WTSRegisterSessionNotification(hWnd, NOTIFY_FOR_THIS_SESSION))
+    {
+        LOG_ERROR("WTSRegisterSessionNotification failed: %d!", GetLastError());
+    }
 
     g_hNotifyEvent20 = MiInterfaceHelper::RegisterEVENT20(Event20Handler);
     Worker_IPC::StartClient();
