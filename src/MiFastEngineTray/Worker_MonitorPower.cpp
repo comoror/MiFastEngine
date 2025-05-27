@@ -264,24 +264,24 @@ ULONG PowerEventCallback::OnPowerEvent(
                 GUID powerSchemePersonality = *(GUID*)pPowerSetting->Data;
                 if (IsEqualGUID(GUID_MIN_POWER_SAVINGS, powerSchemePersonality))
                 {
-                    strPowerSetting += "GUID_POWERSCHEME_PERSONALITY: High Performance";
-                    ListLogW(L"PowerEvent", L"系统电源计划：高性能(High Performance)。", REC_TYPE_INFO);
+                    strPowerSetting += "GUID_POWERSCHEME_PERSONALITY: 高性能(GUID_MIN_POWER_SAVINGS)";
+                    ListLogW(L"PowerEvent", L"系统电源计划：高性能(GUID_MIN_POWER_SAVINGS)。", REC_TYPE_INFO);
                     //IDC_STATIC_POWER_PERF
-                    SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_POWER_PERF), WM_SETTEXT, 0, (LPARAM)L"高性能(High Performance)");
+                    SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_POWER_PERF), WM_SETTEXT, 0, (LPARAM)L"高性能(MIN_POWER_SAVINGS)");
                 }
                 else if (IsEqualGUID(GUID_MAX_POWER_SAVINGS, powerSchemePersonality))
                 {
-                    strPowerSetting += "GUID_POWERSCHEME_PERSONALITY: Power Saver";
-                    ListLogW(L"PowerEvent", L"系统电源计划：节电模式（Power Saver）。", REC_TYPE_INFO);
+                    strPowerSetting += "GUID_POWERSCHEME_PERSONALITY: 节能(GUID_MAX_POWER_SAVINGS)";
+                    ListLogW(L"PowerEvent", L"系统电源计划：节能(GUID_MAX_POWER_SAVINGS)。", REC_TYPE_INFO);
                     //IDC_STATIC_POWER_PERF
-                    SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_POWER_PERF), WM_SETTEXT, 0, (LPARAM)L"节电模式（Power Saver）");
+                    SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_POWER_PERF), WM_SETTEXT, 0, (LPARAM)L"节能(MAX_POWER_SAVINGS)");
                 }
                 else if (IsEqualGUID(GUID_TYPICAL_POWER_SAVINGS, powerSchemePersonality))
                 {
-                    strPowerSetting += "GUID_POWERSCHEME_PERSONALITY: Balanced";
-                    ListLogW(L"PowerEvent", L"系统电源计划：平衡（Balanced）。", REC_TYPE_INFO);
+                    strPowerSetting += "GUID_POWERSCHEME_PERSONALITY: 平衡(GUID_TYPICAL_POWER_SAVINGS)";
+                    ListLogW(L"PowerEvent", L"系统电源计划：平衡(GUID_TYPICAL_POWER_SAVINGS)。", REC_TYPE_INFO);
                     //IDC_STATIC_POWER_PERF
-                    SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_POWER_PERF), WM_SETTEXT, 0, (LPARAM)L"平衡（Balanced）");
+                    SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_POWER_PERF), WM_SETTEXT, 0, (LPARAM)L"平衡(TYPICAL_POWER_SAVINGS)");
                 }
                 else
                 {
@@ -298,14 +298,17 @@ ULONG PowerEventCallback::OnPowerEvent(
                 if (displayState == MONITOR_DISPLAY_STATE::PowerMonitorOff)
                 {
                     strPowerSetting += "GUID_SESSION_DISPLAY_STATUS: The display is off";
+                    ListLogW(L"PowerEvent", L"会话显示器：off。", REC_TYPE_INFO);
                 }
                 else if (displayState == MONITOR_DISPLAY_STATE::PowerMonitorOn)
                 {
                     strPowerSetting += "GUID_SESSION_DISPLAY_STATUS: The display is on";
+                    ListLogW(L"PowerEvent", L"会话显示器：on。", REC_TYPE_INFO);
                 }
                 else if (displayState == MONITOR_DISPLAY_STATE::PowerMonitorDim)
                 {
                     strPowerSetting += "GUID_SESSION_DISPLAY_STATUS: The display is dimmed";
+                    ListLogW(L"PowerEvent", L"会话显示器：dim。", REC_TYPE_INFO);
                 }
             }
             else if (IsEqualGUID(GUID_SESSION_USER_PRESENCE, pPowerSetting->PowerSetting)) {

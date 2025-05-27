@@ -44,6 +44,7 @@ static HPOWERNOTIFY hNotify1 = NULL;
 static HPOWERNOTIFY hNotify2 = NULL;
 static HPOWERNOTIFY hNotify3 = NULL;
 static HPOWERNOTIFY hNotify4 = NULL;
+static HPOWERNOTIFY hNotify5 = NULL;
 
 static HANDLE hEffectivePowerModeNotify = NULL;
 
@@ -825,7 +826,7 @@ static void WINAPI EffectivePowerModeCallback(
         LOG_INFO("EffectivePowerModeBatterySaver\n");
         ListLogW(L"电源事件", L"电源模式：EffectivePowerModeBatterySaver。", REC_TYPE_INFO);
         //IDC_STATIC_OS_PERF
-        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_OS_PERF), WM_SETTEXT, 0, (LPARAM)L"电池节能模式");
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_OS_PERF), WM_SETTEXT, 0, (LPARAM)L"电池节能模式(BatterySaver)");
         break;
     }
     case EffectivePowerModeBetterBattery:  //最佳能效
@@ -833,7 +834,7 @@ static void WINAPI EffectivePowerModeCallback(
         LOG_INFO("EffectivePowerModeBetterBattery\n");
         ListLogW(L"电源事件", L"电源模式：最佳能效。", REC_TYPE_INFO);
         //IDC_STATIC_OS_PERF
-        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_OS_PERF), WM_SETTEXT, 0, (LPARAM)L"最佳能效");
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_OS_PERF), WM_SETTEXT, 0, (LPARAM)L"最佳能效(BetterBattery)");
         break;
     }
     case EffectivePowerModeBalanced:   //平衡
@@ -841,7 +842,7 @@ static void WINAPI EffectivePowerModeCallback(
         LOG_INFO("EffectivePowerModeBalanced\n");
         ListLogW(L"电源事件", L"电源模式：平衡。", REC_TYPE_INFO);
         //IDC_STATIC_OS_PERF
-        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_OS_PERF), WM_SETTEXT, 0, (LPARAM)L"平衡");
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_OS_PERF), WM_SETTEXT, 0, (LPARAM)L"平衡(Balanced)");
         break;
     }
     case EffectivePowerModeHighPerformance:
@@ -849,7 +850,7 @@ static void WINAPI EffectivePowerModeCallback(
         LOG_INFO("EffectivePowerModeHighPerformance\n");
         ListLogW(L"电源事件", L"电源模式：EffectivePowerModeHighPerformance。", REC_TYPE_INFO);
         //IDC_STATIC_OS_PERF
-        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_OS_PERF), WM_SETTEXT, 0, (LPARAM)L"高性能");
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_OS_PERF), WM_SETTEXT, 0, (LPARAM)L"高性能(HighPerformance)");
         break;
     }
     case EffectivePowerModeMaxPerformance:   //最佳性能
@@ -857,7 +858,7 @@ static void WINAPI EffectivePowerModeCallback(
         LOG_INFO("EffectivePowerModeMaxPerformance\n");
         ListLogW(L"电源事件", L"电源模式：最佳性能。", REC_TYPE_INFO);
         //IDC_STATIC_OS_PERF
-        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_OS_PERF), WM_SETTEXT, 0, (LPARAM)L"最佳性能");
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_OS_PERF), WM_SETTEXT, 0, (LPARAM)L"最佳性能(MaxPerformance)");
         break;
     }
     case EffectivePowerModeGameMode:
@@ -865,7 +866,7 @@ static void WINAPI EffectivePowerModeCallback(
         LOG_INFO("EffectivePowerModeGameMode\n");
         ListLogW(L"电源事件", L"电源模式：EffectivePowerModeGameMode。", REC_TYPE_INFO);
         //IDC_STATIC_OS_PERF
-        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_OS_PERF), WM_SETTEXT, 0, (LPARAM)L"游戏模式");
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_OS_PERF), WM_SETTEXT, 0, (LPARAM)L"游戏模式(GameMode)");
         break;
     }
     case EffectivePowerModeMixedReality:
@@ -873,7 +874,7 @@ static void WINAPI EffectivePowerModeCallback(
         LOG_INFO("EffectivePowerModeMixedReality\n");
         ListLogW(L"电源事件", L"电源模式：EffectivePowerModeMixedReality。", REC_TYPE_INFO);
         //IDC_STATIC_OS_PERF
-        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_OS_PERF), WM_SETTEXT, 0, (LPARAM)L"混合现实模式");
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_OS_PERF), WM_SETTEXT, 0, (LPARAM)L"混合现实模式(MixedReality)");
         break;
     }
     default:
@@ -932,6 +933,7 @@ VOID OnCreate(HWND hWnd)
     hNotify2 = RegisterPowerSettingNotification(hWnd, &GUID_MONITOR_POWER_ON, DEVICE_NOTIFY_WINDOW_HANDLE);
     hNotify3 = RegisterPowerSettingNotification(hWnd, &GUID_SYSTEM_AWAYMODE, DEVICE_NOTIFY_WINDOW_HANDLE);
     hNotify4 = RegisterPowerSettingNotification(hWnd, &GUID_POWERSCHEME_PERSONALITY, DEVICE_NOTIFY_WINDOW_HANDLE);
+    hNotify5 = RegisterPowerSettingNotification(hWnd, &GUID_SESSION_DISPLAY_STATUS, DEVICE_NOTIFY_WINDOW_HANDLE);
 
     PowerRegisterForEffectivePowerModeNotifications(EFFECTIVE_POWER_MODE_V2,
         EffectivePowerModeCallback,
@@ -1003,6 +1005,11 @@ VOID OnDestroy(HWND hWnd)
     {
         UnregisterPowerSettingNotification(hNotify4);
         hNotify4 = NULL;
+    }
+    if (hNotify5 != NULL)
+    {
+        UnregisterPowerSettingNotification(hNotify5);
+        hNotify5 = NULL;
     }
 
     Worker_IPF::stop();
