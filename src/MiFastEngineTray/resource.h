@@ -38,6 +38,10 @@
 #define IDC_STATIC_PL4                  1012
 #define IDC_STATIC_DELAY_TYPE           1012
 #define IDC_CHECK1                      1012
+#define IDC_STATIC_BIOS_PERF            1013
+#define IDC_STATIC_OS_PERF              1014
+#define IDC_STATIC_PROC4                1015
+#define IDC_STATIC_POWER_PERF           1015
 #define ID_NOTIFY_SHOW                  32771
 #define ID_NOTIFY_EXIT                  32772
 #define ID_32773                        32773
@@ -52,6 +56,16 @@
 #define ID_OPEN_DLL                     32782
 #define ID_OPEN_HANDLE                  32783
 #define ID_OPEN_ATTR                    32784
+#define ID_32785                        32785
+#define ID_32786                        32786
+#define ID_32787                        32787
+#define ID_SHOW_IPF                     32788
+#define ID_SHOW_UIDELAY                 32789
+#define ID_32790                        32790
+#define ID_32791                        32791
+#define ID_RESET_PL1                    32792
+#define ID_SET_EMPTY_WORKSET            32793
+#define ID_SET_PL1                      32794
 #define IDC_STATIC                      -1
 
 // Next default values for new objects
@@ -60,7 +74,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NO_MFC                     1
 #define _APS_NEXT_RESOURCE_VALUE        138
-#define _APS_NEXT_COMMAND_VALUE         32785
+#define _APS_NEXT_COMMAND_VALUE         32795
 #define _APS_NEXT_CONTROL_VALUE         1013
 #define _APS_NEXT_SYMED_VALUE           110
 #endif

@@ -223,3 +223,68 @@ VOID MiInterfaceHelper::UnRegisterEVENT20(HANDLE hEventNotify)
 	}
 }
 
+////////////////////////////////////////////////////////////////////////////////
+#define WMI_GET             0xFA00
+#define WMI_SET             0xFB00
+
+#define FUNC_METHOD         0x0800
+
+#define PERFORMANCE_MODE    0x0800
+
+#define WMI_EXEC_SUCCESS    0x8000
+#define WMI_EXEC_FAIL       0xE000
+
+int MiInterfaceHelper::GetPerformanceMode()
+{
+	std::vector<USHORT> data_in = { WMI_GET, FUNC_METHOD, PERFORMANCE_MODE };
+	std::vector<USHORT> data_out;
+
+	HRESULT hr = MiInterfaceHelper::ExecCmd(data_in, data_out);
+	if (SUCCEEDED(hr))
+	{
+		if (data_out.size() > 2 && data_out[0] == WMI_EXEC_SUCCESS && data_out[1] == PERFORMANCE_MODE)
+		{
+			int mode = data_out[2];
+			LOG_INFO("Performance mode: %d", mode);
+			return mode; // Return the performance mode
+		}
+		else
+		{
+			LOG_ERROR("Failed to get performance mode, internal error");
+			return -2; // Error code
+		}
+	}
+	else
+	{
+		LOG_ERROR("Failed to get performance mode, hr = %08X", hr);
+		return -1; // Error code
+	}
+}
+
+int MiInterfaceHelper::SetPerformanceMode(int mode)
+{
+	std::vector<USHORT> data_in = { WMI_SET, FUNC_METHOD, (USHORT)mode };
+	std::vector<USHORT> data_out;
+
+	HRESULT hr = MiInterfaceHelper::ExecCmd(data_in, data_out);
+	if (SUCCEEDED(hr))
+	{
+		if (data_out.size() > 0 && data_out[0] == WMI_EXEC_SUCCESS)
+		{
+			LOG_INFO("Set Performance mode success");
+			return 0;
+		}
+		else
+		{
+			LOG_ERROR("Failed to set performance mode, internal error");
+			return -2; // Error code
+		}
+	}
+	else
+	{
+		LOG_ERROR("Failed to set performance mode, hr = %08X", hr);
+		return -1; // Error code
+	}
+
+	return 0;
+}

@@ -3,26 +3,31 @@
 
 #include "framework.h"
 #include "MiFastEngineTray.h"
-#include "Util_UI.h"
-#include "Worker_IPC.h"
-#include "Worker_CheckHandle.h"
 #include <shellapi.h>
 #include <wtsapi32.h>
 #include <stdio.h>
+#include <string>
+#include <Common.h>
+#include <nlohmann/json.hpp>
+#include <powersetting.h>
+
+#include "MiInterfaceHelper.h"
+
+#include "Util_UI.h"
+#include "Util_Fix.h"
+#include "Util_Token.h"
+
 #include "CDlgIPF.h"
 #include "CDlgUIDelay.h"
 #include "CDlgProcess.h"
-#include "MiInterfaceHelper.h"
-#include <string>
+
+#include "Worker_IPC.h"
+#include "Worker_CheckHandle.h"
 #include "Worker_PerfCounter.h"
-#include "Util_Fix.h"
-#include <Common.h>
-#include "Util_Token.h"
 #include "Worker_CheckHang.h"
 #include "Worker_MonitorWnd.h"
 #include "Worker_MonitorPower.h"
 #include "Worker_IPF.h"
-#include <nlohmann/json.hpp>
 
 #define MAX_LOADSTRING 100
 
@@ -37,6 +42,10 @@ HWND listview1;
 static UINT32 g_uCallbackMsg = 0;
 static HPOWERNOTIFY hNotify1 = NULL;
 static HPOWERNOTIFY hNotify2 = NULL;
+static HPOWERNOTIFY hNotify3 = NULL;
+static HPOWERNOTIFY hNotify4 = NULL;
+
+static HANDLE hEffectivePowerModeNotify = NULL;
 
 bool g_bShowTray = true;
 bool g_bExiting = false;
@@ -697,6 +706,80 @@ LRESULT CALLBACK EditWindowProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM l
     return CallWindowProc((WNDPROC)OldEditWndProc, hWnd, message, wParam, lParam);
 }
 
+void ShowBiosPerfMode(int mode)
+{
+    switch (mode)
+    {
+    case 1: //Balance mode
+        LOG_INFO("Performance mode: Balance");
+        ListLogA("Performance", "BIOS性能模式：平衡(1)。", REC_TYPE_INFO);
+        //IDC_STATIC_BIOS_PERF
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"平衡模式(1)");
+        break;
+    case 2: //Silence mode
+        LOG_INFO("Performance mode: Silence");
+        ListLogA("Performance", "BIOS性能模式：静音(2)。", REC_TYPE_INFO);
+        //IDC_STATIC_BIOS_PERF
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"静音模式(2)");
+        break;
+    case 3: //Turbo mode
+        LOG_INFO("Performance mode: Turbo");
+        ListLogA("Performance", "BIOS性能模式：Turbo(3)。", REC_TYPE_INFO);
+        //IDC_STATIC_BIOS_PERF
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"Turbo模式(3)");
+        break;
+    case 4: //Full Speed mode
+        LOG_INFO("Performance mode: Full Speed");
+        ListLogA("Performance", "BIOS性能模式：极速(4)。", REC_TYPE_INFO);
+        //IDC_STATIC_BIOS_PERF
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"极速模式(4)");
+        break;
+    case 5: //Smart mode1(EPO DC 1)
+        LOG_INFO("Performance mode: Smart mode 1 (EPO DC 1)");
+        ListLogA("Performance", "BIOS性能模式：智能模式1(5:EPO DC 1)。", REC_TYPE_INFO);
+        //IDC_STATIC_BIOS_PERF
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"智能模式1(5:EPO DC 1)");
+        break;
+    case 6: //Smart mode2(EPO DC 7)
+        LOG_INFO("Performance mode: Smart mode 2 (EPO DC 7)");
+        ListLogA("Performance", "BIOS性能模式：智能模式2(6:EPO DC 7)。", REC_TYPE_INFO);
+        //IDC_STATIC_BIOS_PERF
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"智能模式2(6:EPO DC 7)");
+        break;
+    case 7: //Smart mode3-Turbo
+        LOG_INFO("Performance mode: Smart mode 3 (Turbo)");
+        ListLogA("Performance", "BIOS性能模式：智能模式3(Turbo)。", REC_TYPE_INFO);
+        //IDC_STATIC_BIOS_PERF
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"智能模式3(Turbo)");
+        break;
+    case 8: //Smart mode4-Balance
+        LOG_INFO("Performance mode: Smart mode 4 (Balance)");
+        ListLogA("Performance", "BIOS性能模式：智能模式4(7:平衡)。", REC_TYPE_INFO);
+        //IDC_STATIC_BIOS_PERF
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"智能模式4(7:平衡)");
+        break;
+    case 9: //Intelligent mode
+        LOG_INFO("Performance mode: Intelligent mode");
+        ListLogA("Performance", "BIOS性能模式：智能模式(8)。", REC_TYPE_INFO);
+        //IDC_STATIC_BIOS_PERF
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"智能模式(8)");
+        break;
+    case 10: //Long battery life mode
+        LOG_INFO("Performance mode: Long battery life mode");
+        ListLogA("Performance", "BIOS性能模式：长续航模式(9)。", REC_TYPE_INFO);
+        //IDC_STATIC_BIOS_PERF
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"长续航模式(9)");
+        break;
+    default:
+        LOG_INFO("Performance mode: Unknown (%d)", mode);
+        ListLogA("Performance", "BIOS性能模式：未知。", REC_TYPE_WARNING);
+        //IDC_STATIC_BIOS_PERF
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"未知模式");
+        break;
+    }
+
+}
+
 HANDLE g_hNotifyEvent20 = NULL;
 
 static void Event20Handler(std::vector<BYTE> vecData)
@@ -710,15 +793,101 @@ static void Event20Handler(std::vector<BYTE> vecData)
 
     BYTE funcType = vecData[0];
     BYTE funcData = vecData[1];
+    BYTE funcData2 = vecData[2]; //可能有用
 
-    if (funcType == 0x01 && funcData == 0x12)  //Fn+1
+    if (funcType == 0x01)
     {
-        ShowWindow(g_hWnd, SW_SHOW);
-        //bring to front
-        SetForegroundWindow(g_hWnd);
+        if (funcData == 0x12)  //Fn+1
+        {
+            ShowWindow(g_hWnd, SW_SHOW);
+            //bring to front
+            SetForegroundWindow(g_hWnd);
+        }
+        else if(funcData == 0x16) //perf mode
+        {
+            ShowBiosPerfMode(funcData2);
+        }
     }
 
     LOG_INFO("%hs", strData.c_str());
+}
+
+//EFFECTIVE_POWER_MODE_CALLBACK 
+static void WINAPI EffectivePowerModeCallback(
+    EFFECTIVE_POWER_MODE Mode,
+    VOID* Context
+)
+{
+    switch (Mode)
+    {
+    case EffectivePowerModeBatterySaver:
+    {
+        LOG_INFO("EffectivePowerModeBatterySaver\n");
+        ListLogW(L"电源事件", L"电源模式：EffectivePowerModeBatterySaver。", REC_TYPE_INFO);
+        //IDC_STATIC_OS_PERF
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_OS_PERF), WM_SETTEXT, 0, (LPARAM)L"电池节能模式");
+        break;
+    }
+    case EffectivePowerModeBetterBattery:  //最佳能效
+    {
+        LOG_INFO("EffectivePowerModeBetterBattery\n");
+        ListLogW(L"电源事件", L"电源模式：最佳能效。", REC_TYPE_INFO);
+        //IDC_STATIC_OS_PERF
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_OS_PERF), WM_SETTEXT, 0, (LPARAM)L"最佳能效");
+        break;
+    }
+    case EffectivePowerModeBalanced:   //平衡
+    {
+        LOG_INFO("EffectivePowerModeBalanced\n");
+        ListLogW(L"电源事件", L"电源模式：平衡。", REC_TYPE_INFO);
+        //IDC_STATIC_OS_PERF
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_OS_PERF), WM_SETTEXT, 0, (LPARAM)L"平衡");
+        break;
+    }
+    case EffectivePowerModeHighPerformance:
+    {
+        LOG_INFO("EffectivePowerModeHighPerformance\n");
+        ListLogW(L"电源事件", L"电源模式：EffectivePowerModeHighPerformance。", REC_TYPE_INFO);
+        //IDC_STATIC_OS_PERF
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_OS_PERF), WM_SETTEXT, 0, (LPARAM)L"高性能");
+        break;
+    }
+    case EffectivePowerModeMaxPerformance:   //最佳性能
+    {
+        LOG_INFO("EffectivePowerModeMaxPerformance\n");
+        ListLogW(L"电源事件", L"电源模式：最佳性能。", REC_TYPE_INFO);
+        //IDC_STATIC_OS_PERF
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_OS_PERF), WM_SETTEXT, 0, (LPARAM)L"最佳性能");
+        break;
+    }
+    case EffectivePowerModeGameMode:
+    {
+        LOG_INFO("EffectivePowerModeGameMode\n");
+        ListLogW(L"电源事件", L"电源模式：EffectivePowerModeGameMode。", REC_TYPE_INFO);
+        //IDC_STATIC_OS_PERF
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_OS_PERF), WM_SETTEXT, 0, (LPARAM)L"游戏模式");
+        break;
+    }
+    case EffectivePowerModeMixedReality:
+    {
+        LOG_INFO("EffectivePowerModeMixedReality\n");
+        ListLogW(L"电源事件", L"电源模式：EffectivePowerModeMixedReality。", REC_TYPE_INFO);
+        //IDC_STATIC_OS_PERF
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_OS_PERF), WM_SETTEXT, 0, (LPARAM)L"混合现实模式");
+        break;
+    }
+    default:
+    {
+        LOG_INFO("Unknown effective power mode\n");
+
+        WCHAR buf[1024];
+        swprintf_s(buf, _countof(buf), L"Unknown effective power mode: %d", (DWORD)Mode);
+        ListLogW(L"电源事件", buf, REC_TYPE_WARNING);
+        //IDC_STATIC_OS_PERF
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_OS_PERF), WM_SETTEXT, 0, (LPARAM)L"未知电源模式");
+        break;
+    }
+    }
 }
 
 VOID OnCreate(HWND hWnd)
@@ -761,12 +930,22 @@ VOID OnCreate(HWND hWnd)
 
     hNotify1 = RegisterPowerSettingNotification(hWnd, &GUID_LIDSWITCH_STATE_CHANGE, DEVICE_NOTIFY_WINDOW_HANDLE);
     hNotify2 = RegisterPowerSettingNotification(hWnd, &GUID_MONITOR_POWER_ON, DEVICE_NOTIFY_WINDOW_HANDLE);
+    hNotify3 = RegisterPowerSettingNotification(hWnd, &GUID_SYSTEM_AWAYMODE, DEVICE_NOTIFY_WINDOW_HANDLE);
+    hNotify4 = RegisterPowerSettingNotification(hWnd, &GUID_POWERSCHEME_PERSONALITY, DEVICE_NOTIFY_WINDOW_HANDLE);
+
+    PowerRegisterForEffectivePowerModeNotifications(EFFECTIVE_POWER_MODE_V2,
+        EffectivePowerModeCallback,
+        NULL,
+        &hEffectivePowerModeNotify);
 
     //注册session change事件
     if (!WTSRegisterSessionNotification(hWnd, NOTIFY_FOR_THIS_SESSION))
     {
         LOG_ERROR("WTSRegisterSessionNotification failed: %d!", GetLastError());
     }
+
+    int mode = MiInterfaceHelper::GetPerformanceMode();
+    ShowBiosPerfMode(mode);
 
     g_hNotifyEvent20 = MiInterfaceHelper::RegisterEVENT20(Event20Handler);
     Worker_IPC::StartClient();
@@ -799,6 +978,12 @@ VOID OnDestroy(HWND hWnd)
         DestroyMenu(g_hMenu);
     }
 
+    if (hEffectivePowerModeNotify)
+    {
+        PowerUnregisterFromEffectivePowerModeNotifications(hEffectivePowerModeNotify);
+        hEffectivePowerModeNotify = NULL;
+    }
+
     if (hNotify1 != NULL)
     {
         UnregisterPowerSettingNotification(hNotify1);
@@ -808,6 +993,16 @@ VOID OnDestroy(HWND hWnd)
     {
         UnregisterPowerSettingNotification(hNotify2);
         hNotify2 = NULL;
+    }
+    if (hNotify3 != NULL)
+    {
+        UnregisterPowerSettingNotification(hNotify3);
+        hNotify3 = NULL;
+    }
+    if (hNotify4 != NULL)
+    {
+        UnregisterPowerSettingNotification(hNotify4);
+        hNotify4 = NULL;
     }
 
     Worker_IPF::stop();

@@ -1,9 +1,12 @@
 #include "framework.h"
+#include "resource.h"
 #include "Worker_MonitorPower.h"
 #include "Worker_IPC.h"
 #include <powrprof.h>
 #include <Common.h>
 #pragma comment(lib, "Powrprof.lib")
+
+extern HWND g_hDlg;
 
 int g_is_suspend = 0;
 HPOWERNOTIFY g_power_notify_handle = NULL;
@@ -262,18 +265,30 @@ ULONG PowerEventCallback::OnPowerEvent(
                 if (IsEqualGUID(GUID_MIN_POWER_SAVINGS, powerSchemePersonality))
                 {
                     strPowerSetting += "GUID_POWERSCHEME_PERSONALITY: High Performance";
+                    ListLogW(L"PowerEvent", L"系统电源计划：高性能(High Performance)。", REC_TYPE_INFO);
+                    //IDC_STATIC_POWER_PERF
+                    SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_POWER_PERF), WM_SETTEXT, 0, (LPARAM)L"高性能(High Performance)");
                 }
                 else if (IsEqualGUID(GUID_MAX_POWER_SAVINGS, powerSchemePersonality))
                 {
                     strPowerSetting += "GUID_POWERSCHEME_PERSONALITY: Power Saver";
+                    ListLogW(L"PowerEvent", L"系统电源计划：节电模式（Power Saver）。", REC_TYPE_INFO);
+                    //IDC_STATIC_POWER_PERF
+                    SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_POWER_PERF), WM_SETTEXT, 0, (LPARAM)L"节电模式（Power Saver）");
                 }
                 else if (IsEqualGUID(GUID_TYPICAL_POWER_SAVINGS, powerSchemePersonality))
                 {
-                    strPowerSetting += "GUID_POWERSCHEME_PERSONALITY: Automatic";
+                    strPowerSetting += "GUID_POWERSCHEME_PERSONALITY: Balanced";
+                    ListLogW(L"PowerEvent", L"系统电源计划：平衡（Balanced）。", REC_TYPE_INFO);
+                    //IDC_STATIC_POWER_PERF
+                    SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_POWER_PERF), WM_SETTEXT, 0, (LPARAM)L"平衡（Balanced）");
                 }
                 else
                 {
                     strPowerSetting += "GUID_POWERSCHEME_PERSONALITY: " + xsdk::util_string::guid_to_string(powerSchemePersonality);
+                    ListLogW(L"PowerEvent", L"系统电源计划：自定义。", REC_TYPE_INFO);
+                    //IDC_STATIC_POWER_PERF
+                    SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_POWER_PERF), WM_SETTEXT, 0, (LPARAM)L"自定义");
                 }
             }
             else if (IsEqualGUID(GUID_SESSION_DISPLAY_STATUS, pPowerSetting->PowerSetting))
@@ -311,9 +326,11 @@ ULONG PowerEventCallback::OnPowerEvent(
                 DWORD awayModeState = *(DWORD*)pPowerSetting->Data;
                 if (awayModeState == 0) {
                     strPowerSetting += "GUID_SYSTEM_AWAYMODE: Away mode is off";
+                    ListLogW(L"PowerEvent", L"离开模式（away mode）关闭。", REC_TYPE_INFO);
                 }
                 else {
                     strPowerSetting += "GUID_SYSTEM_AWAYMODE: Away mode is on";
+                    ListLogW(L"PowerEvent", L"进入离开模式（away mode）。", REC_TYPE_INFO);
                 }
             }
 

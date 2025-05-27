@@ -14,5 +14,8 @@ public:
 
 	static HANDLE RegisterEVENT20(HIDEventCallBack callback);
 	static VOID	  UnRegisterEVENT20(HANDLE hEventNotify);
+
+	static int GetPerformanceMode();
+	static int SetPerformanceMode(int mode);
 };
 
