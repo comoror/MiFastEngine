@@ -233,7 +233,9 @@ static int thread_func()
                             {
                                 LOG_DEBUG("%03d, name: %ws, pid: %d utility: %.1f%% usage: %.1f%%", 
                                     g_mapPerfRecords[dwPid].dwUtilityCount, szName, dwPid, fUtility, fUsage);
-                                g_mapPerfRecords.erase(dwPid);
+
+                                std::map<DWORD, PerfRecord>::iterator it = g_mapPerfRecords.find(dwPid);
+                                g_mapPerfRecords.erase(it);
                             }
                             continue;
                         }
@@ -343,7 +345,7 @@ End:
 void Worker_PerfCounter::start()
 {
     // Create a exit event
-    g_hExitEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+    g_hExitEvent = CreateEvent(NULL, FALSE, FALSE, NULL);
     // Start a thread
     work_thread = std::thread(thread_func);
 }

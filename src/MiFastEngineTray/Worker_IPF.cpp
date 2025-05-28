@@ -5,11 +5,18 @@
 void Worker_IPF::start()
 {
     std::thread([]() {
+        DWORD dwCurrentSessionID = WTSGetActiveConsoleSessionId();
+        char szIpfSessionName[MAX_PATH] = { 0 };
+        char szIpfSessionDesc[MAX_PATH] = { 0 };
+    
 #ifdef _DEBUG
-        if (!Ipf_Connect("MiFastEngnieTrayDebug", "Xiaomi Fast Engine Tray Debug"))
+        sprintf_s(szIpfSessionName, "MiFastEngnieTrayDebug_%d", dwCurrentSessionID);
+        sprintf_s(szIpfSessionDesc, "Xiaomi Fast Engine Tray Debug %d", dwCurrentSessionID);
 #else
-        if (!Ipf_Connect("MiFastEngnieTray", "Xiaomi Fast Engine Tray"))
+        sprintf_s(szIpfSessionName, "MiFastEngnieTray_%d", dwCurrentSessionID);
+        sprintf_s(szIpfSessionDesc, "Xiaomi Fast Engine Tray %d", dwCurrentSessionID);
 #endif
+        if (!Ipf_Connect(szIpfSessionName, szIpfSessionDesc))
         {
             LOG_ERROR("Ipf_Connect() failed");
             ListLogW(L"IPF", L"IPF connect fail", REC_TYPE_ERROR);

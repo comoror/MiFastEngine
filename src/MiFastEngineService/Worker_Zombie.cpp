@@ -19,6 +19,25 @@ static ULONG g_dwZombieThreshold = 500;
 static HANDLE g_hExitEvent = NULL;
 static std::thread zombie_thread;
 
+static std::wstring xGetProcessName(DWORD dwProcessID)
+{
+    HANDLE hProcess = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, dwProcessID);
+    if (hProcess == NULL)
+    {
+        return L"";
+    }
+    WCHAR szImageName[MAX_PATH] = { 0 };
+    GetProcessImageFileNameW(hProcess, szImageName, MAX_PATH);
+    CloseHandle(hProcess);
+    std::wstring processName(szImageName);
+    size_t pos = processName.find_last_of(L"\\");
+    if (pos != std::wstring::npos)
+    {
+        processName = processName.substr(pos + 1);
+    }
+    return processName;
+}
+
 static ULONG LoadZombieThreshold()
 {
 	//read registry value
@@ -34,7 +53,7 @@ static ULONG LoadZombieThreshold()
 		}
 		else
 		{
-			LOG_INFO("ZombieHandleThreshold: %d", ulZombieThreshold);
+			LOG_INFO("ZombieHandleThreshold: %u", ulZombieThreshold);
 		}
 		RegCloseKey(hKey);
 	}
@@ -57,7 +76,7 @@ static BOOL CheckLastToastTime()
         }
         else
         {
-            LOG_INFO("LastToastTime: %d", ulLastToastTime);
+            LOG_INFO("LastToastTime: %u", ulLastToastTime);
         }
         RegCloseKey(hKey);
     }
@@ -89,10 +108,10 @@ static VOID SaveLastToastTime()
 // HandleCheck
 ////////////////////////////////////////////////////////////////
 
-static DWORD xEnumProcess(std::map<HANDLE, std::tuple<HANDLE, std::wstring>>& mapDeletingProcess)
+static DWORD xEnumProcess(
+	std::map<HANDLE, std::tuple<HANDLE, std::wstring>>& mapDeletingProcess,
+	std::map<HANDLE, std::tuple<HANDLE, std::wstring>>& mapNormalProcess)
 {
-	std::map<HANDLE, std::tuple<HANDLE, std::wstring>> mapNormalProcess;
-
 	NTSTATUS status = 0;
 	HANDLE processHandle = NULL;
 	DWORD dwCount = 0;
@@ -244,12 +263,13 @@ UCHAR xGetHandleTypeIndex(const wchar_t* pTypeName)
 	return retTypeIndex;
 }
 
-static ULONG xEnumZombieHandles(DWORD& dwProcessID)
+static ULONG xEnumZombieHandles(DWORD& dwProcessID, std::wstring& strProcessName)
 {
 	std::map<HANDLE, std::tuple<HANDLE, std::wstring>> mapDeletingProcess;
+	std::map<HANDLE, std::tuple<HANDLE, std::wstring>> mapNormalProcess;
 
-	DWORD dwZombieCount = xEnumProcess(mapDeletingProcess);
-	LOG_INFO("Zombie Process Count: %d", dwZombieCount);
+	DWORD dwZombieCount = xEnumProcess(mapDeletingProcess, mapNormalProcess);
+	LOG_INFO("Zombie Process Count: %u", dwZombieCount);
 
 	UCHAR processHandleIndex = xGetHandleTypeIndex(L"Process");
 	ULONG ulZombieProcessCount = 0;
@@ -314,7 +334,7 @@ static ULONG xEnumZombieHandles(DWORD& dwProcessID)
 				}
 			}
 
-			LOG_INFO("Total Zombie ProcessHandle Count: %d", ulZombieProcessCount);
+			LOG_INFO("Total Zombie ProcessHandle Count: %u", ulZombieProcessCount);
 
 			ULONG_PTR ulLastProcessId = -1;
 			std::map<ULONG_PTR, DWORD> mapProcessId;
@@ -358,11 +378,18 @@ static ULONG xEnumZombieHandles(DWORD& dwProcessID)
 					//}
 					//else
 					//{
-					LOG_INFO("\tProcessId: %6zu, ZombieHandleCount: %6zd", it.first, it.second);
+                    std::wstring strProcName = L"";
+					if (mapDeletingProcess.find((HANDLE)it.first) != mapDeletingProcess.end())
+						strProcName = std::get<1>(mapDeletingProcess[(HANDLE)it.first]);
+
+					LOG_INFO("\tProcessId: %6zu, ZombieHandleCount: %6u, ProcessName: %ws", 
+						it.first, it.second, strProcName.c_str());
 
 					if (dwProcessID == 0)
 					{
 						dwProcessID = (DWORD)(HANDLE)it.first;
+						strProcessName = strProcName;
+
 						ulZombieHandleCount = it.second;
 					}
 					//}
@@ -397,18 +424,26 @@ static int thread_func()
 		
 		iInterval++;
 
-		if (iInterval >= 60)
+		if (iInterval >= 600)
 		{
             iInterval = 0;
 
             DWORD dwProcessID = 0;
-            //check zombie process
-            ULONG ulZombieHandleCount = xEnumZombieHandles(dwProcessID);
-            if (ulZombieHandleCount > 500)
+			std::wstring strProcessName = L"";
+			//check zombie process
+            ULONG ulZombieHandleCount = xEnumZombieHandles(dwProcessID, strProcessName);
+            if (ulZombieHandleCount > g_dwZombieThreshold)
             {
-                LOG_INFO("Zombie Process Handle Count: %d", ulZombieHandleCount);
+                if (strProcessName.empty())
+                {
+                    strProcessName = xGetProcessName(dwProcessID);
+                }
+
+                LOG_INFO("ProcessID: %u, Zombie Count: %u, ProcessName: %ws", 
+					dwProcessID, ulZombieHandleCount, strProcessName.c_str());
+
                 std::wstring strTitle = L"僵尸进程句柄提示";
-                std::wstring strContent = L"发现进程(PID="
+                std::wstring strContent = L"发现进程\"" + strProcessName + L"\"(PID="
 					+ std::to_wstring(dwProcessID) + L")存在过多僵尸句柄(" 
 					+ std::to_wstring(ulZombieHandleCount) + L")，可能影响系统流畅运行。";
 

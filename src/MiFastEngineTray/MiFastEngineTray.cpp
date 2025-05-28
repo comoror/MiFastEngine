@@ -132,7 +132,10 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 
 #ifndef _DEBUG
     //单实例检测
-    HANDLE hMutex = CreateMutex(NULL, TRUE, L"Global\\MiFastEngineTray");
+    DWORD dwSessionID = WTSGetActiveConsoleSessionId();
+    TCHAR szMutexName[64] = { 0 };
+    _stprintf_s(szMutexName, _T("Global\\MiFastEngineTray_%d"), dwSessionID);
+    HANDLE hMutex = CreateMutex(NULL, TRUE, szMutexName);
     if (GetLastError() == ERROR_ALREADY_EXISTS)
     {
         //已经有一个实例在运行, 找到窗口并激活
@@ -909,26 +912,6 @@ VOID OnCreate(HWND hWnd)
     abd.uCallbackMessage = g_uCallbackMsg;
     UINT_PTR uState = SHAppBarMessage(ABM_NEW, &abd);
 
-    if (g_bShowTray)
-    {
-        //add notify icon
-        NOTIFYICONDATA nid;
-        nid.cbSize = sizeof(NOTIFYICONDATA);
-        nid.hWnd = hWnd;
-        nid.uID = 1;
-        nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
-        nid.uCallbackMessage = WM_NOTIFYICON;
-        nid.hIcon = LoadIcon(hInst, MAKEINTRESOURCE(IDI_MIFASTENGINETRAY));
-        wcscpy_s(nid.szTip, L"双击显示主界面");
-        Shell_NotifyIcon(NIM_ADD, &nid);
-
-        HMENU hMenu = LoadMenuA(GetModuleHandle(NULL), MAKEINTRESOURCEA(IDR_MENU1));
-        if (hMenu)
-        {
-            g_hMenu = GetSubMenu(hMenu, 0);
-        }
-    }
-
     hNotify1 = RegisterPowerSettingNotification(hWnd, &GUID_LIDSWITCH_STATE_CHANGE, DEVICE_NOTIFY_WINDOW_HANDLE);
     hNotify2 = RegisterPowerSettingNotification(hWnd, &GUID_MONITOR_POWER_ON, DEVICE_NOTIFY_WINDOW_HANDLE);
     hNotify3 = RegisterPowerSettingNotification(hWnd, &GUID_SYSTEM_AWAYMODE, DEVICE_NOTIFY_WINDOW_HANDLE);
@@ -950,6 +933,11 @@ VOID OnCreate(HWND hWnd)
     ShowBiosPerfMode(mode);
 
     g_hNotifyEvent20 = MiInterfaceHelper::RegisterEVENT20(Event20Handler);
+    if (g_hNotifyEvent20 == NULL)
+    {
+        LOG_ERROR("Register EVENT20 failed!");
+        g_bShowTray = true; //如果注册失败，显示托盘图标
+    }
     Worker_IPC::StartClient();
     Worker_PerfCounter::start();
     Worker_CheckHang::start();
@@ -959,6 +947,26 @@ VOID OnCreate(HWND hWnd)
 
     // Set up 1 second timer
     SetTimer(hWnd, 1, 1000, NULL);
+
+    if (g_bShowTray)
+    {
+        //add notify icon
+        NOTIFYICONDATA nid;
+        nid.cbSize = sizeof(NOTIFYICONDATA);
+        nid.hWnd = hWnd;
+        nid.uID = 1;
+        nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
+        nid.uCallbackMessage = WM_NOTIFYICON;
+        nid.hIcon = LoadIcon(hInst, MAKEINTRESOURCE(IDI_MIFASTENGINETRAY));
+        wcscpy_s(nid.szTip, L"双击显示主界面");
+        Shell_NotifyIcon(NIM_ADD, &nid);
+
+        HMENU hMenu = LoadMenuA(GetModuleHandle(NULL), MAKEINTRESOURCEA(IDR_MENU1));
+        if (hMenu)
+        {
+            g_hMenu = GetSubMenu(hMenu, 0);
+        }
+    }
 }
 
 

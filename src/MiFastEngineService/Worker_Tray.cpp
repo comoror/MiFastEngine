@@ -108,7 +108,8 @@ int threadDaemon(DWORD dwSessionID)
 
 		Sleep(300);
 	}
-	g_mapApps.erase(dwSessionID);
+    std::map<DWORD, APPPROC_INFO>::iterator it = g_mapApps.find(dwSessionID);
+	g_mapApps.erase(it);
 
 	return 0;
 }
@@ -148,8 +149,11 @@ void Worker_Tray::stop(DWORD dwSessionId)
 				g_mapThreads[dwSessionId].join();
 			}
 
-			g_mapApps.erase(dwSessionId);
-			g_mapThreads.erase(dwSessionId);
+			std::map<DWORD, APPPROC_INFO>::iterator it = g_mapApps.find(dwSessionId);
+			std::map<DWORD, std::thread>::iterator itThread = g_mapThreads.find(dwSessionId);
+
+			g_mapApps.erase(it);
+			g_mapThreads.erase(itThread);
 		}
 	}
 	else
