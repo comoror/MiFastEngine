@@ -139,7 +139,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
     if (GetLastError() == ERROR_ALREADY_EXISTS)
     {
         //已经有一个实例在运行, 找到窗口并激活
-        HWND hPrevWnd = FindWindow(szWindowClass, szTitle);
+        HWND hPrevWnd = FindWindow(szWindowClass, NULL);
         if (hPrevWnd)
         {
             ShowWindow(hPrevWnd, SW_SHOW);
@@ -151,7 +151,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
             SetForegroundWindow(hPrevWnd);
         }
 
-        return 0;
+        return 1;
     }
 #endif
 
@@ -715,40 +715,40 @@ void ShowBiosPerfMode(int mode)
     switch (mode)
     {
     case 1: //Balance mode
-        LOG_INFO("Performance mode: Balance");
-        ListLogA("Performance", "BIOS性能模式：平衡(1)。", REC_TYPE_INFO);
+        LOG_INFO("Performance mode: Balance mode");
+        ListLogA("Performance", "BIOS性能模式：均衡(Balance mode)。", REC_TYPE_INFO);
         //IDC_STATIC_BIOS_PERF
-        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"平衡模式(1)");
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"均衡模式(Balance mode)");
         break;
     case 2: //Silence mode
-        LOG_INFO("Performance mode: Silence");
-        ListLogA("Performance", "BIOS性能模式：静音(2)。", REC_TYPE_INFO);
+        LOG_INFO("Performance mode: Silence mode");
+        ListLogA("Performance", "BIOS性能模式：静音(Silence mode)。", REC_TYPE_INFO);
         //IDC_STATIC_BIOS_PERF
-        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"静音模式(2)");
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"静音模式(Silence mode)");
         break;
     case 3: //Turbo mode
-        LOG_INFO("Performance mode: Turbo");
-        ListLogA("Performance", "BIOS性能模式：Turbo(3)。", REC_TYPE_INFO);
+        LOG_INFO("Performance mode: Turbo mode");
+        ListLogA("Performance", "BIOS性能模式：极速(Turbo mode)。", REC_TYPE_INFO);
         //IDC_STATIC_BIOS_PERF
-        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"Turbo模式(3)");
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"极速模式(Turbo mode)");
         break;
     case 4: //Full Speed mode
-        LOG_INFO("Performance mode: Full Speed");
-        ListLogA("Performance", "BIOS性能模式：极速(4)。", REC_TYPE_INFO);
+        LOG_INFO("Performance mode: Full Speed mode");
+        ListLogA("Performance", "BIOS性能模式：全速(Full Speed mode)。", REC_TYPE_INFO);
         //IDC_STATIC_BIOS_PERF
-        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"极速模式(4)");
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"全速模式(Full Speed mode)");
         break;
     case 5: //Smart mode1(EPO DC 1)
         LOG_INFO("Performance mode: Smart mode 1 (EPO DC 1)");
-        ListLogA("Performance", "BIOS性能模式：智能模式1(5:EPO DC 1)。", REC_TYPE_INFO);
+        ListLogA("Performance", "BIOS性能模式：智能模式1(EPO DC 1)。", REC_TYPE_INFO);
         //IDC_STATIC_BIOS_PERF
-        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"智能模式1(5:EPO DC 1)");
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"智能模式1(EPO DC 1)");
         break;
     case 6: //Smart mode2(EPO DC 7)
         LOG_INFO("Performance mode: Smart mode 2 (EPO DC 7)");
-        ListLogA("Performance", "BIOS性能模式：智能模式2(6:EPO DC 7)。", REC_TYPE_INFO);
+        ListLogA("Performance", "BIOS性能模式：智能模式2(EPO DC 7)。", REC_TYPE_INFO);
         //IDC_STATIC_BIOS_PERF
-        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"智能模式2(6:EPO DC 7)");
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"智能模式2(EPO DC 7)");
         break;
     case 7: //Smart mode3-Turbo
         LOG_INFO("Performance mode: Smart mode 3 (Turbo)");
@@ -758,21 +758,21 @@ void ShowBiosPerfMode(int mode)
         break;
     case 8: //Smart mode4-Balance
         LOG_INFO("Performance mode: Smart mode 4 (Balance)");
-        ListLogA("Performance", "BIOS性能模式：智能模式4(7:平衡)。", REC_TYPE_INFO);
+        ListLogA("Performance", "BIOS性能模式：智能模式4(Balance)。", REC_TYPE_INFO);
         //IDC_STATIC_BIOS_PERF
-        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"智能模式4(7:平衡)");
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"智能模式4(Balance)");
         break;
     case 9: //Intelligent mode
         LOG_INFO("Performance mode: Intelligent mode");
-        ListLogA("Performance", "BIOS性能模式：智能模式(8)。", REC_TYPE_INFO);
+        ListLogA("Performance", "BIOS性能模式：智能模式(Intelligent mode)。", REC_TYPE_INFO);
         //IDC_STATIC_BIOS_PERF
-        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"智能模式(8)");
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"智能模式(Intelligent mode)");
         break;
     case 10: //Long battery life mode
         LOG_INFO("Performance mode: Long battery life mode");
-        ListLogA("Performance", "BIOS性能模式：长续航模式(9)。", REC_TYPE_INFO);
+        ListLogA("Performance", "BIOS性能模式：长续航模式(Long battery life mode)。", REC_TYPE_INFO);
         //IDC_STATIC_BIOS_PERF
-        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"长续航模式(9)");
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"长续航模式(Long battery life mode)");
         break;
     default:
         LOG_INFO("Performance mode: Unknown (%d)", mode);
