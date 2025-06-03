@@ -90,6 +90,28 @@ ULONG PowerEventCallback::OnPowerEvent(
         SYSTEM_POWER_STATUS powerStatus;
         if (GetSystemPowerStatus(&powerStatus))
         {
+            static int lastACLineStatus = -1;
+            if (lastACLineStatus != powerStatus.ACLineStatus)
+            {
+                lastACLineStatus = powerStatus.ACLineStatus;
+                if (powerStatus.ACLineStatus == 1)
+                {
+                    ListLogW(L"PowerEvent", L"电源连接。", REC_TYPE_INFO);
+                }
+                else
+                {
+                    ListLogW(L"PowerEvent", L"电源断开。", REC_TYPE_INFO);
+                }
+            }
+
+            static int lastBatteryLifePercent = -1;
+            if (lastBatteryLifePercent != powerStatus.BatteryLifePercent)
+            {
+                lastBatteryLifePercent = powerStatus.BatteryLifePercent;
+                WCHAR szBatteryLifePercent[32] = { 0 };
+                swprintf_s(szBatteryLifePercent, L"电池电量 %d%%", powerStatus.BatteryLifePercent);
+                ListLogW(L"PowerEvent", szBatteryLifePercent, REC_TYPE_INFO);
+            }
             LOG_INFO("[PBT_APMPOWERSTATUSCHANGE]ACLineStatus: %d, BatteryFlag: %d, BatteryLifeTime: %d, BatteryLifePercent: %d",
                 powerStatus.ACLineStatus, powerStatus.BatteryFlag, powerStatus.BatteryLifeTime, powerStatus.BatteryLifePercent);
         }
@@ -155,7 +177,7 @@ ULONG PowerEventCallback::OnPowerEvent(
                 {
                     strPowerSetting += "GUID_CONSOLE_DISPLAY_STATE: The display is dimmed";
                 }
-            }
+                            }
             else if (IsEqualGUID(GUID_GLOBAL_USER_PRESENCE, pPowerSetting->PowerSetting))
             {
                 //a value from the USER_ACTIVITY_PRESENCE enumeration
@@ -184,12 +206,10 @@ ULONG PowerEventCallback::OnPowerEvent(
                 if (lidState == 0)
                 {
                     strPowerSetting += "GUID_LIDSWITCH_STATE_CHANGE: The lid is closed";
-                    ListLogW(L"PowerEvent", L"笔记本合盖。", REC_TYPE_INFO);
                 }
                 else
                 {
                     strPowerSetting += "GUID_LIDSWITCH_STATE_CHANGE: The lid is opened";
-                    ListLogW(L"PowerEvent", L"笔记本开盖。", REC_TYPE_INFO);
                 }
                 nlohmann::json root;
                 root["lid_state"] = lidState;
@@ -209,12 +229,10 @@ ULONG PowerEventCallback::OnPowerEvent(
                 if (monitorState == 0)
                 {
                     strPowerSetting += "GUID_MONITOR_POWER_ON: The monitor is off";
-                    ListLogW(L"PowerEvent", L"显示器关。", REC_TYPE_INFO);
                 }
                 else
                 {
                     strPowerSetting += "GUID_MONITOR_POWER_ON: The monitor is on";
-                    ListLogW(L"PowerEvent", L"显示器开。", REC_TYPE_INFO);
                 }
                 nlohmann::json root;
                 root["monitor_state"] = monitorState;
@@ -265,28 +283,24 @@ ULONG PowerEventCallback::OnPowerEvent(
                 if (IsEqualGUID(GUID_MIN_POWER_SAVINGS, powerSchemePersonality))
                 {
                     strPowerSetting += "GUID_POWERSCHEME_PERSONALITY: 高性能(GUID_MIN_POWER_SAVINGS)";
-                    ListLogW(L"PowerEvent", L"系统电源计划：高性能(GUID_MIN_POWER_SAVINGS)。", REC_TYPE_INFO);
                     //IDC_STATIC_POWER_PERF
                     SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_POWER_PERF), WM_SETTEXT, 0, (LPARAM)L"高性能(MIN_POWER_SAVINGS)");
                 }
                 else if (IsEqualGUID(GUID_MAX_POWER_SAVINGS, powerSchemePersonality))
                 {
                     strPowerSetting += "GUID_POWERSCHEME_PERSONALITY: 节能(GUID_MAX_POWER_SAVINGS)";
-                    ListLogW(L"PowerEvent", L"系统电源计划：节能(GUID_MAX_POWER_SAVINGS)。", REC_TYPE_INFO);
                     //IDC_STATIC_POWER_PERF
                     SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_POWER_PERF), WM_SETTEXT, 0, (LPARAM)L"节能(MAX_POWER_SAVINGS)");
                 }
                 else if (IsEqualGUID(GUID_TYPICAL_POWER_SAVINGS, powerSchemePersonality))
                 {
                     strPowerSetting += "GUID_POWERSCHEME_PERSONALITY: 平衡(GUID_TYPICAL_POWER_SAVINGS)";
-                    ListLogW(L"PowerEvent", L"系统电源计划：平衡(GUID_TYPICAL_POWER_SAVINGS)。", REC_TYPE_INFO);
                     //IDC_STATIC_POWER_PERF
                     SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_POWER_PERF), WM_SETTEXT, 0, (LPARAM)L"平衡(TYPICAL_POWER_SAVINGS)");
                 }
                 else
                 {
                     strPowerSetting += "GUID_POWERSCHEME_PERSONALITY: " + xsdk::util_string::guid_to_string(powerSchemePersonality);
-                    ListLogW(L"PowerEvent", L"系统电源计划：自定义。", REC_TYPE_INFO);
                     //IDC_STATIC_POWER_PERF
                     SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_POWER_PERF), WM_SETTEXT, 0, (LPARAM)L"自定义");
                 }
@@ -298,17 +312,14 @@ ULONG PowerEventCallback::OnPowerEvent(
                 if (displayState == MONITOR_DISPLAY_STATE::PowerMonitorOff)
                 {
                     strPowerSetting += "GUID_SESSION_DISPLAY_STATUS: The display is off";
-                    ListLogW(L"PowerEvent", L"会话显示器：off。", REC_TYPE_INFO);
                 }
                 else if (displayState == MONITOR_DISPLAY_STATE::PowerMonitorOn)
                 {
                     strPowerSetting += "GUID_SESSION_DISPLAY_STATUS: The display is on";
-                    ListLogW(L"PowerEvent", L"会话显示器：on。", REC_TYPE_INFO);
                 }
                 else if (displayState == MONITOR_DISPLAY_STATE::PowerMonitorDim)
                 {
                     strPowerSetting += "GUID_SESSION_DISPLAY_STATUS: The display is dimmed";
-                    ListLogW(L"PowerEvent", L"会话显示器：dim。", REC_TYPE_INFO);
                 }
             }
             else if (IsEqualGUID(GUID_SESSION_USER_PRESENCE, pPowerSetting->PowerSetting)) {
@@ -329,15 +340,14 @@ ULONG PowerEventCallback::OnPowerEvent(
                 DWORD awayModeState = *(DWORD*)pPowerSetting->Data;
                 if (awayModeState == 0) {
                     strPowerSetting += "GUID_SYSTEM_AWAYMODE: Away mode is off";
-                    ListLogW(L"PowerEvent", L"离开模式（away mode）关闭。", REC_TYPE_INFO);
                 }
                 else {
                     strPowerSetting += "GUID_SYSTEM_AWAYMODE: Away mode is on";
-                    ListLogW(L"PowerEvent", L"进入离开模式（away mode）。", REC_TYPE_INFO);
                 }
             }
 
             LOG_INFO("%hs", strPowerSetting.c_str());
+            ListLogA("PowerEvent", (char*)strPowerSetting.c_str(), REC_TYPE_INFO);
         }
         break;
     }

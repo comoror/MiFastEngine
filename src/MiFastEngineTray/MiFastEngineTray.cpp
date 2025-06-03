@@ -40,11 +40,7 @@ HWND statusbar;
 HWND listview1;
 
 static UINT32 g_uCallbackMsg = 0;
-static HPOWERNOTIFY hNotify1 = NULL;
-static HPOWERNOTIFY hNotify2 = NULL;
-static HPOWERNOTIFY hNotify3 = NULL;
-static HPOWERNOTIFY hNotify4 = NULL;
-static HPOWERNOTIFY hNotify5 = NULL;
+static std::vector<HPOWERNOTIFY> vecNotify;
 
 static HANDLE hEffectivePowerModeNotify = NULL;
 
@@ -817,9 +813,10 @@ static void Event20Handler(std::vector<BYTE> vecData)
 }
 
 //EFFECTIVE_POWER_MODE_CALLBACK 
-static void WINAPI EffectivePowerModeCallback(
-    EFFECTIVE_POWER_MODE Mode,
-    VOID* Context
+_Function_class_(EFFECTIVE_POWER_MODE_CALLBACK)  
+VOID WINAPI EffectivePowerModeCallback(  
+    _In_ EFFECTIVE_POWER_MODE Mode,  
+    _In_opt_ VOID* Context  
 )
 {
     switch (Mode)
@@ -835,7 +832,7 @@ static void WINAPI EffectivePowerModeCallback(
     case EffectivePowerModeBetterBattery:  //最佳能效
     {
         LOG_INFO("EffectivePowerModeBetterBattery\n");
-        ListLogW(L"电源事件", L"电源模式：最佳能效。", REC_TYPE_INFO);
+        ListLogW(L"电源事件", L"电源模式：最佳能效(EffectivePowerModeBetterBattery)。", REC_TYPE_INFO);
         //IDC_STATIC_OS_PERF
         SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_OS_PERF), WM_SETTEXT, 0, (LPARAM)L"最佳能效(BetterBattery)");
         break;
@@ -843,7 +840,7 @@ static void WINAPI EffectivePowerModeCallback(
     case EffectivePowerModeBalanced:   //平衡
     {
         LOG_INFO("EffectivePowerModeBalanced\n");
-        ListLogW(L"电源事件", L"电源模式：平衡。", REC_TYPE_INFO);
+        ListLogW(L"电源事件", L"电源模式：平衡(EffectivePowerModeBalanced)。", REC_TYPE_INFO);
         //IDC_STATIC_OS_PERF
         SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_OS_PERF), WM_SETTEXT, 0, (LPARAM)L"平衡(Balanced)");
         break;
@@ -859,7 +856,7 @@ static void WINAPI EffectivePowerModeCallback(
     case EffectivePowerModeMaxPerformance:   //最佳性能
     {
         LOG_INFO("EffectivePowerModeMaxPerformance\n");
-        ListLogW(L"电源事件", L"电源模式：最佳性能。", REC_TYPE_INFO);
+        ListLogW(L"电源事件", L"电源模式：最佳性能(EffectivePowerModeMaxPerformance)。", REC_TYPE_INFO);
         //IDC_STATIC_OS_PERF
         SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_OS_PERF), WM_SETTEXT, 0, (LPARAM)L"最佳性能(MaxPerformance)");
         break;
@@ -912,11 +909,33 @@ VOID OnCreate(HWND hWnd)
     abd.uCallbackMessage = g_uCallbackMsg;
     UINT_PTR uState = SHAppBarMessage(ABM_NEW, &abd);
 
-    hNotify1 = RegisterPowerSettingNotification(hWnd, &GUID_LIDSWITCH_STATE_CHANGE, DEVICE_NOTIFY_WINDOW_HANDLE);
-    hNotify2 = RegisterPowerSettingNotification(hWnd, &GUID_MONITOR_POWER_ON, DEVICE_NOTIFY_WINDOW_HANDLE);
-    hNotify3 = RegisterPowerSettingNotification(hWnd, &GUID_SYSTEM_AWAYMODE, DEVICE_NOTIFY_WINDOW_HANDLE);
-    hNotify4 = RegisterPowerSettingNotification(hWnd, &GUID_POWERSCHEME_PERSONALITY, DEVICE_NOTIFY_WINDOW_HANDLE);
-    hNotify5 = RegisterPowerSettingNotification(hWnd, &GUID_SESSION_DISPLAY_STATUS, DEVICE_NOTIFY_WINDOW_HANDLE);
+    const GUID power_guids[] = {
+        GUID_ACDC_POWER_SOURCE,
+        GUID_POWER_SAVING_STATUS,
+        GUID_BATTERY_PERCENTAGE_REMAINING,
+        GUID_GLOBAL_USER_PRESENCE,
+        GUID_SESSION_USER_PRESENCE,
+        GUID_IDLE_BACKGROUND_TASK,
+        GUID_LIDSWITCH_STATE_CHANGE,
+        GUID_MONITOR_POWER_ON,
+        GUID_CONSOLE_DISPLAY_STATE,
+        GUID_SESSION_DISPLAY_STATUS,
+        GUID_POWERSCHEME_PERSONALITY,
+        GUID_SYSTEM_AWAYMODE,
+    };
+
+    for (auto guid : power_guids)
+    {
+        HPOWERNOTIFY hNotify = RegisterPowerSettingNotification(hWnd, &guid, DEVICE_NOTIFY_WINDOW_HANDLE);
+        if (hNotify == NULL)
+        {
+            LOG_ERROR("RegisterPowerSettingNotification failed for %s: %d!", guid.Data1, GetLastError());
+        }
+        else
+        {
+            vecNotify.push_back(hNotify);
+        }
+    }
 
     PowerRegisterForEffectivePowerModeNotifications(EFFECTIVE_POWER_MODE_V2,
         EffectivePowerModeCallback,
@@ -994,30 +1013,12 @@ VOID OnDestroy(HWND hWnd)
         hEffectivePowerModeNotify = NULL;
     }
 
-    if (hNotify1 != NULL)
+    for(auto hNotify : vecNotify)
     {
-        UnregisterPowerSettingNotification(hNotify1);
-        hNotify1 = NULL;
-    }
-    if (hNotify2 != NULL)
-    {
-        UnregisterPowerSettingNotification(hNotify2);
-        hNotify2 = NULL;
-    }
-    if (hNotify3 != NULL)
-    {
-        UnregisterPowerSettingNotification(hNotify3);
-        hNotify3 = NULL;
-    }
-    if (hNotify4 != NULL)
-    {
-        UnregisterPowerSettingNotification(hNotify4);
-        hNotify4 = NULL;
-    }
-    if (hNotify5 != NULL)
-    {
-        UnregisterPowerSettingNotification(hNotify5);
-        hNotify5 = NULL;
+        if (hNotify)
+        {
+            UnregisterPowerSettingNotification(hNotify);
+        }
     }
 
     Worker_IPF::stop();
