@@ -111,7 +111,7 @@ static VOID InitDlg(HWND hDlg, DWORD dwPid)
     //SetWindowText(hDlg, (LPTSTR)wstrTitle.c_str());
 
     //PathRemoveFileSpec(szExePath);
-
+    vecModules.clear();
     WCHAR szExePath[MAX_PATH] = { 0 };
 
     HANDLE hModuleSnapshot = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, dwPid);

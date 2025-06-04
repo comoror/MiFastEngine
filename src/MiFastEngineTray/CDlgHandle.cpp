@@ -255,6 +255,7 @@ static VOID xEnumObjectTypeName()
         {
             POBJECT_TYPE_INFORMATION pObjectType = (POBJECT_TYPE_INFORMATION)PH_FIRST_OBJECT_TYPE(pObjectTypes);
 
+            mapObjectType.clear();
             for (ULONG i = 0; i < pObjectTypes->NumberOfTypes; i++)
             {
                 mapObjectType[pObjectType->TypeIndex] =
@@ -296,6 +297,7 @@ static VOID xEnumProcessHandles(DWORD dwPid)
     {
         HANDLE hProcessHandle = OpenProcess(PROCESS_DUP_HANDLE, FALSE, dwPid);
 
+        vecHandleList.clear();
         for (ULONG i = 0; i < pSystemHandleInformationEx->NumberOfHandles; i++)
         {
             SYSTEM_HANDLE_TABLE_ENTRY_INFO_EX HandleInfo = pSystemHandleInformationEx->Handles[i];
@@ -357,6 +359,14 @@ static VOID xEnumProcessHandles(DWORD dwPid)
         {
             CloseHandle(hProcessHandle);
         }
+
+        //sort by type name
+        std::sort(vecHandleList.begin(), vecHandleList.end(),
+            [](const std::tuple<std::wstring, std::wstring, SYSTEM_HANDLE_TABLE_ENTRY_INFO_EX>& a,
+                const std::tuple<std::wstring, std::wstring, SYSTEM_HANDLE_TABLE_ENTRY_INFO_EX>& b)
+            {
+                return std::get<0>(a) < std::get<0>(b);
+            });
     }
     else
     {
@@ -365,14 +375,6 @@ static VOID xEnumProcessHandles(DWORD dwPid)
 
     if (pSystemHandleInformationEx != NULL)
         free(pSystemHandleInformationEx);
-
-    //sort by type name
-    std::sort(vecHandleList.begin(), vecHandleList.end(),
-        [](const std::tuple<std::wstring, std::wstring, SYSTEM_HANDLE_TABLE_ENTRY_INFO_EX>& a,
-            const std::tuple<std::wstring, std::wstring, SYSTEM_HANDLE_TABLE_ENTRY_INFO_EX>& b)
-        {
-            return std::get<0>(a) < std::get<0>(b);
-        });
 }
 
 static VOID UpdateList(HWND hDlg, BOOL bShowNoName)
