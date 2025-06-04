@@ -442,7 +442,7 @@ static int thread_func()
                 LOG_INFO("ProcessID: %u, Zombie Count: %u, ProcessName: %ws", 
 					dwProcessID, ulZombieHandleCount, strProcessName.c_str());
 
-                std::wstring strTitle = L"僵尸进程句柄提示";
+                std::wstring strTitle = L"zombie_handle";
                 std::wstring strContent = L"发现进程\"" + strProcessName + L"\"(PID="
 					+ std::to_wstring(dwProcessID) + L")存在过多僵尸句柄(" 
 					+ std::to_wstring(ulZombieHandleCount) + L")，可能影响系统流畅运行。";

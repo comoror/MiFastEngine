@@ -25,6 +25,7 @@
 #include "Worker_CheckHandle.h"
 #include "Worker_PerfCounter.h"
 #include "Worker_CheckHang.h"
+#include "Worker_CheckExplorer.h"
 #include "Worker_MonitorWnd.h"
 #include "Worker_MonitorPower.h"
 #include "Worker_IPF.h"
@@ -960,6 +961,7 @@ VOID OnCreate(HWND hWnd)
     Worker_IPC::StartClient();
     Worker_PerfCounter::start();
     Worker_CheckHang::start();
+    Worker_CheckExplorer::start();
     Worker_MonitorWnd::start();
     Worker_MonitorPower::start();
     Worker_IPF::start();
@@ -1024,6 +1026,7 @@ VOID OnDestroy(HWND hWnd)
     Worker_IPF::stop();
     Worker_MonitorPower::stop();
     Worker_MonitorWnd::stop();
+    Worker_CheckExplorer::stop();
     Worker_CheckHang::stop();
     Worker_PerfCounter::stop();
     Worker_IPC::StopClient();

@@ -8,13 +8,16 @@
 #include "MiFastEngineTray.h"
 
 static bool bRunning = false;
+static DWORD dwPopProcessId = 0;
 
-bool Util_Popup::PopupWindow()
+bool Util_Popup::PopupWindow(DWORD msgID, LPTSTR lpszTitle, LPTSTR lpszMsg)
 {
     if (bRunning)
     {
         return false;
     }
+
+	ListLogW(L"Toast", lpszMsg, REC_TYPE_WARNING);
 
     bRunning = true;
 	HANDLE hProcess = NULL;
@@ -27,31 +30,36 @@ bool Util_Popup::PopupWindow()
 	PathRemoveFileSpec(szPath);
 	PathCombine(cmdLine, szPath, _T("MiFastEngineToast.exe"));
 
-	DWORD msgID = (DWORD)MFE_warning::explorer_hang;
-
 	TCHAR szType[16] = { 0 };
 	_itot_s(msgID, szType, 10);
 
 	_tcscat_s(cmdLine, _T(" "));
 	_tcscat_s(cmdLine, szType);
 	_tcscat_s(cmdLine, _T(" \""));
-	//_tcscat_s(cmdLine, strTile.c_str());
-	//_tcscat_s(cmdLine, _T(" "));
-	_tcscat_s(cmdLine, _T("检测到文件资源管理器发生卡顿，是否重启？"));
+	_tcscat_s(cmdLine, lpszTitle);
+	_tcscat_s(cmdLine, _T("\" \""));
+	_tcscat_s(cmdLine, lpszMsg);
 	_tcscat_s(cmdLine, _T("\""));
-
-	ListLogA("Toast", "检测到文件资源管理器发生卡顿，是否重启？", REC_TYPE_WARNING);
 
 	if ((hToken = RunAsHelper::GetTokenFromCurrentProcess()) != NULL)
 	{
 		hProcess = RunAsHelper::RunExeAsToken(hToken, NULL, cmdLine);
 
+		if (hProcess == NULL)
+		{
+			LOG_ERROR("RunAsHelper::RunExeAsToken failed, error code: %d", GetLastError());
+			CloseHandle(hToken);
+			bRunning = false;
+			return false;
+        }
+
+		dwPopProcessId = GetProcessId(hProcess);
 		int iExitCode = 0;
 		WaitForSingleObject(hProcess, INFINITE);
 		GetExitCodeProcess(hProcess, (LPDWORD)&iExitCode);
 
 		LOG_INFO("Toast Exit: %d", iExitCode);
-
+		dwPopProcessId = 0;
 		if (iExitCode == 1)
 		{
 			if (Util_Fix::Fix(msgID))
@@ -76,16 +84,18 @@ bool Util_Popup::PopupWindow()
 	}
 }
 
-void Util_Popup::CloseWindow() {
+void Util_Popup::CloseWindow(LPTSTR lpszTitle) {
 	if (!bRunning) {
 		return;
 	}
 
-	HWND hwnd = FindWindow(NULL, L"MiFastEngineToast");
+	HWND hwnd = FindWindow(NULL, lpszTitle);
 	if (hwnd != NULL) {
 		DWORD dwProcessId = 0;
 		GetWindowThreadProcessId(hwnd, &dwProcessId);
-		LOG_INFO("Close HangCheck Window!");
-		PostMessage(hwnd, WM_CLOSE, 0, 0);
+		if (dwProcessId != 0 && dwProcessId == dwPopProcessId) {
+			LOG_INFO("Close Toast Window!");
+			PostMessage(hwnd, WM_CLOSE, 0, 0);
+        }
 	}
 }

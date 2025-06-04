@@ -38,7 +38,7 @@ static int thread_func()
             {
                 LOG_ERROR("Memory usage exceeds threshold!");
                 // Notify the user or take action
-                std::wstring strTitle = L"内存使用提示";
+                std::wstring strTitle = L"memory_high_usage";
                 std::wstring strContent = L"当前物理内存使用超过95%，可能影响系统流畅运行。";
                 Worker_Toast::ShowToastEx((int)MFE_warning::memory_high_usage, strTitle, strContent);
             }

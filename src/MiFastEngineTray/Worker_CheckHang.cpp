@@ -2,6 +2,7 @@
 #include "Worker_CheckHang.h"
 #include <thread>
 #include "Util_Popup.h"
+#include "Common.h"
 
 struct WNDINFO {
     DWORD pid;
@@ -163,7 +164,9 @@ int threadIsExplorerHung(void* param) {
                     }
 
                     std::thread([]() {
-                        bool bPop = Util_Popup::PopupWindow();
+                        bool bPop = Util_Popup::PopupWindow((DWORD)MFE_warning::explorer_hang, 
+                            _T("Explorer_Hang"),
+                            _T("检测到Windows文件资源管理器发生卡顿，是否重启？"));
 
                         //如果弹窗，更新时间和次数
                         if (bPop) {
@@ -178,7 +181,7 @@ int threadIsExplorerHung(void* param) {
                 }
             } else {
                 nTrigerCount = 0;
-                Util_Popup::CloseWindow();
+                Util_Popup::CloseWindow(_T("Explorer_Hang"));
             }
         } else {
             LOG_INFO("Taskbar not found!");

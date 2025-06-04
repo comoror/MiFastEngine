@@ -22,9 +22,10 @@ namespace MiFastEngineToast
     public partial class MainWindow : Window
     {
         DispatcherTimer checkTimer = new DispatcherTimer();
-        public MainWindow()
+        public MainWindow(string titleWnd)
         {
             InitializeComponent();
+            this.Title = titleWnd;
 
             checkTimer.Interval = TimeSpan.FromSeconds(1);
             checkTimer.Tick += (s, e) =>

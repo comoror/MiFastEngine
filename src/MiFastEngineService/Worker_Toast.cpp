@@ -166,8 +166,8 @@ int threadShow(int eventType, std::wstring strTitle = L"", std::wstring strConte
 	_tcscat_s(cmdLine, _T(" "));
 	_tcscat_s(cmdLine, szType);
 	_tcscat_s(cmdLine, _T(" \""));
-	//_tcscat_s(cmdLine, strTile.c_str());
-	//_tcscat_s(cmdLine, _T(" "));
+	_tcscat_s(cmdLine, strTitle.c_str());
+	_tcscat_s(cmdLine, _T("\" \""));
 	_tcscat_s(cmdLine, strContent.c_str());
 	_tcscat_s(cmdLine, _T("\""));
 

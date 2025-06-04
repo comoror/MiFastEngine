@@ -1,7 +1,7 @@
 #pragma once
 namespace Util_Popup
 {
-    bool PopupWindow();
-    void CloseWindow();
+    bool PopupWindow(DWORD msgID, LPTSTR lpszTitle, LPTSTR lpszMsg);
+    void CloseWindow(LPTSTR lpszTitle);
 };
 

@@ -59,42 +59,42 @@ DWORD Fix_ExplorerHang()
     return 0;
 }
 
+DWORD Fix_ExplorerCrash()
+{
+    //ListLogA("Common", "正在重启资源管理器...", "信息");
+    // Restart explorer.exe
+    system("taskkill /f /im explorer.exe");
+    system("start explorer.exe");
+    return 0;
+}
+
 DWORD Util_Fix::Fix(int dwEventID)
 {
-    switch (dwEventID)
+    MFE_warning warning = (MFE_warning)dwEventID;
+
+    if (warning == MFE_warning::cpu_low_pl1)
     {
-    case 0: //MFE_warning::common_warning:
-        LOG_INFO("Common fix...");
-        break;
-    case 1: //MFE_warning::cpu_high_temprature:
-        //fix cpu high temperature
-        LOG_INFO("Fixing cpu high temperature...");
-        break;
-    case 2: //MFE_warning::cpu_low_pl1:
-        //fix cpu low pl1
         LOG_INFO("Fixing cpu low pl1...");
         return Fix_LowCpuPL1();
-        break;
-    case 3: //MFE_warning::cpu_low_freqence:
-        //fix cpu low frequency
-        LOG_INFO("Fixing cpu low frequency...");
-        break;
-    case 4: //MFE_warning::zombie_handle:
-        //fix zombie handle
-        LOG_INFO("Fixing zombie handle...");
-        break;
-    case 5: //MFE_warning::memory_high_usage:
-        //fix memory high usage
+    }
+    else if (warning == MFE_warning::memory_high_usage)
+    {
         LOG_INFO("Fixing memory high usage...");
         return Fix_FreeMemory();
-        break;
-    case 6: //MFE_warning::explorer_hang:
-        //fix explorer hang
+    }
+    else if (warning == MFE_warning::explorer_hang)
+    {
         LOG_INFO("Fixing explorer hang...");
         return Fix_ExplorerHang();
-    default:
-        LOG_ERROR("Error: Unknown event ID.");
-        break;
+    }
+    else if (warning == MFE_warning::explorer_crash)
+    {
+        LOG_INFO("Fixing explorer crash...");
+        return Fix_ExplorerCrash();
+    }
+    else
+    {
+        LOG_INFO("can't found fixing event ID: %d", dwEventID);
     }
 
     return 100;

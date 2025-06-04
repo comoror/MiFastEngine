@@ -53,7 +53,7 @@ void CheckPowerScheme()
     LOG_INFO("处理器能源性能首选项策略 ac_value: %d, dc_value: %d", ac_value, dc_value);
     if (ac_value > dc_value) //  指定以自主模式操作时，处理器在多大程度上更应节省能源而非提高性能。
     {
-        std::wstring strTitle = L"电源策略报警";
+        std::wstring strTitle = L"power_scheme";
         std::wstring strContent = L"处理器能源性能首选项策略设置错误，AC：" + std::to_wstring(ac_value) + L"，DC："
             + std::to_wstring(dc_value) + L"。";
         Worker_Toast::ShowToastEx((int)MFE_warning::power_scheme, strTitle, strContent);
@@ -64,7 +64,7 @@ void CheckPowerScheme()
     LOG_INFO("处理器性能增强策略 ac_value: %d, dc_value: %d", ac_value, dc_value);
     if (ac_value < dc_value)  //指定处理器有可能将频率提高到超过当前操作条件允许的最大值的程度。
     {
-        std::wstring strTitle = L"电源策略报警";
+        std::wstring strTitle = L"power_scheme";
         std::wstring strContent = L"处理器性能增强策略设置错误，AC：" + std::to_wstring(ac_value) + L"，DC："
             + std::to_wstring(dc_value) + L"。";
         Worker_Toast::ShowToastEx((int)MFE_warning::power_scheme, strTitle, strContent);

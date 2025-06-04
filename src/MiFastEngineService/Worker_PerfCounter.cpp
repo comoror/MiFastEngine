@@ -173,7 +173,7 @@ static int thread_func()
             if (g_dwLowFreqCount > 5)
             {
                 // show toast
-                std::wstring strTitle = L"CPU频率报警";
+                std::wstring strTitle = L"cpu_low_freqence";
                 std::wstring strContent = L"CPU主频过低（<1GHz）超过5秒钟，请检查电源策略设置。";
                 Worker_Toast::ShowToastEx((int)MFE_warning::cpu_low_freqence, strTitle, strContent);
                 g_dwLowFreqCount = 0;
@@ -273,7 +273,7 @@ static int thread_func()
                                 dwPid, szName, g_mapPerfRecords[dwPid].dwUtilityCount);
 
                             // show toast
-                            std::wstring strTitle = L"CPU占用率报警";
+                            std::wstring strTitle = L"cpu_high_usage";
                             std::wstring strContent = L"检测到进程（" + std::wstring(szName)
                                 + L".exe）在过去一分钟内CPU占用率过高（平均值>";
 

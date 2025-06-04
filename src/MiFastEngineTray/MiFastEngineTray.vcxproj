@@ -147,6 +147,7 @@
     <ClInclude Include="MiInterfaceHelper.h" />
     <ClInclude Include="Resource.h" />
     <ClInclude Include="targetver.h" />
+    <ClInclude Include="Worker_CheckExplorer.h" />
     <ClInclude Include="Worker_CheckHang.h" />
     <ClInclude Include="Util_Popup.h" />
     <ClInclude Include="Util_Token.h" />
@@ -171,6 +172,7 @@
     <ClCompile Include="LogWnd.cpp" />
     <ClCompile Include="MiFastEngineTray.cpp" />
     <ClCompile Include="MiInterfaceHelper.cpp" />
+    <ClCompile Include="Worker_CheckExplorer.cpp" />
     <ClCompile Include="Worker_CheckHang.cpp" />
     <ClCompile Include="Util_Popup.cpp" />
     <ClCompile Include="Util_Token.cpp" />

@@ -41,16 +41,18 @@ namespace MiFastEngineToast
             }
 
             // Process command line arguments
-            if (e.Args != null && e.Args.Length > 1)
+            if (e.Args != null && e.Args.Length > 2)
             {
                 int eventID = 0;
+                string title = string.Empty;
                 string message = string.Empty;
 
                 if (int.TryParse(e.Args[0], out eventID))
                 {
-                    message = e.Args[1];
+                    title = e.Args[1];
+                    message = e.Args[2];
 
-                    var mainWindow = new MainWindow();
+                    var mainWindow = new MainWindow(title);
                     mainWindow.Show();
                     if (eventID == 0)
                     {
