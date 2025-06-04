@@ -286,10 +286,10 @@ void OnSessionChange(IN DWORD dwEventType,
         break;
     case WTS_SESSION_LOCK:
         LOG_INFO("Session, %d, WTS_SESSION_LOCK", pSessionNotify->dwSessionId);
-        Worker_Tray::start(pSessionNotify->dwSessionId);
         break;
     case WTS_SESSION_UNLOCK:
         LOG_INFO("Session, %d, WTS_SESSION_UNLOCK", pSessionNotify->dwSessionId);
+        Worker_Tray::start(pSessionNotify->dwSessionId);
         break;
     case WTS_SESSION_REMOTE_CONTROL:
         LOG_INFO("Session, %d, WTS_SESSION_REMOTE_CONTROL", pSessionNotify->dwSessionId);
