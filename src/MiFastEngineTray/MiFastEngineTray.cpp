@@ -765,11 +765,17 @@ void ShowBiosPerfMode(int mode)
         //IDC_STATIC_BIOS_PERF
         SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"智能模式(Intelligent mode)");
         break;
-    case 10: //Long battery life mode
+    case 0xA: //Long battery life mode
         LOG_INFO("Performance mode: Long battery life mode");
         ListLogA("Performance", "BIOS性能模式：长续航模式(Long battery life mode)。", REC_TYPE_INFO);
         //IDC_STATIC_BIOS_PERF
         SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"长续航模式(Long battery life mode)");
+        break;
+    case 0xB: //Smart mode5
+        LOG_INFO("Performance mode: Smart mode 5");
+        ListLogA("Performance", "BIOS性能模式：智能模式5。", REC_TYPE_INFO);
+        //IDC_STATIC_BIOS_PERF
+        SendMessage(GetDlgItem(g_hDlg, IDC_STATIC_BIOS_PERF), WM_SETTEXT, 0, (LPARAM)L"智能模式5");
         break;
     default:
         LOG_INFO("Performance mode: Unknown (%d)", mode);
