@@ -59,6 +59,7 @@ Name: "{commondesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFil
 [run]
 Filename: {sys}\sc.exe; Parameters: "create MiFastEngineSvc start= auto binPath= ""{app}\MiFastEngineService.exe""" ; Flags: runhidden
 Filename: {sys}\sc.exe; Parameters: "start MiFastEngineSvc" ; Flags: runhidden
+Filename: "{app}\{#MyAppExeName}"; Description: "start {#MyAppName}" ; Flags: postinstall runascurrentuser waituntilterminated
 
 [UninstallRun]
 Filename: "{sys}\taskkill.exe"; Parameters: "/f /im MiFastEngineTray.exe"; Flags: runhidden
