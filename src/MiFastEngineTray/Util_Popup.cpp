@@ -30,6 +30,11 @@ bool Util_Popup::PopupWindow(DWORD msgID, LPTSTR lpszTitle, LPTSTR lpszMsg)
 	PathRemoveFileSpec(szPath);
 	PathCombine(cmdLine, szPath, _T("MiFastEngineToast.exe"));
 
+	if ((MFE_warning)msgID != MFE_warning::explorer_crash && (MFE_warning)msgID != MFE_warning::explorer_hang)
+	{
+        msgID = (DWORD)MFE_warning::common_warning; // Default to common warning if not specified
+	}
+
 	TCHAR szType[16] = { 0 };
 	_itot_s(msgID, szType, 10);
 

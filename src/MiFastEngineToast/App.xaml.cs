@@ -60,7 +60,7 @@ namespace MiFastEngineToast
                     }
                     else
                     {
-                        if (eventID == 6)  //explorer_hang
+                        if (eventID == 6 || eventID == 7)  //explorer_hang or explorer_crash
                         {
                             mainWindow.ShowToast2(message, 100);
                         }

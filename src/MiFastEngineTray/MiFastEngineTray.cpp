@@ -29,6 +29,7 @@
 #include "Worker_MonitorWnd.h"
 #include "Worker_MonitorPower.h"
 #include "Worker_IPF.h"
+#include "Worker_Wallpaper.h"
 
 #define MAX_LOADSTRING 100
 
@@ -971,6 +972,7 @@ VOID OnCreate(HWND hWnd)
     Worker_MonitorWnd::start();
     Worker_MonitorPower::start();
     Worker_IPF::start();
+    Worker_Wallpaper::start();
 
     // Set up 1 second timer
     SetTimer(hWnd, 1, 1000, NULL);
@@ -1029,6 +1031,7 @@ VOID OnDestroy(HWND hWnd)
         }
     }
 
+    Worker_Wallpaper::stop();
     Worker_IPF::stop();
     Worker_MonitorPower::stop();
     Worker_MonitorWnd::stop();

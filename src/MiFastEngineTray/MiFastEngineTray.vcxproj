@@ -160,6 +160,7 @@
     <ClInclude Include="Worker_MonitorPower.h" />
     <ClInclude Include="Worker_MonitorWnd.h" />
     <ClInclude Include="Worker_PerfCounter.h" />
+    <ClInclude Include="Worker_Wallpaper.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Common\Log.cpp" />
@@ -185,6 +186,7 @@
     <ClCompile Include="Worker_MonitorPower.cpp" />
     <ClCompile Include="Worker_MonitorWnd.cpp" />
     <ClCompile Include="Worker_PerfCounter.cpp" />
+    <ClCompile Include="Worker_Wallpaper.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="MiFastEngineTray.rc" />

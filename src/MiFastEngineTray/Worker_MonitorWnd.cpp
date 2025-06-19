@@ -6,7 +6,7 @@
 #include <xsdk.h>
 #include <nlohmann/json.hpp>
 #include "Worker_IPC.h"
-
+#include "Worker_Wallpaper.h"
 
 static HWINEVENTHOOK g_hHook = NULL;
 
@@ -42,6 +42,11 @@ void CALLBACK WinEventHandler(HWINEVENTHOOK hWinEventHook, DWORD dwEvent, HWND h
             return;
         }
 
+        //×ÀÃæ
+        if (_wcsicmp(szFullName, LR"(C:\Windows\explorer.exe)") == 0 && _wcsicmp(szWindowTitle, L"Program Manager") == 0)
+        {
+            Worker_Wallpaper::check();
+        }
 
         WCHAR* pImageName = wcsrchr(szFullName, L'\\');
         if (pImageName != NULL)

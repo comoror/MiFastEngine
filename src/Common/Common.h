@@ -39,4 +39,5 @@ enum class MFE_warning : int
     explorer_crash,
     power_scheme,
     cpu_high_usage,
+    wallpaper_missing,
 };
