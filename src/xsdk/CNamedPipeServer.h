@@ -5,16 +5,16 @@
 #define MAX_PIPE_INSTANCES		16
 #define MAX_PIPE_BUFFER_SIZE	4096
 
-typedef VOID (*PON_CONNECTED_CALLBACK) (DWORD pipeIndex);
-typedef VOID (*PON_DISCONNECTED_CALLBACK) (DWORD pipeIndex);
-typedef VOID (*PON_MESSAGE_CALLBACK) (DWORD pipeIndex, MemBuffer* rqstBuf, MemBuffer* rspBuf);
+typedef VOID (*PPIPE_SERVER_ON_CONNECT) (DWORD pipeIndex);
+typedef VOID (*PPIPE_SERVER_ON_DISCONNECT) (DWORD pipeIndex);
+typedef VOID (*PPIPE_SERVER_ON_MESSAGE) (DWORD pipeIndex, MemBuffer* rqstBuf, MemBuffer* rspBuf);
 
 class CNamedPipeServer
 {
 public:
-	CNamedPipeServer(LPCTSTR lpszPipeName, PON_MESSAGE_CALLBACK pOnMessage,
-		PON_CONNECTED_CALLBACK pOnConnected = NULL,
-		PON_DISCONNECTED_CALLBACK pOnDisconnected = NULL);
+	CNamedPipeServer(LPCTSTR lpszPipeName, PPIPE_SERVER_ON_MESSAGE pOnMessage,
+		PPIPE_SERVER_ON_CONNECT pOnConnected = NULL,
+		PPIPE_SERVER_ON_DISCONNECT pOnDisconnected = NULL);
 	~CNamedPipeServer();
 
 	//delete copy constructor and assignment operator
@@ -116,8 +116,8 @@ private:
 
 	std::mutex					m_mutexWrite;
 
-	PON_CONNECTED_CALLBACK		m_pOnConnected = NULL;
-	PON_DISCONNECTED_CALLBACK	m_pOnDisconnected = NULL;
-	PON_MESSAGE_CALLBACK		m_pOnMessage = NULL;
+	PPIPE_SERVER_ON_CONNECT		m_pOnConnected = NULL;
+	PPIPE_SERVER_ON_DISCONNECT	m_pOnDisconnected = NULL;
+	PPIPE_SERVER_ON_MESSAGE		m_pOnMessage = NULL;
 };
 

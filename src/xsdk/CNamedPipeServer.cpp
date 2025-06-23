@@ -1,9 +1,9 @@
 #include "pch.h"
 #include "CNamedPipeServer.h"
 
-CNamedPipeServer::CNamedPipeServer(LPCTSTR lpszPipeName, PON_MESSAGE_CALLBACK pOnMessage,
-	PON_CONNECTED_CALLBACK pOnConnected,
-	PON_DISCONNECTED_CALLBACK pOnDisconnected)
+CNamedPipeServer::CNamedPipeServer(LPCTSTR lpszPipeName, PPIPE_SERVER_ON_MESSAGE pOnMessage,
+	PPIPE_SERVER_ON_CONNECT pOnConnected,
+	PPIPE_SERVER_ON_DISCONNECT pOnDisconnected)
 {
 	m_hExitEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
 

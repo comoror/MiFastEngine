@@ -30,35 +30,6 @@ BOOL Util_File::GetFileVersionString(LPCTSTR pFileName, LPCTSTR pName /* = NULL 
 
 	VS_FIXEDFILEINFO    FileVersion;
 
-//	HMODULE        hVerDll;
-//	hVerDll = LoadLibrary(_T("VERSION.dll"));
-//	if (hVerDll == NULL)
-//		return FALSE;
-//
-//#ifdef _UNICODE
-//	typedef DWORD(WINAPI* Fun_GetFileVersionInfoSize)(LPCTSTR, DWORD*);
-//	typedef BOOL(WINAPI* Fun_GetFileVersionInfo)(LPCTSTR, DWORD, DWORD, LPVOID);
-//	typedef BOOL(WINAPI* Fun_VerQueryValue)(LPCVOID, LPCTSTR, LPVOID, PUINT);
-//#else
-//	typedef DWORD(WINAPI* Fun_GetFileVersionInfoSize)(LPCSTR, DWORD*);
-//	typedef BOOL(WINAPI* Fun_GetFileVersionInfo)(LPCSTR, DWORD, DWORD, LPVOID);
-//	typedef BOOL(WINAPI* Fun_VerQueryValue)(LPCVOID, LPCSTR, LPVOID, PUINT);
-//#endif
-//
-//	Fun_GetFileVersionInfoSize        pGetFileVersionInfoSize;
-//	Fun_GetFileVersionInfo            pGetFileVersionInfo;
-//	Fun_VerQueryValue                pVerQueryValue;
-//
-//#ifdef _UNICODE
-//	pGetFileVersionInfoSize = (Fun_GetFileVersionInfoSize)::GetProcAddress(hVerDll, "GetFileVersionInfoSizeW");
-//	pGetFileVersionInfo = (Fun_GetFileVersionInfo)::GetProcAddress(hVerDll, "GetFileVersionInfoW");
-//	pVerQueryValue = (Fun_VerQueryValue)::GetProcAddress(hVerDll, "VerQueryValueW");
-//#else
-//	pGetFileVersionInfoSize = (Fun_GetFileVersionInfoSize)::GetProcAddress(hVerDll, "GetFileVersionInfoSizeA");
-//	pGetFileVersionInfo = (Fun_GetFileVersionInfo)::GetProcAddress(hVerDll, "GetFileVersionInfoA");
-//	pVerQueryValue = (Fun_VerQueryValue)::GetProcAddress(hVerDll, "VerQueryValueA");
-//#endif
-
 	struct TRANSLATION {
 		WORD langID;            // language ID
 		WORD charset;            // character set (code page)
@@ -138,8 +109,6 @@ BOOL Util_File::GetFileVersionString(LPCTSTR pFileName, LPCTSTR pName /* = NULL 
 	}
 
 End:
-	//FreeLibrary(hVerDll);
-	//hVerDll = NULL;
 	delete[] pVersionInfo;
 	pVersionInfo = NULL;
 

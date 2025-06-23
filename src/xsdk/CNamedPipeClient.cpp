@@ -30,9 +30,9 @@ CNamedPipeClient::~CNamedPipeClient()
 	}
 }
 
-DWORD CNamedPipeClient::Connect(LPCTSTR lpszPipeName, PPIPE_ON_MESSAGE pOnMessage,
-	PPIPE_ON_CONNECT pOnConnect,
-	PPIPE_ON_DISCONNECT pOnDisconnect)
+DWORD CNamedPipeClient::Connect(LPCTSTR lpszPipeName, PPIPE_CLIENT_ON_MESSAGE pOnMessage,
+	PPIPE_CLIENT_ON_CONNECT pOnConnect,
+	PPIPE_CLIENT_ON_DISCONNECT pOnDisconnect)
 {
 	DWORD dwErr = 0;
 
