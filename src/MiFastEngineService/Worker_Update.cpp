@@ -147,6 +147,38 @@ static double StrVersion2Float(TCHAR* pStr)
 
 static int thread_func()
 {
+    TCHAR szGUID[64] = { 0 };
+
+    // Get GUID from registry, HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Cryptography
+    HKEY hKey;
+    if (RegOpenKeyEx(HKEY_LOCAL_MACHINE,
+        _T("SOFTWARE\\Microsoft\\Cryptography"),
+        0, KEY_READ, &hKey) == ERROR_SUCCESS) 
+    {
+        DWORD dwSize = sizeof(szGUID);
+        if (RegQueryValueEx(hKey, _T("MachineGuid"), NULL, NULL,
+            (LPBYTE)szGUID, &dwSize) != ERROR_SUCCESS) 
+        {
+            LOG_ERROR("Failed to read MachineGuid from registry");
+        }
+        RegCloseKey(hKey);
+    }
+    else 
+    {
+        LOG_ERROR("Failed to open Cryptography key in registry");
+    }
+
+    LOG_INFO("Machine GUID: %ws", szGUID);
+
+    TCHAR szComputerName[MAX_COMPUTERNAME_LENGTH + 1] = { 0 };
+    DWORD dwSize = MAX_COMPUTERNAME_LENGTH + 1;
+    if (!GetComputerName(szComputerName, &dwSize))
+    {
+        LOG_ERROR("GetComputerName failed: %d", GetLastError());
+        _tcscpy_s(szComputerName, _T("Unknown"));
+    }
+    LOG_INFO("Computer Name: %ws", szComputerName);
+
     while (true)
     {
         // Wait for exit event
@@ -193,6 +225,8 @@ static int thread_func()
                 _tcscpy_s(cmdLine, szPath);
                 _tcscat_s(cmdLine, _T(" -v"));
                 _tcscat_s(cmdLine, szVersion);
+                _tcscat_s(cmdLine, _T(" -p"));
+                _tcscat_s(cmdLine, szComputerName);
 
                 LOG_INFO("Updater Command: %ws", cmdLine);
 

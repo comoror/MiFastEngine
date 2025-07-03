@@ -16,11 +16,21 @@
     along with GUP.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-$lastestVersion = 0.05; // X.YZ
+$lastestVersion = 0.06; // X.YZ
 $lastestVersionStr = "0.0.6"; // X.Y.Z
 $DLURL = "http://update.0310298.com/fast_engine/Setup_MiFastEngine_v0.0.6.exe";
 $curentVersion = $_GET["version"];
 $param = $_GET["param"]; // optional
+
+$timestamp = date('Y-m-d H:i:s');
+$logData = array($timestamp, $curentVersion, $param);
+$file = fopen(__DIR__ . '/log/check.csv', 'a');
+if ($file) 
+{
+    fputcsv($file, $logData);
+    fclose($file);
+}
+
 
 if ($curentVersion >= $lastestVersion)
 {
