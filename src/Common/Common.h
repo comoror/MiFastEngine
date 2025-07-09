@@ -40,4 +40,5 @@ enum class MFE_warning : int
     power_scheme,
     cpu_high_usage,
     wallpaper_missing,
+    c_diskspace_low,
 };

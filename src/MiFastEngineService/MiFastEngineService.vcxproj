@@ -144,6 +144,7 @@
     <ClCompile Include="Worker_Mem.cpp" />
     <ClCompile Include="Worker_PerfCounter.cpp" />
     <ClCompile Include="Worker_PowerScheme.cpp" />
+    <ClCompile Include="Worker_SpaceCheck.cpp" />
     <ClCompile Include="Worker_Template.cpp" />
     <ClCompile Include="Worker_Toast.cpp" />
     <ClCompile Include="Worker_Tray.cpp" />
@@ -164,6 +165,7 @@
     <ClInclude Include="Worker_Mem.h" />
     <ClInclude Include="Worker_PerfCounter.h" />
     <ClInclude Include="Worker_PowerScheme.h" />
+    <ClInclude Include="Worker_SpaceCheck.h" />
     <ClInclude Include="Worker_Template.h" />
     <ClInclude Include="Worker_Toast.h" />
     <ClInclude Include="Worker_Tray.h" />

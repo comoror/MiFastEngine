@@ -4,6 +4,7 @@
 #include "Log.h"
 #include "OnServiceEvent.h"
 #include "Worker_Tray.h"
+#include "Worker_SpaceCheck.h"
 
 void OnPowerEvent(IN DWORD dwEventType,
     IN LPVOID lpEventData,
@@ -283,13 +284,16 @@ void OnSessionChange(IN DWORD dwEventType,
         {
             Worker_Tray::stop(pSessionNotify->dwSessionId);
         }
+        Worker_SpaceCheck::stop();
         break;
     case WTS_SESSION_LOCK:
         LOG_INFO("Session, %d, WTS_SESSION_LOCK", pSessionNotify->dwSessionId);
+        Worker_SpaceCheck::stop();
         break;
     case WTS_SESSION_UNLOCK:
         LOG_INFO("Session, %d, WTS_SESSION_UNLOCK", pSessionNotify->dwSessionId);
         Worker_Tray::start(pSessionNotify->dwSessionId);
+        Worker_SpaceCheck::start();
         break;
     case WTS_SESSION_REMOTE_CONTROL:
         LOG_INFO("Session, %d, WTS_SESSION_REMOTE_CONTROL", pSessionNotify->dwSessionId);

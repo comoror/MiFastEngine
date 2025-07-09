@@ -12,6 +12,7 @@
 #include "Worker_Tray.h"
 #include "Worker_PowerScheme.h"
 #include "Worker_PerfCounter.h"
+#include "Worker_SpaceCheck.h"
 #include "RunAsHelper.h"
 #include <Shlwapi.h>
 
@@ -62,6 +63,7 @@ void worker_stop()
     Worker_Zombie::stop();
     Worker_PowerScheme::stop();
     Worker_PerfCounter::stop();
+    Worker_SpaceCheck::stop();
 
     Worker_IPC::StopServer();
 
