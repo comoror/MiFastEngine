@@ -41,4 +41,5 @@ enum class MFE_warning : int
     cpu_high_usage,
     wallpaper_missing,
     c_diskspace_low,
+    ac_powermode_error,
 };

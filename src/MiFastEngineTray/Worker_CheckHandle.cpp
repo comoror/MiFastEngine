@@ -1,10 +1,8 @@
-#include "Worker_CheckHandle.h"
-#include <Windows.h>
-#include <tchar.h>
-#include "Log.h"
-#include <Windows.h>
 #include <phnt_windows.h>
 #include <phnt.h>
+#include "Worker_CheckHandle.h"
+#include <tchar.h>
+#include "Log.h"
 #include <string>
 #include <thread>
 #include <vector>

@@ -1,6 +1,6 @@
-#include "framework.h"
 #include <phnt_windows.h>
 #include <phnt.h>
+#include "framework.h"
 #include "Util_Fix.h"
 #include "Common.h"
 #include "MiFastEngineTray.h"

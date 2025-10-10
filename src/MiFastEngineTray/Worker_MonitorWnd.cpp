@@ -25,7 +25,6 @@ void CALLBACK WinEventHandler(HWINEVENTHOOK hWinEventHook, DWORD dwEvent, HWND h
         if (hProcess) {
             QueryFullProcessImageName(hProcess, 0, szFullName, &dwSize);
 
-            //log the information
             CloseHandle(hProcess);
         }
 

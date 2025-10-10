@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Microsoft.Win32;
 
 namespace MiFastEngineApp
 {
@@ -27,9 +28,8 @@ namespace MiFastEngineApp
 
         private void Button_Click(object sender, RoutedEventArgs e)
         {
-            //测试显示ToastWin窗口
-            ToastWin toastWin = new ToastWin();
-            toastWin.Show();
+            //call NativeMethods.EmptyWorkingSet
+            NativeMethods.EmptyWorkingSet(System.Diagnostics.Process.GetCurrentProcess().Handle);
         }
     }
 }

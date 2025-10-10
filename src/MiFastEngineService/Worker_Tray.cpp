@@ -30,7 +30,7 @@ int threadDaemon(DWORD dwSessionID)
 		HANDLE hProcess = NULL;
 
 		TCHAR tszMutexName[MAX_PATH] = { 0 };
-		_tcscpy_s(tszMutexName, _T("Global\\MiFastEngineTray"));
+		_tprintf_s(tszMutexName, _T("Global\\MiFastEngineTray_%d"), dwSessionID);
 		HANDLE hMutex = OpenMutex(MUTEX_ALL_ACCESS, FALSE, tszMutexName);
 		if (hMutex)
 		{

@@ -105,6 +105,9 @@
     <ClInclude Include="Worker_Wallpaper.h">
       <Filter>Worker</Filter>
     </ClInclude>
+    <ClInclude Include="Worker_CheckPowerMode.h">
+      <Filter>Worker</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="MiFastEngineTray.cpp">
@@ -177,6 +180,9 @@
       <Filter>Worker</Filter>
     </ClCompile>
     <ClCompile Include="Worker_Wallpaper.cpp">
+      <Filter>Worker</Filter>
+    </ClCompile>
+    <ClCompile Include="Worker_CheckPowerMode.cpp">
       <Filter>Worker</Filter>
     </ClCompile>
   </ItemGroup>

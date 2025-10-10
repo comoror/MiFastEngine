@@ -70,7 +70,7 @@ VOID OnMessage(MemBuffer* InBuf)
         }
         else if (ipcData->header.dataType == IPC_DATA_TYPE::IPF_DATA)
         {
-            LOG_DEBUG("IPF_DATA: %s", ipcData->Data);
+            //LOG_DEBUG("IPF_DATA: %s", ipcData->Data);
 
             CDlgIPF::AddData(ipcData->Data);
         }

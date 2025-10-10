@@ -30,6 +30,7 @@
 #include "Worker_MonitorPower.h"
 #include "Worker_IPF.h"
 #include "Worker_Wallpaper.h"
+#include "Worker_CheckPowerMode.h"
 
 #define MAX_LOADSTRING 100
 
@@ -1088,6 +1089,8 @@ VOID ShowUIDelayData(std::string process, std::string type, std::string strData)
     SetDlgItemTextA(g_hDlg, IDC_STATIC_DELAY_TYPE, type.c_str());
 
     ListLogA("UI_DELAY", (char*)strInfo.c_str(), REC_TYPE_WARNING);
+
+    Worker_CheckPowerMode::start();
 }
 
 VOID ShowCpuData(double cpuUtility, double cpuUsage)

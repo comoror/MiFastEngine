@@ -666,7 +666,7 @@ VOID CenterDlg(HWND hDlg, int width, int height)
     int y = (GetSystemMetricsForDpi(SM_CYSCREEN, dpiY) - height) / 2;
 
     MoveWindow(hDlg, x, y, width, height, TRUE);
-    UpdateWindow(hDlgProcess);
+    UpdateWindow(hDlg);
 }
 
 VOID CDlgProcess::Init(HINSTANCE hInst, HWND hWnd)
