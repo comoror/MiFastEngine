@@ -11,6 +11,10 @@
 #include <nlohmann/json.hpp>
 #include <powersetting.h>
 
+#include <winrt/Windows.Management.Deployment.h>
+#include <winrt/Windows.ApplicationModel.h>
+#include <winrt/Windows.Foundation.Collections.h>
+
 #include "MiInterfaceHelper.h"
 
 #include "Util_UI.h"
@@ -76,6 +80,9 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
     UNREFERENCED_PARAMETER(lpCmdLine);
 
     log_init("MiFastEngineTray", "C:\\ProgramData\\MiFastEngine\\Log\\tray.log", LEVEL_TRACE);
+
+    // 初始化WinRT环境（必须）
+    winrt::init_apartment();
 
     TCHAR szCmdLine[MAX_PATH] = { 0 };
     _tcscpy_s(szCmdLine, lpCmdLine);

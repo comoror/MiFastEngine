@@ -106,6 +106,7 @@
       <ConformanceMode>true</ConformanceMode>
       <AdditionalOptions>/Zc:strictStrings- %(AdditionalOptions)</AdditionalOptions>
       <AdditionalIncludeDirectories>../xsdk/;../../3rd/;../Common/;../../3rd/json/include/;../../3rd/phnt/include/</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -124,6 +125,7 @@
       <AdditionalOptions>/Zc:strictStrings- %(AdditionalOptions)</AdditionalOptions>
       <AdditionalIncludeDirectories>../xsdk/;../../3rd/;../Common/;../../3rd/json/include/;../../3rd/phnt/include/</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -147,6 +149,7 @@
     <ClInclude Include="MiInterfaceHelper.h" />
     <ClInclude Include="Resource.h" />
     <ClInclude Include="targetver.h" />
+    <ClInclude Include="Util_UWP.h" />
     <ClInclude Include="Worker_CheckExplorer.h" />
     <ClInclude Include="Worker_CheckHang.h" />
     <ClInclude Include="Util_Popup.h" />
@@ -174,6 +177,7 @@
     <ClCompile Include="LogWnd.cpp" />
     <ClCompile Include="MiFastEngineTray.cpp" />
     <ClCompile Include="MiInterfaceHelper.cpp" />
+    <ClCompile Include="Util_UWP.cpp" />
     <ClCompile Include="Worker_CheckExplorer.cpp" />
     <ClCompile Include="Worker_CheckHang.cpp" />
     <ClCompile Include="Util_Popup.cpp" />

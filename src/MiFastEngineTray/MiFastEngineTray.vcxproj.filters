@@ -108,6 +108,9 @@
     <ClInclude Include="Worker_CheckPowerMode.h">
       <Filter>Worker</Filter>
     </ClInclude>
+    <ClInclude Include="Util_UWP.h">
+      <Filter>Utils</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="MiFastEngineTray.cpp">
@@ -184,6 +187,9 @@
     </ClCompile>
     <ClCompile Include="Worker_CheckPowerMode.cpp">
       <Filter>Worker</Filter>
+    </ClCompile>
+    <ClCompile Include="Util_UWP.cpp">
+      <Filter>Utils</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

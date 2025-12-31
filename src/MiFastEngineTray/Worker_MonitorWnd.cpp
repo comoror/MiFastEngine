@@ -7,6 +7,7 @@
 #include <nlohmann/json.hpp>
 #include "Worker_IPC.h"
 #include "Worker_Wallpaper.h"
+#include "Util_UWP.h"
 
 static HWINEVENTHOOK g_hHook = NULL;
 
@@ -54,8 +55,27 @@ void CALLBACK WinEventHandler(HWINEVENTHOOK hWinEventHook, DWORD dwEvent, HWND h
         }
 
         WCHAR wszLog[1024] = { 0 };
-        swprintf_s(wszLog, _countof(wszLog), L"窗口切换：ProcessId=%6d, ImageName=%s, WindowTitle=%s。",
-            dwProcessId, szImageName, szWindowTitle);
+        if (_wcsicmp(szImageName, L"ApplicationFrameHost.exe") == 0)
+        {
+            //对于 UWP 应用，获取实际的应用程序名称
+            UwpAppInfo targetUwpApp = Util_UWP::GetCurrentUwpAppInAppFrameHost(hWnd, dwProcessId);
+            if (targetUwpApp.Package != nullptr) // 检查是否找到有效包
+            {
+                swprintf_s(wszLog, _countof(wszLog), L"窗口切换(UWP)：HWND=%p, ProcessId=%6d, ImageName=%s, PackageFamilyName=%s。",
+                    hWnd, targetUwpApp.ProcessId, targetUwpApp.ExeName,
+                    targetUwpApp.Package.Id().FamilyName().c_str());
+            }
+            else
+            {
+                swprintf_s(wszLog, _countof(wszLog), L"窗口切换(未知UWP应用)：HWND=%p, ProcessId=%6d, ImageName=%s, WindowTitle=%s。",
+                    hWnd, dwProcessId, szImageName, szWindowTitle);
+            }
+        }
+        else
+        {
+            swprintf_s(wszLog, _countof(wszLog), L"窗口切换：HWND=%p, ProcessId=%6d, ImageName=%s, WindowTitle=%s。",
+                hWnd, dwProcessId, szImageName, szWindowTitle);
+        }
 
         LOG_INFO("WndEvent: %ws", wszLog);
         ListLogW(L"WindowEvent", wszLog, REC_TYPE_INFO);
