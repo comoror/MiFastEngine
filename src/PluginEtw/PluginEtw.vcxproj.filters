@@ -24,7 +24,7 @@
     <ClInclude Include="PluginEtw.h">
       <Filter>头文件</Filter>
     </ClInclude>
-    <ClInclude Include="MonitorEtw.h">
+    <ClInclude Include="MonitorETW.h">
       <Filter>头文件</Filter>
     </ClInclude>
     <ClInclude Include="DecoderContext.hpp">
@@ -41,10 +41,10 @@
     <ClCompile Include="pch.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
-    <ClCompile Include="PluginEtw.cpp">
+    <ClCompile Include="PluginETW.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
-    <ClCompile Include="MonitorEtw.cpp">
+    <ClCompile Include="MonitorETW.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
     <ClCompile Include="..\Common\Log.cpp">
